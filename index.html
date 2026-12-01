@@ -589,6 +589,109 @@
 })();
 </script>
 <script>
+// ★2026-12-02 まるちゃん「インズコグラムがとまってうごかないことがおおいとすたっふから。真っ黒になったり」→「記録を入れて」：
+//   止まった瞬間の手がかりを残す（全部の画面・スマホもパソコン版の窓も同じ）。見た目は一切変えない。
+//   ①開いている間、5秒ごとに「どの画面か・最後に押したボタン・画面にある写真の枚数と大きさ」を端末に書き、
+//     ふつうに閉じた（別の画面へ移った）時だけ消す。消えずに残り、最後に画面が見えていた＝画面ごと落ちた
+//     （iPhoneの真っ黒）＝次に開いた時に「止まった」として、開くまでの秒数の記録と同じ置き場へ送る。
+//   ②画面が3秒以上固まった時（押しても動かない）は「固まった」、③画面の中のエラーは「エラー」として残す。
+//   送るのは開くまでの秒数の記録と一緒（3分に1回まとめて）。記録は結果の欄が「表示できた」以外なので速さの見張りは数えない。
+(function () {
+  var LS_LIVE = 'sz_live', LS_Q = 'sz_bt_q';
+  function g(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function s(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  var ua = navigator.userAgent || '';
+  var kind = /iPhone|iPad|iPod/.test(ua) ? 'iPhone' : (/Android/.test(ua) ? 'Android' : 'PC');
+  var app = (navigator.standalone === true ||
+             (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) ? 'アイコン' : 'ブラウザ';
+  var view = (new URLSearchParams(location.search)).get('view') || 'home';
+  var nt = ''; try { var n0 = performance.getEntriesByType('navigation')[0]; nt = n0 ? n0.type : ''; } catch (e) {}
+  var id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  var t0 = Date.now(), acts = [], gone = false, nEv = 0, seen = {};
+  function up() { return Math.round((Date.now() - t0) / 1000); }
+  function media() {   // 画面にある写真（読み終わった物）の枚数・合計の大きさ（百万画素）・動画の数
+    var n = 0, px = 0, vd = 0;
+    try {
+      var im = document.images;
+      for (var i = 0; i < im.length; i++) { var w = im[i].naturalWidth || 0; if (w) { n++; px += w * (im[i].naturalHeight || 0); } }
+      vd = document.getElementsByTagName('video').length;
+    } catch (e) {}
+    return { im: n, mp: Math.round(px / 1e5) / 10, vd: vd };
+  }
+  function push(rec) {
+    try { var q = JSON.parse(g(LS_Q) || '[]'); q.push(rec); s(LS_Q, JSON.stringify(q.slice(-40))); } catch (e) {}
+    try { if (window.__btSend) setTimeout(window.__btSend, 1500); } catch (e) {}
+  }
+  function ev(r, extra) {   // 開いている最中に起きたこと（固まった・エラー）
+    if (nEv >= 6) return; nEv++;
+    var rec = { at: new Date(t0).toISOString(), v: view, k: kind, a: app, r: r, nt: nt,
+                st: (acts.length ? acts[acts.length - 1].b : ''), up: up(), la: acts.slice(-5), m: media() };
+    for (var k in extra) rec[k] = extra[k];
+    push(rec);
+  }
+  // 最後に押したボタン（新しい5つ・押した時の「開いてから何秒」付き）
+  document.addEventListener('click', function (e) {
+    try {
+      var el = e.target && e.target.closest ? (e.target.closest('button,a,[onclick],[role=button],label,select,input,textarea,img,video') || e.target) : e.target;
+      if (!el || el === document.body || el === document.documentElement) return;   // 何も無い所を押しただけ
+      var b =(el.getAttribute && (el.getAttribute('aria-label') || el.getAttribute('title'))) || el.innerText || el.value || el.alt || el.tagName || '';
+      b = String(b).replace(/\s+/g, ' ').trim().slice(0, 20) || (el.tagName || '');
+      acts.push({ b: b, s: up() }); if (acts.length > 5) acts.shift();
+      beat();
+    } catch (x) {}
+  }, true);
+  function beat() {   // 自分の分を書く。ほかの回の書き残しを調べる
+    if (gone) return;
+    var now = Date.now(), map = {};
+    try { map = JSON.parse(g(LS_LIVE) || '{}') || {}; } catch (e) { map = {}; }
+    for (var o in map) {
+      if (o === id) continue;
+      var p = map[o];
+      if (!p || now - (p.t || 0) < 12000) continue;   // まだ生きているかもしれない（別の窓）
+      delete map[o];
+      // 最後に画面が見えていた＝画面ごと落ちた／固まったまま閉じられた。裏に回っていた回は、
+      // 開き直し（reload）で同じ画面に戻った時だけ「裏で終了」（iPhoneが裏で画面を捨てた）として残す。
+      if (p.vis === 'v' || (nt === 'reload' && p.v === view)) {
+        push({ at: p.at, v: p.v, k: p.k, a: p.a, r: p.vis === 'v' ? '止まった' : '裏で終了', st: (p.la && p.la.length ? p.la[p.la.length - 1].b : ''),
+               up: p.up, la: p.la, m: p.m, gap: Math.round((now - (p.t || now)) / 1000), nt: nt, nv: view });
+      }
+    }
+    map[id] = { at: new Date(t0).toISOString(), v: view, k: kind, a: app, t: now, up: up(),
+                vis: document.visibilityState === 'hidden' ? 'h' : 'v', la: acts.slice(-5), m: media() };
+    s(LS_LIVE, JSON.stringify(map));
+  }
+  function bye() {   // ふつうに閉じた・別の画面へ移った＝自分の分を消す
+    gone = true;
+    try { var map = JSON.parse(g(LS_LIVE) || '{}') || {}; delete map[id]; s(LS_LIVE, JSON.stringify(map)); } catch (e) {}
+  }
+  window.addEventListener('pagehide', bye);
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { gone = false; beat(); } });
+  var lastVis = Date.now();
+  document.addEventListener('visibilitychange', function () { lastVis = Date.now(); beat(); });
+  // 固まった検出：1秒ごとの見回りが3秒以上遅れた（画面が見えたまま）＝その間ボタンを押しても動かなかった
+  var tick = Date.now();
+  setInterval(function () {
+    var now = Date.now(), d = now - tick; tick = now;
+    if (d > 3000 && d < 120000 && document.visibilityState === 'visible' && now - lastVis > d) ev('固まった', { ms: d });
+  }, 1000);
+  setInterval(beat, 5000);
+  // 画面の中のエラー（同じ文は1回だけ）
+  function err(msg) {
+    msg = String(msg || '').slice(0, 140);
+    if (!msg || seen[msg]) return; seen[msg] = 1;
+    ev('エラー', { msg: msg });
+  }
+  window.addEventListener('error', function (e) {
+    if (!e || !e.message) return;   // 写真が読めない等（エラーの文が無い物）は数えない
+    err(e.message + (e.lineno ? ' @' + String(e.filename || '').split('/').pop().split('?')[0] + ':' + e.lineno : ''));
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    var r = e && e.reason; err('(約束) ' + (r && (r.message || r.name) || String(r)));
+  });
+  beat();
+})();
+</script>
+<script>
 (function () {
   // 待ち画面はどちらも金魚（ズコ）にそろえる（まるちゃん指示 2026-08-12）。
   //   ホーム(view無し)＝「ズコは少し遠出かも...」／ボタン後の画面(?view=… 付き)＝「ズコがお散歩中...」。
