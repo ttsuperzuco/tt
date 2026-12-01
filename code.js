@@ -6430,7 +6430,8 @@ function renderBroadcastPage_(base, staff, dev) {
   'function padFirst(t){t=String(t||"");var L=t.split("\\n");if(L.length<2||!L[1].replace(/\\s/g,""))return t;' +
   'var h=L[0].replace(/[\\s\\u3000]+$/,""),w=0,a=Array.from(h);' +
   'for(var i=0;i<a.length;i++)w+=(a[i].codePointAt(0)<128)?0.5:1;' +
-  'var k=Math.ceil(16-w);if(!h||k<=0)return t;L[0]=h+new Array(k+1).join("\\u3000");return L.join("\\n");}' +
+  // ★2行目が英字（Taiwan Tomato など半角）で始まる時は、半角1文字が1行目に残るので空白をもう1つ足す（2026-12-01 過去の配信文で確認）
+  'var k=Math.ceil(16-w)+((L[1].charCodeAt(0)<128)?1:0);if(!h||k<=0)return t;L[0]=h+new Array(k+1).join("\\u3000");return L.join("\\n");}' +
   'function joinBody(body,times){return padFirst(joinBody0(body,times));}' +
   'function joinBody0(body,times){body=String(body||"");' +
   'if(!body.replace(/^\\s+|\\s+$/g,""))return "";' +
