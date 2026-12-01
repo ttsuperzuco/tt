@@ -27256,7 +27256,7 @@ var MOVESCRIPT_ =
 '      mvStaffOverlay_(swho,stime,of,onm,nf,nm);' +
 '      submitMoveStaff_(cal,evid,nf,function(r){' +
 '        if(r && r.ok){ waitStaffDoneFinish_(r.id,evid,nf,nm); }' +
-'        else { mvOverlayHide_(); ccPopup_("⚠️ 担当を変更できませんでした：もう一度試してもらえると嬉しいです🙇 二度続けてこのエラーがでた場合は、Ryuさんに連絡してください🙇", false); }' +
+'        else { mvOverlayHide_(); ccPopup_("⚠️ 担当を変更できませんでした："+((r&&r.error)?ccH_(r.error):"もう一度試してもらえると嬉しいです🙇 二度続けてこのエラーがでた場合は、Ryuさんに連絡してください🙇"), false); }' +
 '      });' +
 '    }, true);' +
 '  }' +
@@ -27331,7 +27331,7 @@ var MOVESCRIPT_ =
 '    statusCheck_(id,function(r){ var s=(r&&r.status)||"";' +
 '      if(s==="done"){ try{ window.__movedOut=window.__movedOut||{}; window.__movedOut[evid]=1; }catch(e){} showStaffDoneOverlay_(nf,nm);' +
 '        try{ window.__keepMvOverlay=true; }catch(e2){} doneRefreshFast_(); }' +
-'      else if(s==="error"||s==="failed"){ mvOverlayHide_(); ccPopup_("⚠️ 担当を変更できませんでした：もう一度試してもらえると嬉しいです🙇 二度続けてこのエラーがでた場合は、Ryuさんに連絡してください🙇", false); }' +
+'      else if(s==="error"||s==="failed"){ mvOverlayHide_(); ccPopup_("⚠️ 担当を変更できませんでした："+((r&&r.result)?ccH_(r.result):"もう一度試してもらえると嬉しいです🙇 二度続けてこのエラーがでた場合は、Ryuさんに連絡してください🙇"), false); }' +
 '      else if(tries>=90){ mvOverlayHide_(); ccPopup_("⚠️ 処理が時間切れで失敗しました。Ryuさんに連絡してください🙇", false); }' +
 '      else { setTimeout(chk,250); } });' +
 '  }' +
