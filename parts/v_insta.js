@@ -357,6 +357,8 @@ function instaScript_(C) {
   var warn = function (m) { if (typeof szPopup_ === 'function') szPopup_(m); else alert(m); };
   var ACCTS = [], CUR = '', DATA = null, TAB = 'posts', BUSY = {};
   var SOON = 'この機能は準備中です😊';
+  function cvFree(c) { try { if (c) { c.width = 0; c.height = 0; } } catch (e) {} }
+  function cvFreeIn(el) { try { if (el) Array.prototype.forEach.call(el.querySelectorAll('canvas'), cvFree); } catch (e) {} }
 
   var S = function (d, w, fill) {
     return '<svg width="' + (w || 24) + '" height="' + (w || 24) + '" viewBox="0 0 24 24" fill="' + (fill || 'none') + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
@@ -682,12 +684,29 @@ function instaScript_(C) {
     return v;
   }
   function apvIsStory(it) { return it.kind === 'phone_story' || (it.kind === 'post' && (it.light || {}).type === 'story'); }
-  var APV_MEDIA = {};      
+  var APV_MEDIA = {}, APV_ORD = [];      
+  function apvBlobUrl(src) {      
+    try {
+      var i = src.indexOf(','), mt = src.slice(5, src.indexOf(';')), bin = atob(src.slice(i + 1)), n = bin.length, a = new Uint8Array(n);
+      for (var j = 0; j < n; j++) a[j] = bin.charCodeAt(j);
+      return URL.createObjectURL(new Blob([a], { type: mt }));
+    } catch (e) { return src; }
+  }
+  function apvForget(id) {
+    var d = APV_MEDIA[id];
+    (d && d.media || []).forEach(function (m) { if (m && m.blob) try { URL.revokeObjectURL(m.src); } catch (e) {} });
+    delete APV_MEDIA[id];
+  }
   var APV_STK_POS = function (pos) { pos = String(pos || ''); return pos.indexOf('上') >= 0 ? 'top:16%' : pos.indexOf('下') >= 0 ? 'bottom:16%' : 'top:50%;transform:translate(-50%,-50%)'; };
   function apvMediaLoad(id, cb) {      
     if (id in APV_MEDIA) return;
     APV_MEDIA[id] = null;
+    APV_ORD = APV_ORD.filter(function (x) { return x !== id; }); APV_ORD.push(id);
+    var vids = APV_ORD.filter(function (x) { var d = APV_MEDIA[x]; return d && (d.media || []).some(function (m) { return m && m.v; }); });
+    while (vids.length > 3) { var o = vids.shift(); apvForget(o); APV_ORD = APV_ORD.filter(function (x) { return x !== o; }); }
     ask({ kind: 'apv_media', aid: id }, function (err, d) {
+      if (APV_ORD.indexOf(id) < 0) return;      
+      if (!err && d && d.media) d.media.forEach(function (m) { if (m && m.v && /^data:/.test(m.src || '')) { m.src = apvBlobUrl(m.src); m.blob = /^blob:/.test(m.src); } });
       APV_MEDIA[id] = err ? { err: err } : (d || { err: '読み込めませんでした。もう一度試してもらえると嬉しいです🙇' });
       if (err) setTimeout(function () { if (APV_MEDIA[id] && APV_MEDIA[id].err) delete APV_MEDIA[id]; }, 100);      
       if (cb) cb();
@@ -1291,8 +1310,8 @@ function instaScript_(C) {
             if (w > mx || h > mx) { if (w >= h) { h = Math.round(h * mx / w); w = mx; } else { w = Math.round(w * mx / h); h = mx; } }
             var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
             cv.getContext('2d').drawImage(im, sx, sy, sw, sh, 0, 0, w, h);
-            if (CMEDIA.length >= max) return;
-            var d = cv.toDataURL('image/jpeg', 0.9);
+            if (CMEDIA.length >= max) { cvFree(cv); return; }
+            var d = cv.toDataURL('image/jpeg', 0.9); cvFree(cv);
             CMEDIA.push({ b64: d.split(',')[1], url: d, orig: d, items: [] }); drawPrev();
             if (kind === 'story') openStoryEditor(CMEDIA[CMEDIA.length - 1]);
           };
@@ -1390,19 +1409,19 @@ function instaScript_(C) {
     };
     e.addEventListener('click', function (ev) {
       var t = ev.target;
-      if (t.id === 'igseX') { e.remove(); return; }
+      if (t.id === 'igseX') { cvFree(cv); e.remove(); img.src = ''; if (vid) { vid.removeAttribute('src'); vid.load(); } return; }
       if (t.id === 'igseGo') {
         sel = -1;
         if (m.video) {      
           m.items = items; m.bgc = bgc;
           if (items.length) { draw(true, true); var pv = cv.toDataURL('image/png'); m.ov = pv.split(',')[1]; m.ovu = pv; }
           else { m.ov = null; m.ovu = null; }
-          e.remove(); drawPrev(); return;
+          cvFree(cv); e.remove(); vid.removeAttribute('src'); vid.load(); drawPrev(); return;
         }
         draw(true);
         var d = cv.toDataURL('image/jpeg', 0.9);
         m.b64 = d.split(',')[1]; m.url = d; m.items = items; m.bgc = bgc;
-        e.remove(); drawPrev(); return;
+        cvFree(cv); e.remove(); img.src = ''; drawPrev(); return;
       }
       var b = t.closest('[data-st]');
       if (b) {
@@ -1503,8 +1522,8 @@ function instaScript_(C) {
     cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
     e.addEventListener('click', function (ev) {
       var t = ev.target;
-      if (t.id === 'igPnX') { e.remove(); return; }
-      if (t.id === 'igPnGo') { CPEN = lines; e.remove(); drawPenE(); return; }
+      if (t.id === 'igPnX') { cvFreeIn(e); e.remove(); return; }
+      if (t.id === 'igPnGo') { CPEN = lines; cvFreeIn(e); e.remove(); drawPenE(); return; }
       if (t.id === 'igPnU') { lines.pop(); draw(); return; }
       var pb = t.closest && t.closest('[data-pn]');
       if (pb) { pen = pb.getAttribute('data-pn'); e.querySelectorAll('[data-pn]').forEach(function (b) { b.className = b === pb ? 'on' : ''; }); return; }
@@ -1569,7 +1588,7 @@ function instaScript_(C) {
           var w = im.width, h = im.height, mx = 1080;
           if (w > mx || h > mx) { if (w >= h) { h = Math.round(h * mx / w); w = mx; } else { w = Math.round(w * mx / h); h = mx; } }
           var cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(im, 0, 0, w, h);
-          pic = cv.toDataURL('image/jpeg', 0.88);
+          pic = cv.toDataURL('image/jpeg', 0.88); cvFree(cv);
           document.getElementById('igStkIP').innerHTML = '<img src="' + pic + '" alt="" style="max-width:120px;max-height:160px;border-radius:6px">';
         };
         im.src = fr.result;
@@ -1709,7 +1728,7 @@ function instaScript_(C) {
   }
   function draftThumb(cb) {
     var m = CMEDIA[0]; if (!m || m.video) { cb(''); return; }
-    var im = new Image(); im.onload = function () { var cv = document.createElement('canvas'), w = 160, h = Math.round(160 * im.height / im.width); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(im, 0, 0, w, h); cb(cv.toDataURL('image/jpeg', 0.7)); };
+    var im = new Image(); im.onload = function () { var cv = document.createElement('canvas'), w = 160, h = Math.round(160 * im.height / im.width); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(im, 0, 0, w, h); var u = cv.toDataURL('image/jpeg', 0.7); cvFree(cv); cb(u); };
     im.onerror = function () { cb(''); }; im.src = m.url;
   }
   function saveDraft(c, done) {
@@ -1724,7 +1743,7 @@ function instaScript_(C) {
     });
   }
   function restoreDraft(c, dr) {
-    CMEDIA = (dr.media || []).map(function (m) { var q = {}; for (var k in m) q[k] = m[k]; if (m.video) q.url = 'data:video/mp4;base64,' + m.b64; return q; });
+    CMEDIA = (dr.media || []).map(function (m) { var q = {}; for (var k in m) q[k] = m[k]; if (m.video) q.url = apvBlobUrl('data:video/mp4;base64,' + m.b64); return q; });   
     CHIDE = dr.hide == null ? null : dr.hide; CLOC = dr.loc || null; CMUS = dr.mus || null; CSTK = dr.stk || []; CPEN = dr.pen || []; CEFF = dr.eff || '';
     var sv = function (id, x) { var o = document.getElementById(id); if (o && x != null) { if (o.type === 'checkbox') o.checked = !!x; else o.value = x; } };
     sv('igcCap', dr.cap); sv('igcLink', dr.link); sv('igcLinkT', dr.linkt); sv('igcSCap', dr.scap); sv('igcCF', dr.cf); sv('igcTags', dr.tags);
@@ -2062,7 +2081,7 @@ function instaScript_(C) {
             var w = im.width, h = im.height, mx = 1440;
             if (w > mx || h > mx) { if (w >= h) { h = Math.round(h * mx / w); w = mx; } else { w = Math.round(w * mx / h); h = mx; } }
             var cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(im, 0, 0, w, h);
-            var d64 = cv.toDataURL('image/jpeg', 0.88).split(',')[1];
+            var d64 = cv.toDataURL('image/jpeg', 0.88).split(',')[1]; cvFree(cv);
             szPopup_('この写真を ' + (DMT.user || '') + ' さんに送りますか？😊', { cancel: true, onYes: function () {
               busyAsk({ kind: 'dm_image', acct: CUR, cid: id, b64: d64 }, true, '写真を送信しています', '30秒〜1分ほどかかります', function (err, d) {
                 if (err) { warn(err); return; }
@@ -3139,7 +3158,7 @@ function instaScript_(C) {
           var s = Math.min(im.width, im.height), sx = Math.round((im.width - s) / 2), sy = Math.round((im.height - s) / 2), w = Math.min(1080, s);
           var cv = document.createElement('canvas'); cv.width = w; cv.height = w;
           cv.getContext('2d').drawImage(im, sx, sy, s, s, 0, 0, w, w);
-          var d = cv.toDataURL('image/jpeg', 0.9); PIC = d.split(',')[1];
+          var d = cv.toDataURL('image/jpeg', 0.9); cvFree(cv); PIC = d.split(',')[1];
           document.getElementById('igpfPic').src = d;
         };
         im.src = fr.result;
@@ -3423,7 +3442,7 @@ function instaScript_(C) {
               var cv = document.createElement('canvas'); cv.width = out; cv.height = out;
               var g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, out, out);
               g.drawImage(PH.im, -PH.x / PH.k, -PH.y / PH.k, sw, sw, 0, 0, out, out);
-              CVURL = cv.toDataURL('image/jpeg', 0.9); CVIMG = CVURL.split(',')[1]; DRPIC = false;
+              CVURL = cv.toDataURL('image/jpeg', 0.9); cvFree(cv); CVIMG = CVURL.split(',')[1]; DRPIC = false;
             } else if (TC) {
               COVER = TC; CVIMG = null; CVURL = ''; DRPIC = false;
             }

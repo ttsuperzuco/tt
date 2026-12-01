@@ -13130,7 +13130,12 @@ function uriageBookScript_(C) {
           if (!s || !s.ok || s.status === 'pending' || s.status === 'running' || s.status === 'queued' || s.status === '') { setTimeout(poll, 1000); return; }
           if (s.status !== 'done') { fail(s.result || ''); return; }
           settle();
-          if (fields.voids) { VOIDS_INFLIGHT = false; fetchAuth(AUTHWAIT); }
+          // ★2026-12-02 まるちゃん「日付がちがう」＝開いた時の読み直しで作廢の一覧が作り直されなかった時（今日のタブが無い夜中など）、
+          //   古い一覧（11/28）を最新のように「ありません」と出していた。→ 待っていた一覧が5分より古いままなら、一覧だけ作り直してもらう。
+          if (fields.voids) {
+            VOIDS_INFLIGHT = false;
+            if (AUTHWAIT) fetchAuth(false, function () { if (authAgeMin() > 5) reloadAuth(); else { AUTHWAIT = false; drawAuth(); } });
+          }
           if (fields.action === 'voidlist') fetchAuth(true); else fetchData();
         });
       })();
@@ -13625,6 +13630,7 @@ function uriageBookScript_(C) {
       if (fresh) AUTHWAIT = false;
       if (p && p.items && !(AUTH && String(p.at || '') < String(AUTH.at || ''))) AUTH = p;
       else if (fresh) AUTHERR = true;
+      if (fresh && AUTH && authAgeMin() > 5) AUTHERR = true;   // ★2026-12-02 作り直しを頼んだのに古いまま＝黙って古い一覧を出さない
       drawAuth();
       if (after) after();
     });
@@ -19474,7 +19480,7 @@ function fbScript_(C) {
         var m = 2048, w = im.naturalWidth, h = im.naturalHeight, s = Math.min(1, m / Math.max(w, h));
         var cv = document.createElement('canvas'); cv.width = Math.round(w * s); cv.height = Math.round(h * s);
         var cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height);
-        var u = cv.toDataURL('image/jpeg', 0.9); cb({ b64: u.split(',')[1], url: u, video: false });
+        var u = cv.toDataURL('image/jpeg', 0.9); cv.width = 0; cv.height = 0; cb({ b64: u.split(',')[1], url: u, video: false });   // ★2026-12-02 使い終わった台の記憶をすぐ返す（iPhoneの真っ黒対策）
       };
       im.onerror = function () { cb(null); };
       im.src = fr.result;
@@ -20417,6 +20423,11 @@ function instaScript_(C) {
   var warn = function (m) { if (typeof szPopup_ === 'function') szPopup_(m); else alert(m); };
   var ACCTS = [], CUR = '', DATA = null, TAB = 'posts', BUSY = {};
   var SOON = 'この機能は準備中です😊';
+  // ★2026-12-02 まるちゃん「ストーリーズをつくったり、みるときに真っ黒になったみたい」：
+  //   iPhoneのブラウザは、使い終わった絵の台（canvas）の記憶をすぐには返さず、合計が上限を超えると画面ごと落ちて真っ黒になる。
+  //   ストーリーズは1枚で縦1920の台を何枚も使うため、続けて作ると上限に届いていた。使い終わったらすぐ大きさを0にして返す。
+  function cvFree(c) { try { if (c) { c.width = 0; c.height = 0; } } catch (e) {} }
+  function cvFreeIn(el) { try { if (el) Array.prototype.forEach.call(el.querySelectorAll('canvas'), cvFree); } catch (e) {} }
 
   // ── 本物のインスタと同じ形の印（線の絵）──
   var S = function (d, w, fill) {
@@ -20781,12 +20792,30 @@ function instaScript_(C) {
   //   押すと本番のストーリーズと同じ全画面で1枚ずつ見せる（写真・動画・文字とスタンプの絵）。下のボタンから承認・差し戻し。
   //   リンク・音楽・スタンプは、本番ではインスタの形で付く＝ここでは何が付くかを同じ位置に出すだけ。
   function apvIsStory(it) { return it.kind === 'phone_story' || (it.kind === 'post' && (it.light || {}).type === 'story'); }
-  var APV_MEDIA = {};      // 下書きの番号ごとの大きな写真・動画（この画面を開いている間だけ覚える）
+  var APV_MEDIA = {}, APV_ORD = [];      // 下書きの番号ごとの大きな写真・動画（★2026-12-02 動画の入った物は新しい3件だけ覚える＝iPhoneの記憶あふれで真っ黒になるのを防ぐ）
+  function apvBlobUrl(src) {      // 動画の data: の文字を、記憶の軽い置き場（blob）の住所に替える
+    try {
+      var i = src.indexOf(','), mt = src.slice(5, src.indexOf(';')), bin = atob(src.slice(i + 1)), n = bin.length, a = new Uint8Array(n);
+      for (var j = 0; j < n; j++) a[j] = bin.charCodeAt(j);
+      return URL.createObjectURL(new Blob([a], { type: mt }));
+    } catch (e) { return src; }
+  }
+  function apvForget(id) {
+    var d = APV_MEDIA[id];
+    (d && d.media || []).forEach(function (m) { if (m && m.blob) try { URL.revokeObjectURL(m.src); } catch (e) {} });
+    delete APV_MEDIA[id];
+  }
   var APV_STK_POS = function (pos) { pos = String(pos || ''); return pos.indexOf('上') >= 0 ? 'top:16%' : pos.indexOf('下') >= 0 ? 'bottom:16%' : 'top:50%;transform:translate(-50%,-50%)'; };
   function apvMediaLoad(id, cb) {      // 下書きのストーリーズの大きな写真・動画を読む（読み込み中・読み終わりなら読まない）
     if (id in APV_MEDIA) return;
     APV_MEDIA[id] = null;
+    APV_ORD = APV_ORD.filter(function (x) { return x !== id; }); APV_ORD.push(id);
+    // 写真だけの下書きは軽いので全部覚える（読み直すと依頼が増えるため）。重い動画の入った下書きだけ新しい3件にする。
+    var vids = APV_ORD.filter(function (x) { var d = APV_MEDIA[x]; return d && (d.media || []).some(function (m) { return m && m.v; }); });
+    while (vids.length > 3) { var o = vids.shift(); apvForget(o); APV_ORD = APV_ORD.filter(function (x) { return x !== o; }); }
     ask({ kind: 'apv_media', aid: id }, function (err, d) {
+      if (APV_ORD.indexOf(id) < 0) return;      // 読み終わる前に古い方として忘れた
+      if (!err && d && d.media) d.media.forEach(function (m) { if (m && m.v && /^data:/.test(m.src || '')) { m.src = apvBlobUrl(m.src); m.blob = /^blob:/.test(m.src); } });
       APV_MEDIA[id] = err ? { err: err } : (d || { err: '読み込めませんでした。もう一度試してもらえると嬉しいです🙇' });
       if (err) setTimeout(function () { if (APV_MEDIA[id] && APV_MEDIA[id].err) delete APV_MEDIA[id]; }, 100);      // 次に開いた時はもう一度読む
       if (cb) cb();
@@ -21414,8 +21443,8 @@ function instaScript_(C) {
             if (w > mx || h > mx) { if (w >= h) { h = Math.round(h * mx / w); w = mx; } else { w = Math.round(w * mx / h); h = mx; } }
             var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
             cv.getContext('2d').drawImage(im, sx, sy, sw, sh, 0, 0, w, h);
-            if (CMEDIA.length >= max) return;
-            var d = cv.toDataURL('image/jpeg', 0.9);
+            if (CMEDIA.length >= max) { cvFree(cv); return; }
+            var d = cv.toDataURL('image/jpeg', 0.9); cvFree(cv);
             CMEDIA.push({ b64: d.split(',')[1], url: d, orig: d, items: [] }); drawPrev();
             if (kind === 'story') openStoryEditor(CMEDIA[CMEDIA.length - 1]);
           };
@@ -21517,19 +21546,19 @@ function instaScript_(C) {
     };
     e.addEventListener('click', function (ev) {
       var t = ev.target;
-      if (t.id === 'igseX') { e.remove(); return; }
+      if (t.id === 'igseX') { cvFree(cv); e.remove(); img.src = ''; if (vid) { vid.removeAttribute('src'); vid.load(); } return; }
       if (t.id === 'igseGo') {
         sel = -1;
         if (m.video) {      // 動画はそのまま。文字・スタンプだけの透明な絵を作っておく（無ければ焼き付けない）
           m.items = items; m.bgc = bgc;
           if (items.length) { draw(true, true); var pv = cv.toDataURL('image/png'); m.ov = pv.split(',')[1]; m.ovu = pv; }
           else { m.ov = null; m.ovu = null; }
-          e.remove(); drawPrev(); return;
+          cvFree(cv); e.remove(); vid.removeAttribute('src'); vid.load(); drawPrev(); return;
         }
         draw(true);
         var d = cv.toDataURL('image/jpeg', 0.9);
         m.b64 = d.split(',')[1]; m.url = d; m.items = items; m.bgc = bgc;
-        e.remove(); drawPrev(); return;
+        cvFree(cv); e.remove(); img.src = ''; drawPrev(); return;
       }
       var b = t.closest('[data-st]');
       if (b) {
@@ -21634,8 +21663,8 @@ function instaScript_(C) {
     cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
     e.addEventListener('click', function (ev) {
       var t = ev.target;
-      if (t.id === 'igPnX') { e.remove(); return; }
-      if (t.id === 'igPnGo') { CPEN = lines; e.remove(); drawPenE(); return; }
+      if (t.id === 'igPnX') { cvFreeIn(e); e.remove(); return; }
+      if (t.id === 'igPnGo') { CPEN = lines; cvFreeIn(e); e.remove(); drawPenE(); return; }
       if (t.id === 'igPnU') { lines.pop(); draw(); return; }
       var pb = t.closest && t.closest('[data-pn]');
       if (pb) { pen = pb.getAttribute('data-pn'); e.querySelectorAll('[data-pn]').forEach(function (b) { b.className = b === pb ? 'on' : ''; }); return; }
@@ -21700,7 +21729,7 @@ function instaScript_(C) {
           var w = im.width, h = im.height, mx = 1080;
           if (w > mx || h > mx) { if (w >= h) { h = Math.round(h * mx / w); w = mx; } else { w = Math.round(w * mx / h); h = mx; } }
           var cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(im, 0, 0, w, h);
-          pic = cv.toDataURL('image/jpeg', 0.88);
+          pic = cv.toDataURL('image/jpeg', 0.88); cvFree(cv);
           document.getElementById('igStkIP').innerHTML = '<img src="' + pic + '" alt="" style="max-width:120px;max-height:160px;border-radius:6px">';
         };
         im.src = fr.result;
@@ -21843,7 +21872,7 @@ function instaScript_(C) {
   }
   function draftThumb(cb) {
     var m = CMEDIA[0]; if (!m || m.video) { cb(''); return; }
-    var im = new Image(); im.onload = function () { var cv = document.createElement('canvas'), w = 160, h = Math.round(160 * im.height / im.width); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(im, 0, 0, w, h); cb(cv.toDataURL('image/jpeg', 0.7)); };
+    var im = new Image(); im.onload = function () { var cv = document.createElement('canvas'), w = 160, h = Math.round(160 * im.height / im.width); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(im, 0, 0, w, h); var u = cv.toDataURL('image/jpeg', 0.7); cvFree(cv); cb(u); };
     im.onerror = function () { cb(''); }; im.src = m.url;
   }
   function saveDraft(c, done) {
@@ -21858,7 +21887,7 @@ function instaScript_(C) {
     });
   }
   function restoreDraft(c, dr) {
-    CMEDIA = (dr.media || []).map(function (m) { var q = {}; for (var k in m) q[k] = m[k]; if (m.video) q.url = 'data:video/mp4;base64,' + m.b64; return q; });
+    CMEDIA = (dr.media || []).map(function (m) { var q = {}; for (var k in m) q[k] = m[k]; if (m.video) q.url = apvBlobUrl('data:video/mp4;base64,' + m.b64); return q; });   // ★2026-12-02 動画は軽い置き場の住所で（iPhoneの真っ黒対策）
     CHIDE = dr.hide == null ? null : dr.hide; CLOC = dr.loc || null; CMUS = dr.mus || null; CSTK = dr.stk || []; CPEN = dr.pen || []; CEFF = dr.eff || '';
     var sv = function (id, x) { var o = document.getElementById(id); if (o && x != null) { if (o.type === 'checkbox') o.checked = !!x; else o.value = x; } };
     sv('igcCap', dr.cap); sv('igcLink', dr.link); sv('igcLinkT', dr.linkt); sv('igcSCap', dr.scap); sv('igcCF', dr.cf); sv('igcTags', dr.tags);
@@ -22218,7 +22247,7 @@ function instaScript_(C) {
             var w = im.width, h = im.height, mx = 1440;
             if (w > mx || h > mx) { if (w >= h) { h = Math.round(h * mx / w); w = mx; } else { w = Math.round(w * mx / h); h = mx; } }
             var cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(im, 0, 0, w, h);
-            var d64 = cv.toDataURL('image/jpeg', 0.88).split(',')[1];
+            var d64 = cv.toDataURL('image/jpeg', 0.88).split(',')[1]; cvFree(cv);
             szPopup_('この写真を ' + (DMT.user || '') + ' さんに送りますか？😊', { cancel: true, onYes: function () {
               busyAsk({ kind: 'dm_image', acct: CUR, cid: id, b64: d64 }, true, '写真を送信しています', '30秒〜1分ほどかかります', function (err, d) {
                 if (err) { warn(err); return; }
@@ -23363,7 +23392,7 @@ function instaScript_(C) {
           var s = Math.min(im.width, im.height), sx = Math.round((im.width - s) / 2), sy = Math.round((im.height - s) / 2), w = Math.min(1080, s);
           var cv = document.createElement('canvas'); cv.width = w; cv.height = w;
           cv.getContext('2d').drawImage(im, sx, sy, s, s, 0, 0, w, w);
-          var d = cv.toDataURL('image/jpeg', 0.9); PIC = d.split(',')[1];
+          var d = cv.toDataURL('image/jpeg', 0.9); cvFree(cv); PIC = d.split(',')[1];
           document.getElementById('igpfPic').src = d;
         };
         im.src = fr.result;
@@ -23665,7 +23694,7 @@ function instaScript_(C) {
               var cv = document.createElement('canvas'); cv.width = out; cv.height = out;
               var g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, out, out);
               g.drawImage(PH.im, -PH.x / PH.k, -PH.y / PH.k, sw, sw, 0, 0, out, out);
-              CVURL = cv.toDataURL('image/jpeg', 0.9); CVIMG = CVURL.split(',')[1]; DRPIC = false;
+              CVURL = cv.toDataURL('image/jpeg', 0.9); cvFree(cv); CVIMG = CVURL.split(',')[1]; DRPIC = false;
             } else if (TC) {
               COVER = TC; CVIMG = null; CVURL = ''; DRPIC = false;
             }

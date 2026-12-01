@@ -730,7 +730,7 @@ function fbScript_(C) {
         var m = 2048, w = im.naturalWidth, h = im.naturalHeight, s = Math.min(1, m / Math.max(w, h));
         var cv = document.createElement('canvas'); cv.width = Math.round(w * s); cv.height = Math.round(h * s);
         var cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height);
-        var u = cv.toDataURL('image/jpeg', 0.9); cb({ b64: u.split(',')[1], url: u, video: false });
+        var u = cv.toDataURL('image/jpeg', 0.9); cv.width = 0; cv.height = 0; cb({ b64: u.split(',')[1], url: u, video: false });   
       };
       im.onerror = function () { cb(null); };
       im.src = fr.result;

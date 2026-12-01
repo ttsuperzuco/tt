@@ -442,7 +442,10 @@ function uriageBookScript_(C) {
           if (!s || !s.ok || s.status === 'pending' || s.status === 'running' || s.status === 'queued' || s.status === '') { setTimeout(poll, 1000); return; }
           if (s.status !== 'done') { fail(s.result || ''); return; }
           settle();
-          if (fields.voids) { VOIDS_INFLIGHT = false; fetchAuth(AUTHWAIT); }
+          if (fields.voids) {
+            VOIDS_INFLIGHT = false;
+            if (AUTHWAIT) fetchAuth(false, function () { if (authAgeMin() > 5) reloadAuth(); else { AUTHWAIT = false; drawAuth(); } });
+          }
           if (fields.action === 'voidlist') fetchAuth(true); else fetchData();
         });
       })();
@@ -875,6 +878,7 @@ function uriageBookScript_(C) {
       if (fresh) AUTHWAIT = false;
       if (p && p.items && !(AUTH && String(p.at || '') < String(AUTH.at || ''))) AUTH = p;
       else if (fresh) AUTHERR = true;
+      if (fresh && AUTH && authAgeMin() > 5) AUTHERR = true;   
       drawAuth();
       if (after) after();
     });
