@@ -146,6 +146,9 @@ function doGet(e) {
   } else if (view === 'dokuritsu') {
     title = '独立画面';                                 // ★2026-11-21 パソコン版のボタンの開き方の一覧（開発者だけ）
     html = renderDokuritsuPage_(base, staff, dev);
+  } else if (view === 'kyakustat') {
+    title = '客1234統計更新';                           // ★2026-12-02 客1234の統計を今すぐ記録（開発者だけ）
+    html = renderKyakuStatPage_(base, staff, dev);
   } else if (view === 'claudeconn') {
     title = 'Claudeと接続';                             // ★2026-11-24 自宅PCのClaudeの会話をスマホにつなぐ（開発者だけ）
     html = renderClaudeConnPage_(base, staff, dev);
@@ -1050,6 +1053,7 @@ var DEFAULT_TILE_SETTINGS_ = {
   // ★自宅PC＝事務所PCが今動いているか／止まっているなら何が起きたか。オーナー(開発者)専用＝
   //   開発URL(?dev=1)だけに出る（tile_settings.py の TILES にも入れない・共通ルール16）。2026-08-24。
   pcstatus:   { exec: false, staff: false },
+  kyakustat: { exec: false, staff: false },   // ★2026-12-02 客1234統計更新＝開発者だけ（tile_settings.py に入れない）
   claudeconn: { exec: false, staff: false },   // ★2026-11-24 Claudeと接続＝開発者だけ（tile_settings.py に入れない）
   // ★LINE一斉配信予約（2026-09-05）。既定は開発者だけ（共通ルール16）。
   //   ★2026-10-06 まるちゃん依頼：トマト・みかん・オリーブ・お店スマホ・お店受付PCに出す＝
@@ -1122,7 +1126,7 @@ var DEFAULT_TILE_SETTINGS_ = {
 
 // ホーム画面のボタン並び順のデフォルト（tile_settings.json に order が無い時）。
 // tile_settings.py の「ボタンの並びをかえれる」設定画面（2026-07-16追加）で変更できる。
-var DEFAULT_TILE_ORDER_ = ['conflict', 'lt', 'uriage', 'unanswered', 'akijikan', 'links', 'ttapp', 'rireki', 'kanshi', 'zenjitsu', 'cost', 'koukoku', 'bcast', 'yoyaku', 'procell', 'pcstatus', 'sejutsugo', 'sgline', 'kizon', 'timetree', 'shophist', 'procstock', 'hanbai', 'hachimitsu', 'threads', 'insta', 'facebook', 'mita', 'uriagebook', 'shomeisho', 'foldertest', 'wifiman', 'manual', 'shomeiman', 'ubman', 'linereply', 'browlash', 'dokuritsu', 'claudeconn'];
+var DEFAULT_TILE_ORDER_ = ['conflict', 'lt', 'uriage', 'unanswered', 'akijikan', 'links', 'ttapp', 'rireki', 'kanshi', 'zenjitsu', 'cost', 'koukoku', 'bcast', 'yoyaku', 'procell', 'pcstatus', 'sejutsugo', 'sgline', 'kizon', 'timetree', 'shophist', 'procstock', 'hanbai', 'hachimitsu', 'threads', 'insta', 'facebook', 'mita', 'uriagebook', 'shomeisho', 'foldertest', 'wifiman', 'manual', 'shomeiman', 'ubman', 'linereply', 'browlash', 'dokuritsu', 'claudeconn', 'kyakustat'];
 
 /** 現在のタイル表示設定を取得（①GAS専用＝DriveApp呼び出し。失敗時はデフォルトにフォールバック
  *  ＝設定ファイルが無くてもホーム画面が壊れないことを優先）。 */
@@ -2189,6 +2193,10 @@ var TILE_DEFS_ = [
   //   りゅうツール・開発者だけ（tile_settings.py の TILES に入れない）。PC版 super_pc.py も同じ。
   { id: 'claudeconn', cls: 'claudeconn', view: 'claudeconn',
     icon: '<span class="ticon">🔗</span>', label: 'Claudeと\n接続' },
+  // ★📊 客1234統計更新（2026-12-02 まるちゃん）＝自動監視の「客1,2,3とLINE登録の数（客4）を統計記録表に記録」を今すぐ実行（renderKyakuStatPage_）。
+  //   りゅうツール・開発者だけ（tile_settings.py の TILES に入れない）。PC版 super_pc.py も同じ画面を窓で開く。
+  { id: 'kyakustat', cls: 'kyakustat', view: 'kyakustat',
+    icon: '<span class="ticon">📊</span>', label: '客1234\n統計更新' },
   { id: 'yoyaku', cls: 'yoyaku', view: 'yoyaku',
     // ★2026-11-13 まるちゃん選択＝開いたピンクの予約帳に大きな黄色い鉛筆で書き込む絵（子ども向けアニメ風・GPTで作成）。
     //   パソコン版の同じ絵＝PC版スーパーズコ\icons\yoyaku-zuko-96.png。
@@ -2336,6 +2344,7 @@ var TILE_GROUP_ = {
   kanshi: 'keiei', mushitori: 'keiei', cost: 'keiei', koukoku: 'keiei', imglink: 'keiei',
   claudetools: 'keiei', pcstatus: 'keiei', dokuritsu: 'keiei',   // ★2026-11-21 独立画面（りゅうツール）
   claudeconn: 'keiei',   // ★2026-11-24 Claudeと接続（りゅうツール）
+  kyakustat: 'keiei',   // ★2026-12-02 客1234統計更新（りゅうツール）
   procell: 'keiei', shophist: 'keiei',
   // ★2026-10-26 まるちゃん決定：幹部(🍅トマト)にだけ出すボタンはスタッフ画面の下の「TOMATO画面」（PC版 super_pc.py と同じ）。
   uriage: 'tomato',
@@ -24095,6 +24104,94 @@ function dokuritsuScript_() {
   }).catch(function () {
     box.innerHTML = '<div class="dkmsg">一覧を読み込めませんでした。少し待ってから、もう一度開いてください😊</div>';
   });
+}
+// ★📊 客1234統計更新（2026-12-02 まるちゃん「この機能を 客１２３４統計更新 ボタンとして りゅうのツールにいれる」）
+//   ＝自動監視の「予約確定した新規顧客（客1,2,3）とLINE登録の数（客4）を統計記録表に記録」（key＝line_stats_timetree_check）を
+//   ボタン1つで今すぐ実行する。通り道は自動監視の「今すぐ実行」と同じ（op=kanshi_ctl の run・受ける側は 自動監視システム\programs\monitor_ctl.py）。
+//   スマホは「登録した1台のスマホ」として、パソコン版ズコは窓の署名を付けて頼む（PC版 super_pc.py の Api.kanshi_ctl）。
+//   前回の結果は自動監視と同じ monitor.json の行（detail）をそのまま出す＝ここで判断しない。りゅうツール・開発者だけ。
+function renderKyakuStatPage_(base, staff, dev) {
+  var C = {
+    exec: 'https://script.google.com/macros/s/AKfycbzSxho3e4CHyAuoymGlzcVwGnLshGoCg53zY18laLrHMq5Cun_pBv8XgRsNxKMDxlKwUA/exec',
+    key: 'kx7Q2p9mVt4Zr8', task: 'line_stats_timetree_check'
+  };
+  return '<style>' + HOMECSS_ +
+    '.ksw{max-width:720px;margin:0 auto;padding:0 2px 40px}' +
+    '.ksttl{color:#fff;font-size:24px;font-weight:900;margin:4px 4px 6px}' +
+    '.ksnote{color:#fff;font-weight:800;font-size:17px;line-height:1.6;margin:0 4px 16px;word-break:keep-all;overflow-wrap:anywhere}' +
+    '.ksnote .nw{white-space:nowrap}' +
+    '.ksgo{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:22px;font-weight:900;color:#12303c;background:#fff;border:0;border-radius:16px;padding:22px 14px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.14)}' +
+    '.ksgo:active{transform:translateY(1px)}' +
+    '.ksgo:disabled{opacity:.5;cursor:default}' +
+    '.kslast{display:none;background:rgba(255,255,255,.12);color:#fff;border-radius:14px;padding:12px 14px;margin:16px 0 0;font-weight:700;font-size:15px;line-height:1.7;overflow-wrap:anywhere}' +
+    '.kslast b{display:block;font-size:13px;color:#cfe3ec;font-weight:900}' +
+    '</style>' +
+    '<div class="home">' + backBarUnlessSolo_(base, staff, dev) + '<div class="ksw">' +
+      '<div class="ksttl">📊 客1234統計更新</div>' +
+      '<div class="ksnote"><span class="nw">予約確定した新規顧客（客1・2・3）と</span><wbr><span class="nw">LINE登録の数（客4）を、</span><wbr>' +
+        '<span class="nw">統計記録表に</span><wbr><span class="nw">今すぐ記録します。</span><br>' +
+        '<span class="nw">毎晩の夜のまとめでも</span><wbr><span class="nw">自動で記録しています。</span></div>' +
+      '<button type="button" class="ksgo" id="ksGo">📊 今すぐ更新する</button>' +
+      '<div class="kslast" id="ksLast"></div>' +
+    '</div></div>' +
+    '<script>(' + kyakuStatScript_.toString() + ')(' + JSON.stringify(C).replace(/</g, '\\u003c') + ');<\/script>';
+}
+function kyakuStatScript_(C) {
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function pop(msg) { if (typeof szPopup_ === 'function') szPopup_(msg); else alert(msg); }
+  function hide() { if (typeof szOvHide_ === 'function') szOvHide_(); }
+  function dev_() { var d = ''; try { d = window.__SZ_DEVICE_ || localStorage.getItem('sz_device') || ''; } catch (e) {} return d; }
+  function jsonp(params, onR) {
+    var cb = '__ks' + Date.now() + Math.floor(Math.random() * 1000);
+    window[cb] = function (r) { try { delete window[cb]; } catch (e) {} onR(r || {}); };
+    var qs = 'callback=' + cb; for (var k in params) qs += '&' + k + '=' + encodeURIComponent(params[k]);
+    var sc = document.createElement('script'); sc.src = C.exec + '?' + qs + '&cb=' + Date.now();
+    sc.onerror = function () { onR({ ok: false, error: '通信エラー' }); }; document.body.appendChild(sc);
+  }
+  var go = document.getElementById('ksGo'), last = document.getElementById('ksLast');
+  if (!go) return;
+  // 前回の結果＝自動監視の同じ行（monitor.json）。読めない時（登録したスマホ以外など）は出さないだけ。
+  function findRow(o) {
+    if (!o || typeof o !== 'object') return null;
+    if (o.key === C.task && o.detail !== undefined) return o;
+    for (var k in o) { if (o[k] && typeof o[k] === 'object') { var r = findRow(o[k]); if (r) return r; } }
+    return null;
+  }
+  function loadLast() {
+    jsonp({ action: 'data', key: C.key, name: 'monitor.json', device: dev_() }, function (r) {
+      var row = (r && !r.error) ? findRow(r) : null;
+      if (!row || !row.detail || !last) return;
+      last.innerHTML = '<b>前回の結果（自動監視と同じ）</b>' + esc(row.detail).replace(/\n/g, '<br>');
+      last.style.display = 'block';
+    });
+  }
+  function fail(msg) { hide(); go.disabled = false; pop(msg || '依頼できませんでした。もう一度試してもらえると嬉しいです🙇'); }
+  function poll(id, tries) {
+    jsonp({ action: 'status', key: C.key, id: id }, function (r) {
+      if (r && r.ok && r.status === 'done') {
+        go.disabled = false;
+        szOvShow_(szDoneHtml_('統計の更新を開始しました', '戻る'), '#16a34a');
+        var bk = document.getElementById('szDoneBack');
+        if (bk) bk.addEventListener('click', function () { hide(); loadLast(); });
+        return;
+      }
+      if (r && r.ok && r.status === 'error') { fail('エラーが発生しました。' + (r.result || '')); return; }
+      if (tries <= 0) { fail('時間切れです。少したってから、自動監視で結果をご確認くださいませ🙇'); return; }
+      setTimeout(function () { poll(id, tries - 1); }, 5000);
+    });
+  }
+  go.addEventListener('click', function () {
+    if (go.disabled) return;
+    go.disabled = true;
+    szOvShow_(szBusyHtml_('統計の更新を依頼しています', '受け付けたら自動で切り替わりますので、少し待っててくださいね🥺'), '#2C7A99');
+    function got(r) { if (r && r.ok && r.id) poll(r.id, 24); else fail('依頼できませんでした。' + ((r && r.error) || '')); }
+    var api = (window.pywebview && window.pywebview.api && window.pywebview.api.kanshi_ctl) ? window.pywebview.api : null;
+    if (api) { api.kanshi_ctl(C.task, 'run', '').then(got, function () { fail(); }); return; }   // パソコン版ズコの窓＝署名を付けて頼む
+    jsonp({ action: 'submit', key: C.key, op: 'kanshi_ctl', device: dev_(),
+      fields: JSON.stringify({ ctl_key: C.task, ctl_act: 'run', ctl_val: '', ctl_machine: '' }) }, got);
+  });
+  loadLast();
+  setInterval(loadLast, 20000);
 }
 // ★🔗 Claudeと接続（2026-11-24 まるちゃん決定・全体の決まり0-14）＝自宅PCのClaudeアプリの会話を一覧で出し、押すとその会話を
 //   スマホのClaudeアプリから話しかけられるようにする（スマホ接続＝Remote Control をオンにする）。
