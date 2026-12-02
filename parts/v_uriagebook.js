@@ -457,7 +457,7 @@ function uriageBookScript_(C) {
       var i = PEND.indexOf(fields); if (i >= 0) PEND.splice(i, 1);
     }
     function fail(msg) {
-      if (lq && tries < 2) { tries++; try { console.warn('売上帳簿の読み直しを頼み直します', tries, msg || ''); } catch (e) {} setTimeout(go, 3000); return; }
+      if (lq && tries < 2 && !msg) { tries++; try { console.warn('売上帳簿の読み直しを頼み直します', tries, msg || ''); } catch (e) {} setTimeout(go, 3000); return; }
       settle();
       if (lq) { WAITFRESH = false; LOADFAIL = true; }   
       if (fields.voids) { VOIDS_INFLIGHT = false; if (AUTHWAIT) reloadAuth(); }
@@ -467,10 +467,11 @@ function uriageBookScript_(C) {
       fetchData();
     }
     var devAct = fields.action === 'voidlist' || fields.action === 'voidsend' || !!fields.voids || fields.action === 'walletadd';
+    void devAct;
     var tries = 0;
     go();
     function go() {
-    (devAct ? devKey : function (cb) { cb({}); })(function (ex) {
+    devKey(function (ex) {
     for (var ek in ex) fields[ek] = ex[ek];
     jsonp({ action: 'submit', key: C.key, op: 'uriagebook', who: window.__SZ_WHO_ || '', role: window.__SZ_ROLE_ || '',
             device: window.__SZ_DEVICE_ || '', fields: JSON.stringify(fields) }, function (r) {

@@ -13156,10 +13156,10 @@ function uriageBookScript_(C) {
       var i = PEND.indexOf(fields); if (i >= 0) PEND.splice(i, 1);
     }
     function fail(msg) {
-      // ★2026-12-02 まるちゃん「最新読み込めないって」＝17:21のあと、開いた時の読み直しが係（サーバー）に1件も届かずに失敗していた
-      //   （係の記録は17:21の次が18:58。窓口へ頼む所か、その答えを聞く所で一度だけ通信が切れた様子）。
-      //   ＝読み直しだけは、すぐ失敗にせず3秒あけて2回まで頼み直す（読むだけなので二重に頼んでも害はない）。
-      if (lq && tries < 2) { tries++; try { console.warn('売上帳簿の読み直しを頼み直します', tries, msg || ''); } catch (e) {} setTimeout(go, 3000); return; }
+      // ★2026-12-02 まるちゃん「最新読み込めないって」（本当の原因は下の go() の上＝再読込に窓の鍵を付けていなかった）。
+      //   通信が一度切れただけの時も同じ表示になるので、読み直しだけは、すぐ失敗にせず3秒あけて2回まで頼み直す（読むだけなので二重に頼んでも害はない）。
+      //   受付係が理由を付けて断った時（msg あり）は頼み直しても同じなので、すぐ失敗にする。
+      if (lq && tries < 2 && !msg) { tries++; try { console.warn('売上帳簿の読み直しを頼み直します', tries, msg || ''); } catch (e) {} setTimeout(go, 3000); return; }
       settle();
       if (lq) { WAITFRESH = false; LOADFAIL = true; }   // ★2026-12-02 読み直しに失敗＝控えを出し、時点の横に「最新を読み込めませんでした」
       if (fields.voids) { VOIDS_INFLIGHT = false; if (AUTHWAIT) reloadAuth(); }
@@ -13171,10 +13171,14 @@ function uriageBookScript_(C) {
     }
     // ★2026-11-14 作廢の認証（まるちゃんだけ）は、この窓の鍵の指紋も添える（受付係が開発と確かめる・購入証明書と同じ）
     var devAct = fields.action === 'voidlist' || fields.action === 'voidsend' || !!fields.voids || fields.action === 'walletadd';
+    // ★2026-12-02 まるちゃん「最新読み込めないって」の本当の原因＝開発の窓は、開いた時の読み直し（作廢の一覧つき）にだけ
+    //   この窓の鍵を付けていて、「再読込」の読み直しには付けていなかった→受付係が「この端末では使えません」と断っていた。
+    //   ＝売上帳簿の依頼は全部この窓の鍵を添える（devKey は開発の窓・開発の見本の時だけ付ける＝スタッフの端末は今までと同じ）。
+    void devAct;
     var tries = 0;
     go();
     function go() {
-    (devAct ? devKey : function (cb) { cb({}); })(function (ex) {
+    devKey(function (ex) {
     for (var ek in ex) fields[ek] = ex[ek];
     jsonp({ action: 'submit', key: C.key, op: 'uriagebook', who: window.__SZ_WHO_ || '', role: window.__SZ_ROLE_ || '',
             device: window.__SZ_DEVICE_ || '', fields: JSON.stringify(fields) }, function (r) {
