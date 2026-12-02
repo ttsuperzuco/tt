@@ -922,7 +922,7 @@ function uriageBookScript_(C) {
     $('ubAuths').innerHTML = h;
   }
   function openAuth(x) {
-    var rs = (AUTH.reasons || {})[x.reason] || '開錯';
+    var rs = '開錯';
     var warn = (!x.memo || x.row_in_prod) ? '⚠️ 売上表と食い違いがあります。ご確認くださいませ🙇\n' : '';
     var m = document.createElement('div'); m.className = 'ubmask'; m.id = 'ubMask';
     var R2 = AUTH.reasons || { '打ち間違い': '開錯' }, rb = '';
