@@ -356,7 +356,46 @@ function uriageBookScript_(C) {
     }
     v += '</tbody></table></div>';
     $('ubVoids').innerHTML = v;
+    drawPast();
   }
+  var PDAY = '';
+  function drawPast() {
+    var P = (D && D.pinvs) || [], days = [], seen = {};
+    for (var i = 0; i < P.length; i++) if (!seen[P[i].day]) { seen[P[i].day] = 1; days.push(P[i].day); }
+    if (PDAY && !seen[PDAY]) PDAY = '';
+    var md = function (d) { return d.slice(5).replace('-', '/').replace(/^0/, '').replace('/0', '/'); };
+    var h = '<div class="ubtop2" style="margin-top:18px"><span class="ubh ubhint">過去の發票を返金した時は、日付を選択してから「返金」を押してください😊</span></div>';
+    if (!days.length) h += '<div class="ubnone">返金にできる過去の發票はありません</div>';
+    else {
+      h += '<div class="ubpdays" style="display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px">';
+      for (var j = 0; j < days.length; j++) h += '<button type="button" class="ubsm' + (days[j] === PDAY ? ' on' : '') + '" data-pd="' + esc(days[j]) + '" style="min-width:64px;font-size:16px;padding:8px 10px' + (days[j] === PDAY ? ';background:#2C7A99;color:#fff;border-color:#2C7A99' : '') + '">' + esc(md(days[j])) + '</button>';
+      h += '</div>';
+    }
+    if (PDAY) {
+      h += '<div class="ubtbl"><table><colgroup><col style="width:18%"><col style="width:13%"><col style="width:11%"><col style="width:15%"><col><col style="width:17%"></colgroup>' +
+        '<thead><tr><th class="c">返金</th><th>時刻</th><th>發票<br>下3桁</th><th>顧客<br>番号</th><th>顧客名</th><th class="r">合計</th></tr></thead><tbody>';
+      for (var k = 0; k < P.length; k++) {
+        var z = P[k]; if (z.day !== PDAY) continue;
+        var pd = pendAll().some(function (f) { return f.action === 'pvoid' && f.number === z.number; });
+        h += '<tr class="r' + (pd ? ' vd pend' : '') + '" data-pk="' + k + '">' +
+          '<td class="xc">' + (pd ? '<span class="ubvs">記録中</span>' : '<button type="button" class="ubvb" data-a="pvoid">返金</button>') + '</td>' +
+          '<td class="w">' + esc(z.time) + '</td><td class="w">' + esc(z.no) + '</td>' +
+          '<td class="w">' + esc(z.num) + '</td><td>' + esc(z.name) + '</td><td class="n">' + Number(z.amount || 0).toLocaleString('ja-JP') + '</td></tr>';
+      }
+      h += '</tbody></table></div>';
+    }
+    $('ubPVoids').innerHTML = h;
+  }
+  function openPVoid(z) {
+    popup('發票' + z.no + '番（' + md2(z.day) + '・' + (((z.num || '') + ' ' + (z.name || '')).trim() || '番号なし') + '・' + yen(z.amount) + '）を\n返金のため作廢します。\nよろしいでしょうか？😊', {
+      icon: '🚫', cancel: true, noLabel: '戻る', yesLabel: '作廢する',
+      onYes: function () {
+        ask({ action: 'pvoid', number: z.number, no: z.no, reason: '返金' }, '作廢を記録しています');
+        drawPast();
+      }
+    });
+  }
+  function md2(d) { return String(d || '').slice(5).replace('-', '/').replace(/^0/, '').replace('/0', '/'); }
   function openVoid(z, note) {
     var rsn = '';
     var head = '<div class="h">' + [z.time, '發票番号' + z.no, ((z.num || '') + ' ' + (z.name || '')).trim(), yen(z.amount)].filter(function (q) { return q; }).map(esc).join('　') + '</div>' +
@@ -677,6 +716,14 @@ function uriageBookScript_(C) {
     var tr = e.target.closest('tr.r'); if (!tr) return;
     var z = (D.invs || [])[parseInt(tr.getAttribute('data-w'), 10)]; if (!z) return;
     openVoid(z, '');
+  });
+  $('ubPVoids').addEventListener('click', function (e) {
+    if (busy || !D) return;
+    var dB = e.target.closest('button[data-pd]');
+    if (dB) { var d0 = dB.getAttribute('data-pd'); PDAY = (PDAY === d0) ? '' : d0; drawPast(); return; }
+    if (!e.target.closest('button[data-a="pvoid"]')) return;
+    var tr = e.target.closest('tr.r'); if (!tr) return;
+    var z = (D.pinvs || [])[parseInt(tr.getAttribute('data-pk'), 10)]; if (z) openPVoid(z);
   });
 
   function ubNameHtml_(n) {
@@ -1645,6 +1692,7 @@ function renderUriageBookPage_(base, staff, dev) {
         '</div>' +
         '<div class="ubtop2"><span class="ubh ubhint">今日打った發票の中から、作廢にする發票の「作廢」を押してください😊</span></div>' +
         '<div id="ubVoids"></div>' +
+        '<div id="ubPVoids"></div>' +
       '</div>' +
       '<div id="ubAuth" style="display:none">' +
         '<div class="ubtop">' + inBack('ubAuthBack') + '<span class="bname ubttl">✅ 作廢の認証</span>' +
