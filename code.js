@@ -12878,6 +12878,10 @@ function uriageBookScript_(C) {
   }
   window.addEventListener('resize', ubFitMenu_);   // ★2026-11-20 スプレッドシート再現だけ画面の横いっぱいに使う
   var D = null, busy = false, loading = false;
+  // ★2026-12-02 まるちゃん「開いた瞬間は10時頃の時間がでた。開いた時に最新のだしてよ　売上帳簿全般」
+  //   ＝開いた時は前回の控え（置き場の uriagebook.json）を先に出さない。最新の読み直しが終わってから出す。
+  //   読み直しに失敗した時だけ控えを出し、時点の横に「最新を読み込めませんでした」と書く（古い物を最新のように見せない）。
+  var WAITFRESH = true, STALE = null, LOADFAIL = false;
   // ★2026-11-07 まるちゃん「修正するをOKしたとき、かきこみおわるまでまつとうざいので、バックグラウンドで書き込みします…
   //   のBOXを出す。失敗した時だけポップアップで通知」＝書く用事は裏で進める。書き終わるまで、その行は薄く出す。
   var PEND = [];          // 書き込み中の用事（{fields}）。画面には先に反映して見せる
@@ -12936,7 +12940,7 @@ function uriageBookScript_(C) {
     $('ubTest').style.display = (D.mode === 'テスト') ? '' : 'none';
     // ★2026-11-18 まるちゃん「本番データを読み込むところだけ実装して」＝本番は見るだけ
     $('ubRO').style.display = D.readonly ? '' : 'none';
-    setWhen(D.tab + '　' + String(D.at || '').slice(11, 16) + ' 時点');   // ★2026-11-20 まるちゃん「11/19 23:29 時点　だって　の売上表いらない」
+    if (!loading) setWhen(D.tab + '　' + String(D.at || '').slice(11, 16) + ' 時点' + (LOADFAIL ? '（最新を読み込めませんでした）' : ''));   // ★2026-11-20 まるちゃん「11/19 23:29 時点　だって　の売上表いらない」
     // ★2026-11-07 まるちゃん「ここのぶぶんいらない」「売上表くらいシンプルで一覧でみれるのがいい」
     //   ＝上の支払方法毎の合計の欄をやめ、売上表と同じ並び（番号・顧客番号・顧客名・支払方法・明細・合計）の表にした。
     var L = '';
@@ -13110,6 +13114,8 @@ function uriageBookScript_(C) {
   }
   function fetchData(after) {
     jsonp({ action: 'data', name: 'uriagebook.json' }, function (p) {
+      // ★2026-12-02 開いた直後の最新の読み直しが終わるまでは、控えを取っておくだけで画面には出さない
+      if (WAITFRESH) { if (p && p.rows) STALE = p; if (after) after(p); return; }
       // 先に頼んだ古い中身が後から届いても、新しい中身を上書きしない（同じ日の時刻で比べる）
       var older = p && D && p.tab === D.tab && String(p.at || '') < String(D.at || '');
       if (p && p.rows && !older) { D = p; applyPend(); draw(); if (typeof CP !== 'undefined' && !coinTouched) fillCoins(); else try { coinBtns(); } catch (e) {} }
@@ -13142,6 +13148,7 @@ function uriageBookScript_(C) {
     }
     function fail(msg) {
       settle();
+      if (lq) { WAITFRESH = false; LOADFAIL = true; }   // ★2026-12-02 読み直しに失敗＝控えを出し、時点の横に「最新を読み込めませんでした」
       if (fields.voids) { VOIDS_INFLIGHT = false; if (AUTHWAIT) reloadAuth(); }
       if (fields.action === 'voidlist') authFailed();
       if (fields.action === 'voidsend') { ubVsSet_(fields.number, false); drawAuth(); }   // 送れなかった時はボタンを戻す
@@ -13171,6 +13178,7 @@ function uriageBookScript_(C) {
           if (!s || !s.ok || s.status === 'pending' || s.status === 'running' || s.status === 'queued' || s.status === '') { setTimeout(poll, 1000); return; }
           if (s.status !== 'done') { fail(s.result || ''); return; }
           settle();
+          if (lq) { WAITFRESH = false; LOADFAIL = false; }   // ★2026-12-02 最新を読み終えた＝ここから画面に出す
           // ★2026-12-02 まるちゃん「日付がちがう」＝開いた時の読み直しで作廢の一覧が作り直されなかった時（今日のタブが無い夜中など）、
           //   古い一覧（11/28）を最新のように「ありません」と出していた。→ 待っていた一覧が5分より古いままなら、一覧だけ作り直してもらう。
           if (fields.voids) {
@@ -14183,13 +14191,9 @@ function uriageBookScript_(C) {
   }
   $('ubGoSheet').addEventListener('click', function () {
     show('ubSheet');
-    // 前に読んだ物があれば先にそれを出し（すぐ見える）、裏で最新を読み直す
-    var my0 = SHREQ + 1;
-    jsonp({ action: 'data', name: 'uriagebook_sheet.json' }, function (v) {
-      if (SHREQ !== my0 || SHGOT === my0) return;
-      var d0 = SHDAY;
-      if (shDraw(v)) { if (d0 && SHDAY !== d0) SHDAY = d0; shMsg('最新の売上表を読んでいます…'); }
-    });
+    // ★2026-12-02 まるちゃん「開いた時に最新のだしてよ　売上帳簿全般」＝前に読んだ物を先に出すのをやめた。
+    //   最新を読み終わるまでは「読んでいます」だけを出す（前の画面と時点は消しておく）。
+    $('ubShFrame').style.display = 'none'; $('ubShDay').textContent = '';
     loadSheet(SHDAY);
   });
   $('ubSheetBack').addEventListener('click', function (e) { e.preventDefault(); SHREQ++; show('ubMenu'); });

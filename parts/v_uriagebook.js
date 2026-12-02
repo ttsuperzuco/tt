@@ -234,6 +234,7 @@ function uriageBookScript_(C) {
   }
   window.addEventListener('resize', ubFitMenu_);   
   var D = null, busy = false, loading = false;
+  var WAITFRESH = true, STALE = null, LOADFAIL = false;
   var PEND = [];          
   function pendAll() { return PEND.concat(ubPendList_()); }
   function rk(x) { return x.no ? 'n:' + x.no : 'x:' + (x.num || '') + '|' + (x.amount == null ? '' : x.amount); }
@@ -284,7 +285,7 @@ function uriageBookScript_(C) {
     if (!D || !D.rows) { $('ubList').innerHTML = '<div class="ubnone">読み込み中です…</div>'; return; }
     $('ubTest').style.display = (D.mode === 'テスト') ? '' : 'none';
     $('ubRO').style.display = D.readonly ? '' : 'none';
-    setWhen(D.tab + '　' + String(D.at || '').slice(11, 16) + ' 時点');   
+    if (!loading) setWhen(D.tab + '　' + String(D.at || '').slice(11, 16) + ' 時点' + (LOADFAIL ? '（最新を読み込めませんでした）' : ''));   
     var L = '';
     var SP = !(typeof SZ_PCKEYS_ !== 'undefined' && SZ_PCKEYS_ && SZ_PCKEYS_.pc);
     if (!D.rows.length) L = '<div class="ubnone">まだ売上の行がありません</div>';
@@ -430,6 +431,7 @@ function uriageBookScript_(C) {
   }
   function fetchData(after) {
     jsonp({ action: 'data', name: 'uriagebook.json' }, function (p) {
+      if (WAITFRESH) { if (p && p.rows) STALE = p; if (after) after(p); return; }
       var older = p && D && p.tab === D.tab && String(p.at || '') < String(D.at || '');
       if (p && p.rows && !older) { D = p; applyPend(); draw(); if (typeof CP !== 'undefined' && !coinTouched) fillCoins(); else try { coinBtns(); } catch (e) {} }
       if (after) after(p);
@@ -456,6 +458,7 @@ function uriageBookScript_(C) {
     }
     function fail(msg) {
       settle();
+      if (lq) { WAITFRESH = false; LOADFAIL = true; }   
       if (fields.voids) { VOIDS_INFLIGHT = false; if (AUTHWAIT) reloadAuth(); }
       if (fields.action === 'voidlist') authFailed();
       if (fields.action === 'voidsend') { ubVsSet_(fields.number, false); drawAuth(); }   
@@ -481,6 +484,7 @@ function uriageBookScript_(C) {
           if (!s || !s.ok || s.status === 'pending' || s.status === 'running' || s.status === 'queued' || s.status === '') { setTimeout(poll, 1000); return; }
           if (s.status !== 'done') { fail(s.result || ''); return; }
           settle();
+          if (lq) { WAITFRESH = false; LOADFAIL = false; }   
           if (fields.voids) {
             VOIDS_INFLIGHT = false;
             if (AUTHWAIT) fetchAuth(false, function () { if (authAgeMin() > 5) reloadAuth(); else { AUTHWAIT = false; drawAuth(); } });
@@ -1395,12 +1399,7 @@ function uriageBookScript_(C) {
   }
   $('ubGoSheet').addEventListener('click', function () {
     show('ubSheet');
-    var my0 = SHREQ + 1;
-    jsonp({ action: 'data', name: 'uriagebook_sheet.json' }, function (v) {
-      if (SHREQ !== my0 || SHGOT === my0) return;
-      var d0 = SHDAY;
-      if (shDraw(v)) { if (d0 && SHDAY !== d0) SHDAY = d0; shMsg('最新の売上表を読んでいます…'); }
-    });
+    $('ubShFrame').style.display = 'none'; $('ubShDay').textContent = '';
     loadSheet(SHDAY);
   });
   $('ubSheetBack').addEventListener('click', function (e) { e.preventDefault(); SHREQ++; show('ubMenu'); });
