@@ -598,7 +598,7 @@ function ttviewStart_(exec, base, staff, dev) {
     var pk = kOfDate(iso(prev)), nk = kOfDate(iso(next));
     body.innerHTML = '<div class="tvdh"><div class="dt">' + (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + JWD[d.getDay()] + '曜日' +
       (window.__SZ_TZFIX_ ? '<span class="tvtwb">台湾時間</span>' : '') + '</div>' +   
-      (dev ? '<button class="tvadd" id="tvadd" title="予約を追加">＋</button>' : '') +
+      '<button class="tvadd" id="tvadd" title="予約を追加">＋</button>' +
       '<button class="tvic" id="tvprev"' + (inRange(pk) ? '' : ' disabled') + '>‹</button>' +
       '<button class="tvic" id="tvnext"' + (inRange(nk) ? '' : ' disabled') + '>›</button></div>' +
       '<div class="tvdchips">' + chipsHtml() + '</div><div id="tvdaybox"><div class="tvstatus">予定を読んでいます...</div></div>';
@@ -796,9 +796,9 @@ function ttviewStart_(exec, base, staff, dev) {
       if (e.up) h += '<div>' + esc(msText(e.up)) + '　予定を修正しました</div>';
     }
     h += '</div><div class="tvacts">';
-    if (dev && !e.r) h += '<button class="tvedit" id="tvedit">✏️ 予約メモを修正</button>';   
+    if (!e.r) h += '<button class="tvedit" id="tvedit">✏️ 予約メモを修正</button>';
     var numM = String(e.t || '').match(/([MF])\s?([0-9]{1,4})/);
-    if (dev && !e.r && numM && (e.rm === 1 || e.rm === '1'))
+    if (!e.r && numM && (e.rm === 1 || e.rm === '1'))
       h += '<a class="tvedit" style="text-decoration:none" href="' + esc(base + '?view=yoyaku_henkou' + roleSfx_(staff, dev) +
         '&tvnum=' + numM[1] + numM[2] + '&tvev=' + encodeURIComponent(e.i)) + '" target="_top">📅 日時・担当・部屋を変更</a>';
     if (e.tt) h += '<a class="tvopen" href="' + esc(openHref(e)) + '" target="_blank" rel="noopener">実際のタイムツリーでこの予約メモを開く</a>';

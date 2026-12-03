@@ -964,7 +964,8 @@ function viewAllowed_(view, allow) {
   if (view === 'yoyaku_sejutsugo' && typeof location !== 'undefined' && /[?&]mode=line(&|$)/.test(location.search))
     return allow['sgline'] === true;
   if (view === 'yoyaku_sejutsugo') return allow['sejutsugo'] === true;
-  if (view === 'yoyaku_kizon') return allow['kizon'] === true;
+  if (view === 'yoyaku_kizon') return allow['kizon'] === true || allow['timetree'] === true;
+  if (view === 'yoyaku_henkou') return allow['yoyaku_henkou'] === true || allow['timetree'] === true;
   return allow[view] === true;
 }
 var ACCESS_LOG_PROP_ = 'ACCESS_LOG';

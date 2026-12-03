@@ -1310,7 +1310,10 @@ function viewAllowed_(view, allow) {
   if (view === 'yoyaku_sejutsugo' && typeof location !== 'undefined' && /[?&]mode=line(&|$)/.test(location.search))
     return allow['sgline'] === true;
   if (view === 'yoyaku_sejutsugo') return allow['sejutsugo'] === true;
-  if (view === 'yoyaku_kizon') return allow['kizon'] === true;
+  // ★2026-12-03 まるちゃん「TimeTreeの書き込みも開放」＝TimeTreeの「＋」（既存のお客様）と「日時・担当・部屋を変更」から開く2つの画面は、
+  //   TimeTreeが出る人も開ける（予約入力のトップの「既存の予約」「既存の変更」のボタンは今までどおり開発者だけ）。
+  if (view === 'yoyaku_kizon') return allow['kizon'] === true || allow['timetree'] === true;
+  if (view === 'yoyaku_henkou') return allow['yoyaku_henkou'] === true || allow['timetree'] === true;
   return allow[view] === true;
 }
 
@@ -26973,8 +26976,8 @@ function ttviewStart_(exec, base, staff, dev) {
     var pk = kOfDate(iso(prev)), nk = kOfDate(iso(next));
     body.innerHTML = '<div class="tvdh"><div class="dt">' + (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + JWD[d.getDay()] + '曜日' +
       (window.__SZ_TZFIX_ ? '<span class="tvtwb">台湾時間</span>' : '') + '</div>' +   // ★2026-11-24 台湾以外で開いた時だけ
-      // ★2026-12-03 まるちゃん「タイムツリーをスタッフにも開放」＝見るのは全員・書き込み（予約の追加・予約メモの修正・日時の変更）は今までどおり開発者だけ
-      (dev ? '<button class="tvadd" id="tvadd" title="予約を追加">＋</button>' : '') +
+      // ★2026-12-03 まるちゃん「タイムツリーをスタッフにも開放」→同日「書き込みも開放」＝予約の追加・予約メモの修正・日時の変更もTimeTreeが出る人全員
+      '<button class="tvadd" id="tvadd" title="予約を追加">＋</button>' +
       '<button class="tvic" id="tvprev"' + (inRange(pk) ? '' : ' disabled') + '>‹</button>' +
       '<button class="tvic" id="tvnext"' + (inRange(nk) ? '' : ' disabled') + '>›</button></div>' +
       '<div class="tvdchips">' + chipsHtml() + '</div><div id="tvdaybox"><div class="tvstatus">予定を読んでいます...</div></div>';
@@ -27185,12 +27188,12 @@ function ttviewStart_(exec, base, staff, dev) {
     }
     h += '</div><div class="tvacts">';
     /* くり返しの予定は、メモを直すと全部の回が変わるので、ここからは直させない */
-    if (dev && !e.r) h += '<button class="tvedit" id="tvedit">✏️ 予約メモを修正</button>';   // ★2026-12-03 書き込みは開発者だけ
+    if (!e.r) h += '<button class="tvedit" id="tvedit">✏️ 予約メモを修正</button>';
     /* ★2026-11-14 日時・担当・部屋の変更（終日＝キャンセル・保留も）は、今の「既存の変更」の画面をそのまま使う
        （空いている担当・部屋だけを出す決まり・メモの日付の直し・書き込みの道が全部そろっているため）。
        部屋の予約で、題名にお客様番号（M／F）がある時だけ出す。 */
     var numM = String(e.t || '').match(/([MF])\s?([0-9]{1,4})/);
-    if (dev && !e.r && numM && (e.rm === 1 || e.rm === '1'))
+    if (!e.r && numM && (e.rm === 1 || e.rm === '1'))
       h += '<a class="tvedit" style="text-decoration:none" href="' + esc(base + '?view=yoyaku_henkou' + roleSfx_(staff, dev) +
         '&tvnum=' + numM[1] + numM[2] + '&tvev=' + encodeURIComponent(e.i)) + '" target="_top">📅 日時・担当・部屋を変更</a>';
     if (e.tt) h += '<a class="tvopen" href="' + esc(openHref(e)) + '" target="_blank" rel="noopener">実際のタイムツリーでこの予約メモを開く</a>';
