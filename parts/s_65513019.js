@@ -242,7 +242,9 @@ var SG_STEPS_JS_ =
       'var ov=document.createElement("div");ov.id="sgTvOv";' +
       'ov.style.cssText="position:fixed;inset:0;z-index:10050;background:#fff;";' +
       'var fr=document.createElement("iframe");fr.style.cssText="border:0;width:100%;height:100%;display:block;";' +
-      'fr.src=location.pathname+"?view=timetree&tvd="+ds+"&tvall=1&tvfrom=sg&dev=1&frame=0";' +
+      'var _q=location.search,_r=/[?&]dev=1(&|$)/.test(_q)?"&dev=1":(/[?&]staff=1(&|$)/.test(_q)?"&staff=1":"");' +
+      'var _as=_q.match(/[?&]as=([^&]*)/);if(_as)_r+="&as="+_as[1];var _w=_q.match(/[?&]who=([^&]*)/);if(_w)_r+="&who="+_w[1];' +
+      'fr.src=location.pathname+"?view=timetree&tvd="+ds+"&tvall=1&tvfrom=sg"+_r+"&frame=0";' +
       'ov.appendChild(fr);document.body.appendChild(ov);}' +
     'window.addEventListener("message",function(e){if(e.origin!==location.origin||!e.data||e.data.sz!=="tvclose")return;' +
       'var ov=document.getElementById("sgTvOv");if(ov)ov.parentNode.removeChild(ov);});' +
@@ -273,7 +275,7 @@ var SG_STEPS_JS_ =
       'var wd=["日","月","火","水","木","金","土"];' +
       'var d=new Date(PICKDATE+"T00:00:00");' +
       '$("sgfct").textContent=(d.getMonth()+1)+"月"+d.getDate()+"日（"+wd[d.getDay()]+"）の空き状況";' +
-      'if((window.__SZ_ROLE_||"")==="開発"){$("sgfct").style.display="flex";$("sgfct").style.alignItems="center";$("sgfct").style.gap="8px";' +
+      'if((window.__SZ_ROLE_||"")==="開発"||(window.__SZ_ALLOW_&&window.__SZ_ALLOW_.timetree===true)){$("sgfct").style.display="flex";$("sgfct").style.alignItems="center";$("sgfct").style.gap="8px";' +
         'var _tt=document.createElement("span");_tt.style.flex="1";_tt.textContent=$("sgfct").textContent;$("sgfct").textContent="";$("sgfct").appendChild(_tt);' +
         'var _tb=document.createElement("button");_tb.type="button";_tb.textContent="📅 TimeTreeで見る";' +
         '_tb.style.cssText="flex:none;border:0;border-radius:999px;background:#2bad6f;color:#fff;font-size:13px;font-weight:800;padding:7px 13px;white-space:nowrap;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.25);";' +

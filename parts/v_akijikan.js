@@ -98,7 +98,8 @@ function akiDayBody_(day) {
 }
 function renderAkijikanPage_(d, base, staff, dev) {
   var days = d.days || [];
-  var ttLink = (!!dev && !staff) ? ((base || '') + '?view=timetree&tvall=1&tvfrom=aki' + roleSfx_(staff, dev)) : '';
+  var _ttA = (typeof window !== 'undefined') && window.__SZ_ALLOW_;
+  var ttLink = ((!!dev && !staff) || !!(_ttA && _ttA.timetree === true)) ? ((base || '') + '?view=timetree&tvall=1&tvfrom=aki' + roleSfx_(staff, dev)) : '';
   var cards = days.length
     ? days.map(function (dy) { return akiDayCard_(dy, ttLink); }).join('\n')
     : '<div class="akinone">データがありません</div>';

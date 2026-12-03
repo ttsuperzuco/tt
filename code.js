@@ -7592,7 +7592,10 @@ var SG_STEPS_JS_ =
       'var ov=document.createElement("div");ov.id="sgTvOv";' +
       'ov.style.cssText="position:fixed;inset:0;z-index:10050;background:#fff;";' +
       'var fr=document.createElement("iframe");fr.style.cssText="border:0;width:100%;height:100%;display:block;";' +
-      'fr.src=location.pathname+"?view=timetree&tvd="+ds+"&tvall=1&tvfrom=sg&dev=1&frame=0";' +
+      /* ★2026-12-03 スタッフにも開放＝開発者固定（&dev=1）をやめ、今の画面の役割（開発・スタッフ・見本）をそのまま引き継ぐ */
+      'var _q=location.search,_r=/[?&]dev=1(&|$)/.test(_q)?"&dev=1":(/[?&]staff=1(&|$)/.test(_q)?"&staff=1":"");' +
+      'var _as=_q.match(/[?&]as=([^&]*)/);if(_as)_r+="&as="+_as[1];var _w=_q.match(/[?&]who=([^&]*)/);if(_w)_r+="&who="+_w[1];' +
+      'fr.src=location.pathname+"?view=timetree&tvd="+ds+"&tvall=1&tvfrom=sg"+_r+"&frame=0";' +
       'ov.appendChild(fr);document.body.appendChild(ov);}' +
     'window.addEventListener("message",function(e){if(e.origin!==location.origin||!e.data||e.data.sz!=="tvclose")return;' +
       'var ov=document.getElementById("sgTvOv");if(ov)ov.parentNode.removeChild(ov);});' +
@@ -7628,7 +7631,7 @@ var SG_STEPS_JS_ =
       '$("sgfct").textContent=(d.getMonth()+1)+"月"+d.getDate()+"日（"+wd[d.getDay()]+"）の空き状況";' +
       /* ★2026-11-22 まるちゃん「施術後の予約の方にもつけて」（空き時間検索と同じ「📅 TimeTreeで見る」・開発者だけ）。
          この画面は入力の途中（お客様・日付など）を持っているので、画面を移らず上に重ねて開く（sgTvOpen）＝閉じるとそのまま続きができる。 */
-      'if((window.__SZ_ROLE_||"")==="開発"){$("sgfct").style.display="flex";$("sgfct").style.alignItems="center";$("sgfct").style.gap="8px";' +
+      'if((window.__SZ_ROLE_||"")==="開発"||(window.__SZ_ALLOW_&&window.__SZ_ALLOW_.timetree===true)){$("sgfct").style.display="flex";$("sgfct").style.alignItems="center";$("sgfct").style.gap="8px";' +
         'var _tt=document.createElement("span");_tt.style.flex="1";_tt.textContent=$("sgfct").textContent;$("sgfct").textContent="";$("sgfct").appendChild(_tt);' +
         'var _tb=document.createElement("button");_tb.type="button";_tb.textContent="📅 TimeTreeで見る";' +
         '_tb.style.cssText="flex:none;border:0;border-radius:999px;background:#2bad6f;color:#fff;font-size:13px;font-weight:800;padding:7px 13px;white-space:nowrap;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.25);";' +
@@ -25256,7 +25259,9 @@ function renderAkijikanPage_(d, base, staff, dev) {
   var days = d.days || [];
   // ★2026-11-22 まるちゃん決定（案A）：日の見出しに「📅 TimeTreeで見る」＝開発者だけ（ズコのTimeTree画面も開発者だけのため）。
   //   tvall=1＝空き時間検索から開いた時は、出勤・休みのメモが隠れないよう「全部」で開く（覚えている切り替えは変えない）。
-  var ttLink = (!!dev && !staff) ? ((base || '') + '?view=timetree&tvall=1&tvfrom=aki' + roleSfx_(staff, dev)) : '';
+  // ★2026-12-03 まるちゃん「スタッフにも開放」＝TimeTreeのボタン（timetree）が出る人にも出す（人ごとの表示の設定に合わせる）。
+  var _ttA = (typeof window !== 'undefined') && window.__SZ_ALLOW_;
+  var ttLink = ((!!dev && !staff) || !!(_ttA && _ttA.timetree === true)) ? ((base || '') + '?view=timetree&tvall=1&tvfrom=aki' + roleSfx_(staff, dev)) : '';
   var cards = days.length
     ? days.map(function (dy) { return akiDayCard_(dy, ttLink); }).join('\n')
     : '<div class="akinone">データがありません</div>';
@@ -26968,7 +26973,8 @@ function ttviewStart_(exec, base, staff, dev) {
     var pk = kOfDate(iso(prev)), nk = kOfDate(iso(next));
     body.innerHTML = '<div class="tvdh"><div class="dt">' + (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + JWD[d.getDay()] + '曜日' +
       (window.__SZ_TZFIX_ ? '<span class="tvtwb">台湾時間</span>' : '') + '</div>' +   // ★2026-11-24 台湾以外で開いた時だけ
-      '<button class="tvadd" id="tvadd" title="予約を追加">＋</button>' +
+      // ★2026-12-03 まるちゃん「タイムツリーをスタッフにも開放」＝見るのは全員・書き込み（予約の追加・予約メモの修正・日時の変更）は今までどおり開発者だけ
+      (dev ? '<button class="tvadd" id="tvadd" title="予約を追加">＋</button>' : '') +
       '<button class="tvic" id="tvprev"' + (inRange(pk) ? '' : ' disabled') + '>‹</button>' +
       '<button class="tvic" id="tvnext"' + (inRange(nk) ? '' : ' disabled') + '>›</button></div>' +
       '<div class="tvdchips">' + chipsHtml() + '</div><div id="tvdaybox"><div class="tvstatus">予定を読んでいます...</div></div>';
@@ -26976,7 +26982,7 @@ function ttviewStart_(exec, base, staff, dev) {
     function goNext() { if (inRange(nk)) go({ step: 'day', k: nk, date: iso(next) }, false); }
     document.getElementById('tvprev').onclick = goPrev;
     document.getElementById('tvnext').onclick = goNext;
-    document.getElementById('tvadd').onclick = openAdd;
+    if (document.getElementById('tvadd')) document.getElementById('tvadd').onclick = openAdd;
     bindChips();
     swipe = function (dd) { if (dd > 0) goNext(); else goPrev(); };
     load(st.k, function (p) {
@@ -27179,12 +27185,12 @@ function ttviewStart_(exec, base, staff, dev) {
     }
     h += '</div><div class="tvacts">';
     /* くり返しの予定は、メモを直すと全部の回が変わるので、ここからは直させない */
-    if (!e.r) h += '<button class="tvedit" id="tvedit">✏️ 予約メモを修正</button>';
+    if (dev && !e.r) h += '<button class="tvedit" id="tvedit">✏️ 予約メモを修正</button>';   // ★2026-12-03 書き込みは開発者だけ
     /* ★2026-11-14 日時・担当・部屋の変更（終日＝キャンセル・保留も）は、今の「既存の変更」の画面をそのまま使う
        （空いている担当・部屋だけを出す決まり・メモの日付の直し・書き込みの道が全部そろっているため）。
        部屋の予約で、題名にお客様番号（M／F）がある時だけ出す。 */
     var numM = String(e.t || '').match(/([MF])\s?([0-9]{1,4})/);
-    if (!e.r && numM && (e.rm === 1 || e.rm === '1'))
+    if (dev && !e.r && numM && (e.rm === 1 || e.rm === '1'))
       h += '<a class="tvedit" style="text-decoration:none" href="' + esc(base + '?view=yoyaku_henkou' + roleSfx_(staff, dev) +
         '&tvnum=' + numM[1] + numM[2] + '&tvev=' + encodeURIComponent(e.i)) + '" target="_top">📅 日時・担当・部屋を変更</a>';
     if (e.tt) h += '<a class="tvopen" href="' + esc(openHref(e)) + '" target="_blank" rel="noopener">実際のタイムツリーでこの予約メモを開く</a>';
