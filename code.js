@@ -13181,13 +13181,27 @@ function uriageBookScript_(C) {
     //   この窓の鍵を付けていて、「再読込」の読み直しには付けていなかった→受付係が「この端末では使えません」と断っていた。
     //   ＝売上帳簿の依頼は全部この窓の鍵を添える（devKey は開発の窓・開発の見本の時だけ付ける＝スタッフの端末は今までと同じ）。
     void devAct;
-    var tries = 0;
+    var tries = 0, sendTries = 0;
     go();
     function go() {
     devKey(function (ex) {
     for (var ek in ex) fields[ek] = ex[ek];
     jsonp({ action: 'submit', key: C.key, op: 'uriagebook', who: window.__SZ_WHO_ || '', role: window.__SZ_ROLE_ || '',
             device: window.__SZ_DEVICE_ || '', fields: JSON.stringify(fields) }, function (r) {
+      // ★2026-12-09 🍍さん「小銭とお札が入力できない」＝窓口が依頼を受け付けなかった時、断った理由を捨てて
+      //   いつもの「書き込みが失敗しました」を出していた（サーバーには何も届かず、記録も残らなかった）。
+      //   → 書く用事は、窓口の理由で出し分ける。
+      //   ・「依頼が集中しています」＝積まれていないのが確か＝8秒あけて2回まで送り直す。
+      //   ・通信が切れた＝窓口に届いている時もある＝2回書いても同じになる用事（小銭・支払方法・修正）だけ3秒あけて送り直す。
+      //     行の追加・削除などは二重になると困るので送り直さず、売上表を確かめてから押し直してもらう。
+      if (!quiet && (!r || !r.ok || !r.id)) {
+        var er = String((r && r.error) || ''), busyR = /集中/.test(er), netR = !r || /通信/.test(er);
+        var same = { coins: 1, pay: 1, edit: 1, oedit: 1 }[fields.action];
+        if (sendTries < 2 && (busyR || (netR && same))) { sendTries++; setTimeout(go, busyR ? 8000 : 3000); return; }
+        if (busyR) { fail(er); return; }
+        if (netR) { fail('通信が切れて、売上帳簿への依頼を送れませんでした。' + (same ? 'もう一度押してください🙇' : '売上表に入っていないか確認してから、もう一度押してください🙇')); return; }
+        fail(''); return;
+      }
       if (!r || !r.ok || !r.id) { fail(''); return; }
       if (!quiet) {
         // ★書く用事の結果は、ズコのどの画面にいても箱で知らせる見張り（ubPendAdd_）に任せる。

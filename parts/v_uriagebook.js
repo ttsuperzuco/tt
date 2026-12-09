@@ -468,13 +468,21 @@ function uriageBookScript_(C) {
     }
     var devAct = fields.action === 'voidlist' || fields.action === 'voidsend' || !!fields.voids || fields.action === 'walletadd';
     void devAct;
-    var tries = 0;
+    var tries = 0, sendTries = 0;
     go();
     function go() {
     devKey(function (ex) {
     for (var ek in ex) fields[ek] = ex[ek];
     jsonp({ action: 'submit', key: C.key, op: 'uriagebook', who: window.__SZ_WHO_ || '', role: window.__SZ_ROLE_ || '',
             device: window.__SZ_DEVICE_ || '', fields: JSON.stringify(fields) }, function (r) {
+      if (!quiet && (!r || !r.ok || !r.id)) {
+        var er = String((r && r.error) || ''), busyR = /集中/.test(er), netR = !r || /通信/.test(er);
+        var same = { coins: 1, pay: 1, edit: 1, oedit: 1 }[fields.action];
+        if (sendTries < 2 && (busyR || (netR && same))) { sendTries++; setTimeout(go, busyR ? 8000 : 3000); return; }
+        if (busyR) { fail(er); return; }
+        if (netR) { fail('通信が切れて、売上帳簿への依頼を送れませんでした。' + (same ? 'もう一度押してください🙇' : '売上表に入っていないか確認してから、もう一度押してください🙇')); return; }
+        fail(''); return;
+      }
       if (!r || !r.ok || !r.id) { fail(''); return; }
       if (!quiet) {
         fields.__id = r.id;
