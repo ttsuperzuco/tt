@@ -26733,7 +26733,30 @@ function ttviewStart_(exec, base, staff, dev) {
       var ws = waiting[name]; delete waiting[name];
       for (var i = 0; i < ws.length; i++) ws[i](cache[name] || p || { error: 'net' });
     }
-    jsonp({ action: 'data', name: 'ttview_' + name + '.json' }, function (p) { finish(p && p.events ? p : (p && p.month ? p : { error: 'net' })); });
+    // ★2026-12-10 まるちゃん「売上カレンダーは誰にも見せないで。開発者だけにして」＝売上は別のファイル（ttview_uri_）。
+    //   開発者の時だけそれも読んで重ねる（スタッフ・社長の端末には売上のデータが届かない）。売上が無い月・読めない時は重ねないだけ。
+    var main = null, uri = dev ? null : [];
+    function both() {
+      if (main === null || uri === null) return;
+      var p = main;
+      if (p && p.events && uri.length) {
+        var evs = p.events.concat(uri);
+        evs.sort(function (a, b) {
+          var x = [a.d, (a.a === 1 || a.a === '1') ? 0 : 1, a.s || '', a.f || '', a.cn || '', a.t || ''];
+          var y = [b.d, (b.a === 1 || b.a === '1') ? 0 : 1, b.s || '', b.f || '', b.cn || '', b.t || ''];
+          for (var i = 0; i < x.length; i++) { if (x[i] < y[i]) return -1; if (x[i] > y[i]) return 1; }
+          return 0;
+        });
+        var q = {}; for (var kk in p) q[kk] = p[kk];
+        q.events = evs; p = q;
+      }
+      finish(p);
+    }
+    jsonp({ action: 'data', name: 'ttview_' + name + '.json' }, function (p) { main = (p && p.events ? p : (p && p.month ? p : { error: 'net' })); both(); });
+    if (dev) {
+      jsonp({ action: 'data', name: 'ttview_uri_' + name + '.json' }, function (p) { if (uri !== null) return; uri = (p && p.events) ? p.events : []; both(); });
+      setTimeout(function () { if (uri === null) { uri = []; both(); } }, 12000);   // 売上だけ遅い時は、売上なしで先に出す
+    }
     setTimeout(function () { finish({ error: 'net' }); }, 20000);
   }
   function failText(p) {
