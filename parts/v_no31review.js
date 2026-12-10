@@ -14,6 +14,7 @@ var NO31RVCSS_ =
   '.rvbtns button{border:0;border-radius:14px;padding:14px 4px;font:inherit;font-size:18px;font-weight:900;cursor:pointer;white-space:nowrap;}' +
   '.rvbtns .ok{background:#16a34a;color:#fff;}' +
   '.rvbtns .ng{background:#e2e8f0;color:#0f172a;}' +
+  '.rv .nw{white-space:nowrap;}' +
   '.rvre{display:block;margin:14px auto 0;background:#fff;color:#0f172a;border:0;border-radius:12px;padding:10px 18px;font:inherit;font-size:15px;font-weight:800;cursor:pointer;}';
 function no31ReviewScript_(C) {
   var $ = function (id) { return document.getElementById(id); };
@@ -69,12 +70,12 @@ function no31ReviewScript_(C) {
   function draw(d) {
     var B = $('rvBody'), h = '';
     if (d.published === false) {
-      h = '<div class="rvmsg">サイトはまだ公開されていません。<wbr>公開後、お客様の評價がここに届きます😊</div>';
+      h = '<div class="rvmsg"><span class="nw">サイトはまだ</span><span class="nw">公開されていません。</span><wbr><span class="nw">公開後、お客様の評價が</span><wbr><span class="nw">ここに届きます😊</span></div>';
     } else {
-      if (d.done && DONE[d.done]) h += '<div class="rvnote">✅ ' + DONE[d.done] + '</div>';
+      if (d.done && DONE[d.done]) h += '<div class="rvnote"><span class="nw">✅ ' + DONE[d.done] + '</span></div>';
       var L = d.reviews || [];
-      if (!L.length) h += '<div class="rvmsg">確認待ちの評價はありません😊</div>';
-      else h += '<div class="rvnote">確認待ち ' + (d.total || L.length) + '件。<wbr>公開するかどうかを選択してください😊</div>';
+      if (!L.length) h += '<div class="rvmsg"><span class="nw">確認待ちの評價は</span><wbr><span class="nw">ありません😊</span></div>';
+      else h += '<div class="rvnote"><span class="nw">確認待ち ' + (d.total || L.length) + '件。</span><wbr><span class="nw">公開するかどうかを</span><wbr><span class="nw">選択してください😊</span></div>';
       for (var i = 0; i < L.length; i++) {
         var v = L[i];
         h += '<div class="rvcard"><div class="rvtop"><span class="rvst">' + stars(v.rating) + '</span><span class="rvnm">' + esc(v.name) + '</span></div>' +
@@ -83,7 +84,7 @@ function no31ReviewScript_(C) {
           '<div class="rvbtns"><button type="button" class="ok" data-k="approve" data-id="' + esc(v.id) + '">公開する</button>' +
           '<button type="button" class="ng" data-k="hide" data-id="' + esc(v.id) + '">公開しない</button></div></div>';
       }
-      if ((d.total || 0) > L.length) h += '<div class="rvnote">ほかに ' + (d.total - L.length) + '件あります。<wbr>上の評價を決めると次が表示されます😊</div>';
+      if ((d.total || 0) > L.length) h += '<div class="rvnote"><span class="nw">ほかに ' + (d.total - L.length) + '件あります。</span><wbr><span class="nw">上の評價を決めると</span><wbr><span class="nw">次が表示されます😊</span></div>';
     }
     h += '<button type="button" class="rvre" id="rvReload">🔄 再読込</button>';
     B.innerHTML = h;
