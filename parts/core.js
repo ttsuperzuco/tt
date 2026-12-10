@@ -186,6 +186,9 @@ function doGet(e) {
   } else if (view === 'threads') {
     title = 'スレッズコ';                                   
     html = renderThreadsPage_(base, staff, dev);
+  } else if (view === 'no31review') {
+    title = 'No31 評價確認';                                 
+    html = renderNo31ReviewPage_(base, staff, dev);
   } else if (view === 'hanbai') {
     title = 'No31 販売管理';                                 
     html = renderHanbaiPage_(base, staff, dev);
@@ -849,6 +852,7 @@ var DEFAULT_TILE_SETTINGS_ = {
   threads:    { exec: false, staff: false },
   insta:      { exec: false, staff: false },
   facebook:   { exec: false, staff: false },
+  no31review: { exec: false, staff: false },
   mita:       { exec: true, staff: true },
   shomeisho:  { exec: true, staff: true },
   wifiman:    { exec: false, staff: false },
@@ -858,7 +862,7 @@ var DEFAULT_TILE_SETTINGS_ = {
   browlash:   { exec: false, staff: false },
   manual:     { exec: false, staff: false }
 };
-var DEFAULT_TILE_ORDER_ = ['conflict', 'lt', 'uriage', 'unanswered', 'akijikan', 'links', 'ttapp', 'rireki', 'kanshi', 'zenjitsu', 'cost', 'koukoku', 'bcast', 'yoyaku', 'procell', 'pcstatus', 'sejutsugo', 'sgline', 'kizon', 'timetree', 'shophist', 'procstock', 'hanbai', 'hachimitsu', 'threads', 'insta', 'facebook', 'mita', 'uriagebook', 'shomeisho', 'foldertest', 'wifiman', 'manual', 'shomeiman', 'ubman', 'linereply', 'browlash', 'dokuritsu', 'claudeconn', 'kyakustat'];
+var DEFAULT_TILE_ORDER_ = ['conflict', 'lt', 'uriage', 'unanswered', 'akijikan', 'links', 'ttapp', 'rireki', 'kanshi', 'zenjitsu', 'cost', 'koukoku', 'bcast', 'yoyaku', 'procell', 'pcstatus', 'sejutsugo', 'sgline', 'kizon', 'timetree', 'shophist', 'procstock', 'hanbai', 'no31review', 'hachimitsu', 'threads', 'insta', 'facebook', 'mita', 'uriagebook', 'shomeisho', 'foldertest', 'wifiman', 'manual', 'shomeiman', 'ubman', 'linereply', 'browlash', 'dokuritsu', 'claudeconn', 'kyakustat'];
 function getTileSettings_() {
   try {
     var file = getTileSettingsFile_();
@@ -1662,6 +1666,7 @@ var TILE_DEFS_ = [
   { id: 'insta', cls: 'insta', view: 'insta',
     icon: '<span class="ticon"><img alt="" src="https://ttsuperzuco.github.io/tt/icons/insta-192.png"></span>',
     iconDev: '<span class="ticon"><img alt="" src="https://ttsuperzuco.github.io/tt/icons/insta-kuro-192.png?v=2"></span>', label: 'インズコグラム' },   
+  { id: 'no31review', cls: 'no31review', view: 'no31review', icon: '<span class="ticon">⭐️</span>', label: 'No31\n評價確認' },
   { id: 'facebook', cls: 'facebook', view: 'facebook',
     icon: '<span class="ticon"><img alt="" src="https://ttsuperzuco.github.io/tt/icons/facebook-192.png"></span>',
     iconDev: '<span class="ticon"><img alt="" src="https://ttsuperzuco.github.io/tt/icons/facebook-kuro-192.png"></span>', label: 'フェイズコブック' },   
@@ -1988,7 +1993,7 @@ function homeFolderBoot_(OPT) {
     { k: 'd1', d: true, f: '施術直後', items: ['sejutsugo', 'sgline', 'shomeisho'] },
     { k: 'd2', d: true, f: 'SNS', items: ['insta', 'threads', 'hachimitsu', 'facebook', 'timetree'] },
     { k: 'd3', d: true, f: '予約系', items: ['yoyaku', 'akijikan', 'ttapp', 'lt', 'conflict'] },
-    { k: 'd4', d: true, f: '在庫売上\n管理', items: ['procstock', 'hanbai', 'uriage', 'uriagebook'] },
+    { k: 'd4', d: true, f: '在庫売上\n管理', items: ['procstock', 'hanbai', 'no31review', 'uriage', 'uriagebook'] },   
     { k: 'd6', d: true, f: 'お客様系', items: ['rireki', 'links', 'unanswered'] },
     { k: 'd8', d: true, f: 'スタッフ系', items: ['manual'] },
     { k: 'd5', d: true, f: 'お知らせ\n＆配信', items: ['zenjitsu', 'mita', 'bcast'] },
@@ -1999,7 +2004,8 @@ function homeFolderBoot_(OPT) {
     { to: 'd7', id: 'shomeiman' },   
     { to: 'd7', id: 'ubman' },   
     { to: 'd7', id: 'linereply' },   
-    { to: 'd7', id: 'browlash' }];   
+    { to: 'd7', id: 'browlash' },   
+    { to: 'd4', id: 'no31review' }];   
   if (OPT.start) { START = OPT.start; MOVES = []; }
   var PALETTE = ['#f97316', '#ec4899', '#22c55e', '#eab308', '#3b82f6', '#a855f7', '#14b8a6', '#ef4444', '#84cc16', '#06b6d4'];
   var group = document.querySelector(OPT.group || '#group-jitsumu');
@@ -3187,6 +3193,9 @@ try { if (typeof localStorage !== 'undefined' && typeof document !== 'undefined'
 
 
 
+
+
+
 function renderPcStatus_(base, staff, dev) {
   try {
     return renderPcStatusPage_(
@@ -3665,6 +3674,7 @@ var HOMECSS_ =
 '  .tile.threads::before { background:#9ca3af; }  /* ★2026-11-11 まるちゃん「スレッズコだけ左の線がない」＝黒は暗いボタンに溶けて見えないので灰色に */' +
 '  .tile.insta::before { background:#d62976; }' +
 '  .tile.facebook::before { background:#0866ff; }' +
+'  .tile.no31review::before { background:#c9a227; }' +
 '  .tile.mita::before { background:#0f766e; }' +
 '  .tile.foldertest::before { background:#94a3b8; }' +   
 '  .tile.yoyaku::before { background:#16a34a; }' +

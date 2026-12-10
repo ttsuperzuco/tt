@@ -226,6 +226,9 @@ function doGet(e) {
   } else if (view === 'threads') {
     title = 'スレッズコ';                                   // ★お店のThreadsに投稿・削除（純JS・投稿は受付係 op=threads）
     html = renderThreadsPage_(base, staff, dev);
+  } else if (view === 'no31review') {
+    title = 'No31 評價確認';                                 // ★No.31のサイトの評價を公開・非公開（純JS・受付係 op=no31review）
+    html = renderNo31ReviewPage_(base, staff, dev);
   } else if (view === 'hanbai') {
     title = 'No31 販売管理';                                 // ★日本・台湾の販売を入れる／一覧（純JS・登録は受付係）
     html = renderHanbaiPage_(base, staff, dev);
@@ -1096,6 +1099,8 @@ var DEFAULT_TILE_SETTINGS_ = {
   insta:      { exec: false, staff: false },
   // ★📘Facebook（2026-11-10 まるちゃん決定「全部推奨で」）＝お店のFacebookページを本物そっくりに見せる。既定は開発者だけ（共通ルール16）。
   facebook:   { exec: false, staff: false },
+  // ★No31 評價確認（2026-12-10 まるちゃん「ズコに付ける」）＝No.31のサイトの評價を公開・非公開。既定は開発者だけ（共通ルール16）。
+  no31review: { exec: false, staff: false },
   // ★お知らせ見てくれた？（2026-11-06 まるちゃん依頼）＝前日お知らせのあと、お客様が反応してくれたかの一覧。
   //   既定は開発者だけ（共通ルール16）。tile_settings.py の STAFF_ASSIGNABLE に入れてある＝確かめたら人ごとの表示でスタッフにONにする。
   // ★2026-11-06 まるちゃん「①だす」＝全スタッフにON（人ごとの表示で入切できる）。
@@ -1126,7 +1131,7 @@ var DEFAULT_TILE_SETTINGS_ = {
 
 // ホーム画面のボタン並び順のデフォルト（tile_settings.json に order が無い時）。
 // tile_settings.py の「ボタンの並びをかえれる」設定画面（2026-07-16追加）で変更できる。
-var DEFAULT_TILE_ORDER_ = ['conflict', 'lt', 'uriage', 'unanswered', 'akijikan', 'links', 'ttapp', 'rireki', 'kanshi', 'zenjitsu', 'cost', 'koukoku', 'bcast', 'yoyaku', 'procell', 'pcstatus', 'sejutsugo', 'sgline', 'kizon', 'timetree', 'shophist', 'procstock', 'hanbai', 'hachimitsu', 'threads', 'insta', 'facebook', 'mita', 'uriagebook', 'shomeisho', 'foldertest', 'wifiman', 'manual', 'shomeiman', 'ubman', 'linereply', 'browlash', 'dokuritsu', 'claudeconn', 'kyakustat'];
+var DEFAULT_TILE_ORDER_ = ['conflict', 'lt', 'uriage', 'unanswered', 'akijikan', 'links', 'ttapp', 'rireki', 'kanshi', 'zenjitsu', 'cost', 'koukoku', 'bcast', 'yoyaku', 'procell', 'pcstatus', 'sejutsugo', 'sgline', 'kizon', 'timetree', 'shophist', 'procstock', 'hanbai', 'no31review', 'hachimitsu', 'threads', 'insta', 'facebook', 'mita', 'uriagebook', 'shomeisho', 'foldertest', 'wifiman', 'manual', 'shomeiman', 'ubman', 'linereply', 'browlash', 'dokuritsu', 'claudeconn', 'kyakustat'];
 
 /** 現在のタイル表示設定を取得（①GAS専用＝DriveApp呼び出し。失敗時はデフォルトにフォールバック
  *  ＝設定ファイルが無くてもホーム画面が壊れないことを優先）。 */
@@ -2279,6 +2284,8 @@ var TILE_DEFS_ = [
     iconDev: '<span class="ticon"><img alt="" src="https://ttsuperzuco.github.io/tt/icons/insta-kuro-192.png?v=2"></span>', label: 'インズコグラム' },   // ★2026-11-10 まるちゃん「ボタン名を インズコグラム にする」
   // ★📘Facebook（2026-11-10 まるちゃん決定「全部推奨で」）＝お店のFacebookページ3つを本物そっくりに見せる（第1段階＝読むだけ）。
   //   中身は受付係（op=facebook → Facebook投稿\programsb_zuko.py）がメタ公式の窓口で読む。既定は開発者だけ（共通ルール16）。
+  // ★No31 評價確認（2026-12-10）＝No.31のサイトに届いた評價を見て、公開する／公開しないを決める。
+  { id: 'no31review', cls: 'no31review', view: 'no31review', icon: '<span class="ticon">⭐️</span>', label: 'No31\n評價確認' },
   { id: 'facebook', cls: 'facebook', view: 'facebook',
     // ★2026-11-13 まるちゃん「フェイスブックは白枠つけて」＝開発版だけ、今の絵＋細い白枠（facebook-kuro-192.png）。facebook-192.png はホーム画面のアイコンにも使うので触らない。
     icon: '<span class="ticon"><img alt="" src="https://ttsuperzuco.github.io/tt/icons/facebook-192.png"></span>',
@@ -2773,7 +2780,7 @@ function homeFolderBoot_(OPT) {
     //   「顧客履歴検索は新しくお客様系というフォルダを作ってそこに。予約系に今入っているリンクもお客様系に」「LINE未回答・返信待ちもお客様系に」
     { k: 'd2', d: true, f: 'SNS', items: ['insta', 'threads', 'hachimitsu', 'facebook', 'timetree'] },
     { k: 'd3', d: true, f: '予約系', items: ['yoyaku', 'akijikan', 'ttapp', 'lt', 'conflict'] },
-    { k: 'd4', d: true, f: '在庫売上\n管理', items: ['procstock', 'hanbai', 'uriage', 'uriagebook'] },
+    { k: 'd4', d: true, f: '在庫売上\n管理', items: ['procstock', 'hanbai', 'no31review', 'uriage', 'uriagebook'] },   // ★2026-12-10 No31 評價確認（開発者だけ）
     // ★2026-11-14 まるちゃん「お客様系とお知らせ＆配信のフォルダを入れ替えて。これは全員」＝お客様系を先に。
     // ★2026-11-19 まるちゃん「ここに マニュアル ボタンつくって これいれて」＝📖マニュアル（manual）もお客様系に（中のボタンは開発者だけ＝共通ルール16）。
     { k: 'd6', d: true, f: 'お客様系', items: ['rireki', 'links', 'unanswered'] },
@@ -2796,7 +2803,8 @@ function homeFolderBoot_(OPT) {
     { to: 'd7', id: 'shomeiman' },   // ★2026-11-19 🧾購入証明書の使い方（りゅうのマニュアルフォルダ）
     { to: 'd7', id: 'ubman' },   // ★2026-11-21 📒TT売上帳簿の使い方（りゅうのマニュアルフォルダ）
     { to: 'd7', id: 'linereply' },   // ★2026-11-20 💬LINE返信の流れ（りゅうのマニュアルフォルダ）
-    { to: 'd7', id: 'browlash' }];   // ★2026-11-24 👁️眉・マツエクをお知らせに出す（マニュアルフォルダ）
+    { to: 'd7', id: 'browlash' },   // ★2026-11-24 👁️眉・マツエクをお知らせに出す（マニュアルフォルダ）
+    { to: 'd4', id: 'no31review' }];   // ★2026-12-10 No31 評價確認（在庫売上管理）
   // ★2026-11-16 OPT.start＝最初のフォルダ分けを渡した時はそれを使う（パソコン版の一番トップの画面＝最初のフォルダ無し）。その時は MOVES も当てない。
   if (OPT.start) { START = OPT.start; MOVES = []; }
   var PALETTE = ['#f97316', '#ec4899', '#22c55e', '#eab308', '#3b82f6', '#a855f7', '#14b8a6', '#ef4444', '#84cc16', '#06b6d4'];
@@ -16810,6 +16818,116 @@ function renderHanbaiPage_(base, staff, dev) {
 }
 
 // ════════════════════════════════════════════════════════════════════════════
+// ★No31 評價確認（2026-12-10 まるちゃん「ズコに付ける」）
+//   No.31のサイト（自社サイト）に届いたお客様の評價を見て、「公開する」「公開しない」を決める画面。
+//   一覧・公開・非公開は全部 受付係(op=no31review) → 商品ページ（T＆Tショップ）\No31公式サイト\no31_review_zuko.py
+//   （サイトの管理の窓口を呼ぶだけ・タイムツリーにもLINEにも触らない）。既定は開発者だけ（共通ルール16）。
+var NO31RVCSS_ =
+  '.rv{width:100%;box-sizing:border-box;max-width:560px;margin:0 auto;padding:0 6px 60px;text-align:left;}' +
+  '.rvmsg{background:#fff;color:#0f172a;border-radius:16px;padding:18px 16px;margin:12px 0;font-weight:800;font-size:17px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere;}' +
+  '.rvnote{color:#eaf6fb;font-weight:800;font-size:15px;line-height:1.5;margin:8px 4px;word-break:keep-all;overflow-wrap:anywhere;}' +
+  '.rvcard{background:#fff;color:#0f172a;border-radius:16px;padding:14px 14px 12px;margin:12px 0;box-shadow:0 4px 14px rgba(0,0,0,.12);}' +
+  '.rvtop{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;}' +
+  '.rvst{color:#c9a227;font-size:22px;letter-spacing:1px;}' +
+  '.rvnm{font-weight:900;font-size:17px;}' +
+  '.rvmeta{color:#64748b;font-size:13px;font-weight:700;margin:4px 0 8px;line-height:1.5;}' +
+  '.rvbody{font-size:16px;line-height:1.7;white-space:pre-wrap;word-break:break-word;background:#f8fafc;border-radius:10px;padding:10px 12px;}' +
+  '.rvbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}' +
+  '.rvbtns button{border:0;border-radius:14px;padding:14px 4px;font:inherit;font-size:18px;font-weight:900;cursor:pointer;white-space:nowrap;}' +
+  '.rvbtns .ok{background:#16a34a;color:#fff;}' +
+  '.rvbtns .ng{background:#e2e8f0;color:#0f172a;}' +
+  '.rvre{display:block;margin:14px auto 0;background:#fff;color:#0f172a;border:0;border-radius:12px;padding:10px 18px;font:inherit;font-size:15px;font-weight:800;cursor:pointer;}';
+
+function no31ReviewScript_(C) {
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var warn = function (m) { if (typeof szPopup_ === 'function') szPopup_(m); };
+  function jsonp(p, cb) {
+    var n = '__rv' + Date.now() + Math.floor(Math.random() * 1000);
+    window[n] = function (r) { try { delete window[n]; } catch (e) {} cb(r); };
+    var q = 'callback=' + n; for (var k in p) q += '&' + k + '=' + encodeURIComponent(p[k]);
+    var s = document.createElement('script'); s.src = C.exec + '?' + q + '&cb=' + Date.now();
+    s.onerror = function () { cb({ ok: false, error: '通信エラーです。もう一度試してもらえると嬉しいです🙇' }); }; document.body.appendChild(s);
+  }
+  function ask(fields, busy, done) {
+    if (typeof szOvShow_ === 'function') szOvShow_(szBusyHtml_(busy, false), '#2C7A99');
+    var end = function (err, d) { if (typeof szOvHide_ === 'function') szOvHide_(); done(err, d); };
+    jsonp({ action: 'submit', key: C.key, op: 'no31review',
+            who: window.__SZ_WHO_ || '', role: window.__SZ_ROLE_ || '', device: window.__SZ_DEVICE_ || '',
+            fields: JSON.stringify(fields) },
+      function (r) {
+        if (!r || !r.ok || !r.id) { end((r && r.error) || '通信に失敗しました。もう一度試してもらえると嬉しいです🙇'); return; }
+        var n = 0, max = (typeof LIMITS !== 'undefined') ? LIMITS.tries('no31review', 800) : 200;
+        var poll = function () {
+          n++; if (n > max) { end('時間切れです。もう一度試してもらえると嬉しいです🙇'); return; }
+          jsonp({ action: 'status', key: C.key, id: r.id }, function (x) {
+            if (!x || !x.ok) { end((x && x.error) || '通信に失敗しました。もう一度試してもらえると嬉しいです🙇'); return; }
+            if (x.status === 'pending' || x.status === 'running' || x.status === 'queued' || x.status === '') { setTimeout(poll, 800); return; }
+            if (x.status !== 'done') { end(x.result || 'エラーが発生しました。りゅうさんに連絡してください🙇'); return; }
+            var d = null; try { d = JSON.parse(x.result || '{}'); } catch (e) {}
+            end(null, d || {});
+          });
+        };
+        setTimeout(poll, 900);
+      });
+  }
+  var DONE = { approve: '公開しました😊', hide: '公開しないことにしました😊' };
+  function stars(n) { var s = ''; for (var k = 1; k <= 5; k++) s += (k <= n ? '★' : '☆'); return s; }
+  function draw(d) {
+    var B = $('rvBody'), h = '';
+    if (d.published === false) {
+      h = '<div class="rvmsg">サイトはまだ公開されていません。<wbr>公開後、お客様の評價がここに届きます😊</div>';
+    } else {
+      if (d.done && DONE[d.done]) h += '<div class="rvnote">✅ ' + DONE[d.done] + '</div>';
+      var L = d.reviews || [];
+      if (!L.length) h += '<div class="rvmsg">確認待ちの評價はありません😊</div>';
+      else h += '<div class="rvnote">確認待ち ' + (d.total || L.length) + '件。<wbr>公開するかどうかを選択してください😊</div>';
+      for (var i = 0; i < L.length; i++) {
+        var v = L[i];
+        h += '<div class="rvcard"><div class="rvtop"><span class="rvst">' + stars(v.rating) + '</span><span class="rvnm">' + esc(v.name) + '</span></div>' +
+          '<div class="rvmeta">' + esc(v.product) + '　' + esc(v.at) + '<br>會員 ' + esc(v.member) + '　訂單 ' + esc(v.order) + '</div>' +
+          '<div class="rvbody">' + esc(v.body) + '</div>' +
+          '<div class="rvbtns"><button type="button" class="ok" data-k="approve" data-id="' + esc(v.id) + '">公開する</button>' +
+          '<button type="button" class="ng" data-k="hide" data-id="' + esc(v.id) + '">公開しない</button></div></div>';
+      }
+      if ((d.total || 0) > L.length) h += '<div class="rvnote">ほかに ' + (d.total - L.length) + '件あります。<wbr>上の評價を決めると次が表示されます😊</div>';
+    }
+    h += '<button type="button" class="rvre" id="rvReload">🔄 再読込</button>';
+    B.innerHTML = h;
+  }
+  function load(fields, busy) {
+    ask(fields, busy, function (err, d) {
+      if (err) { warn(err); return; }
+      if (d.ok === false) { warn(d.error || 'エラーが発生しました。りゅうさんに連絡してください🙇'); return; }
+      draw(d);
+    });
+  }
+  $('rvBody').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'rvReload') { load({ kind: 'list' }, '評價を読み込み中です'); return; }
+    var k = b.getAttribute('data-k'), id = b.getAttribute('data-id'); if (!k || !id) return;
+    var q = k === 'approve' ? 'この評價をサイトに公開しますか？😊' : 'この評價を公開しないことにしますか？😊';
+    szPopup_(q, { cancel: true, icon: '', onYes: function () {
+      load({ kind: k, rid: id }, k === 'approve' ? '公開しています' : '非公開にしています');
+    } });
+  });
+  load({ kind: 'list' }, '評價を読み込み中です');
+}
+
+function renderNo31ReviewPage_(base, staff, dev) {
+  var C = {
+    exec: 'https://script.google.com/macros/s/AKfycbzSxho3e4CHyAuoymGlzcVwGnLshGoCg53zY18laLrHMq5Cun_pBv8XgRsNxKMDxlKwUA/exec',
+    key: 'kx7Q2p9mVt4Zr8'
+  };
+  return '<style>' + HOMECSS_ + NO31RVCSS_ + '</style>' +
+    '<div class="home">' + backBar_(base, staff, dev) +
+    '<div class="rv"><div class="hhead"><span class="bmark">⭐️</span><span class="bname">No31 評價確認</span></div>' +
+      '<div id="rvBody"></div>' +
+    '</div></div>' +
+    '<script>(' + no31ReviewScript_.toString() + ')(' + JSON.stringify(C).replace(/</g, '\\u003c') + ');<\/script>';
+}
+
+// ════════════════════════════════════════════════════════════════════════════
 // ★Threads投稿（2026-11-05 まるちゃん決定）＝スタッフがお店のThreadsに投稿・削除する画面。
 //   パスワードは渡さない。投稿・削除は事務所PCの受付係（op=threads → Threads投稿\programs\threads_post.py）。
 //   だれがどれに出せるか（🫒オリーブ＝台湾女性／🍊みかん＝台湾男性／開発＝両方）と本人確認は受付係側で決める
@@ -27862,6 +27980,7 @@ var HOMECSS_ =
 '  .tile.threads::before { background:#9ca3af; }  /* ★2026-11-11 まるちゃん「スレッズコだけ左の線がない」＝黒は暗いボタンに溶けて見えないので灰色に */' +
 '  .tile.insta::before { background:#d62976; }' +
 '  .tile.facebook::before { background:#0866ff; }' +
+'  .tile.no31review::before { background:#c9a227; }' +
 '  .tile.mita::before { background:#0f766e; }' +
 '  .tile.foldertest::before { background:#94a3b8; }' +   // ★2026-11-13 フォルダの試し（PC版 super_pc.py と同じ色）
 '  .tile.yoyaku::before { background:#16a34a; }' +
