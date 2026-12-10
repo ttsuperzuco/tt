@@ -16849,13 +16849,28 @@ function no31ReviewScript_(C) {
     var s = document.createElement('script'); s.src = C.exec + '?' + q + '&cb=' + Date.now();
     s.onerror = function () { cb({ ok: false, error: '通信エラーです。もう一度試してもらえると嬉しいです🙇' }); }; document.body.appendChild(s);
   }
+  // パソコン版ズコの窓（開発）は、この窓の鍵(zdv)と鍵の指紋(zdh)を添える（フェイズコブックと同じ・共通\zuko_who が確かめる）
+  function devKey(cb) {
+    if ((window.__SZ_ROLE_ || '') !== '開発') { cb({}); return; }
+    var dv = '', dk = '';
+    try { dv = localStorage.getItem('zk_dv') || ''; dk = localStorage.getItem('zk_dk') || ''; } catch (e) {}
+    if (!dv || !dk || !window.crypto || !crypto.subtle || typeof TextEncoder === 'undefined') { cb({}); return; }
+    crypto.subtle.digest('SHA-256', new TextEncoder().encode(dk)).then(function (b) {
+      var h = Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+      cb({ zdv: dv, zdh: h });
+    }, function () { cb({}); });
+  }
   function ask(fields, busy, done) {
     if (typeof szOvShow_ === 'function') szOvShow_(szBusyHtml_(busy, false), '#2C7A99');
     var end = function (err, d) { if (typeof szOvHide_ === 'function') szOvHide_(); done(err, d); };
-    jsonp({ action: 'submit', key: C.key, op: 'no31review',
+    devKey(function (ex) {
+    for (var k in ex) fields[k] = ex[k];
+    var tries = 0;
+    var sub = function () { jsonp({ action: 'submit', key: C.key, op: 'no31review',
             who: window.__SZ_WHO_ || '', role: window.__SZ_ROLE_ || '', device: window.__SZ_DEVICE_ || '',
             fields: JSON.stringify(fields) },
       function (r) {
+        if (r && !r.ok && /依頼が集中/.test(String(r.error || '')) && tries < 5) { tries++; setTimeout(sub, 3000 + tries * 1500); return; }
         if (!r || !r.ok || !r.id) { end((r && r.error) || '通信に失敗しました。もう一度試してもらえると嬉しいです🙇'); return; }
         var n = 0, max = (typeof LIMITS !== 'undefined') ? LIMITS.tries('no31review', 800) : 200;
         var poll = function () {
@@ -16869,7 +16884,9 @@ function no31ReviewScript_(C) {
           });
         };
         setTimeout(poll, 900);
-      });
+      }); };
+    sub();
+    });
   }
   var DONE = { approve: '公開しました😊', hide: '公開しないことにしました😊' };
   function stars(n) { var s = ''; for (var k = 1; k <= 5; k++) s += (k <= n ? '★' : '☆'); return s; }
