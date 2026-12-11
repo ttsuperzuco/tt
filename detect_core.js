@@ -50,7 +50,46 @@ function roomLabelOf(calendarId, labelId, title, roomLabels, dateIso) {
 
 // ★2026-11-13 先頭の0を落とさない（reservation_text.CODE_RE と同じ＝F01はF01のまま・2026-08-27まるちゃん決定）。
 var CODE_RE_G = /([MFDNP])\s?(\d{1,4})/g;
-var PHONE_RE = /\d[\d\-\s]{7,13}\d/;
+// ★2026-12-11 電話番号の読み方＝共通\phone_util.py の写し（必ず同じ動きにする・run_parity と全メモの照合で確認）。
+//   古いiPhoneは後ろ読み (?<!\d) を読めないので、手で前の文字を見る。
+var PHONE_ALTS = [
+  [true,  /0\d[\d\- ]{7,11}\d/y, false],
+  [false, /\+\d{1,3}[\d\- ]{7,14}\d/y, false],
+  [false, /\(\+?\d{1,3}\)[\d\- ]{7,14}\d/y, false],
+  [true,  /(?:886|81)[\- ]?[789]\d[\d\- ]{6,10}\d(?!\d)/y, false],
+  [true,  /[09]\d{8}(?!\d)/y, false],
+  [true,  /9\d{2}[\- ]\d{2,3}[\- ]\d{3}(?!\d)/y, false],
+  [false, /[ ]*\d[\d\- ]{7,14}\d[ ]*(?=\n|$)/y, true]
+];
+var PHONE_HALF = { '０':'0','１':'1','２':'2','３':'3','４':'4','５':'5','６':'6','７':'7','８':'8','９':'9','＋':'+','－':'-','‐':'-','ー':'-' };
+function phoneHits_(s) {
+  var out = [], i = 0, n = s.length;
+  while (i < n) {
+    var hit = null, line = false;
+    for (var a = 0; a < PHONE_ALTS.length && !hit; a++) {
+      var alt = PHONE_ALTS[a];
+      if (alt[0] && i > 0 && /[0-9]/.test(s.charAt(i - 1))) continue;
+      if (alt[2] && i > 0 && s.charAt(i - 1) !== '\n') continue;
+      alt[1].lastIndex = i;
+      var m = alt[1].exec(s);
+      if (m) { hit = m; line = alt[2]; }
+    }
+    if (!hit) { i++; continue; }
+    var d = hit[0].replace(/[^0-9]/g, '');
+    if (d.length >= 9 && !(line && d.length > 11)) out.push(d);
+    i = hit.index + Math.max(hit[0].length, 1);
+  }
+  return out;
+}
+function phoneFirstDigits(text) {
+  text = text || '';
+  var h = phoneHits_(text);
+  if (h.length) return h[0];
+  var t = text.replace(/[０-９＋－‐ー]/g, function (c) { return PHONE_HALF[c]; });
+  if (t === text) return '';
+  h = phoneHits_(t);
+  return h.length ? h[0] : '';
+}
 // Python STAFF_HEAD_RE と同じ：先頭の絵文字は1つだけ担当スタッフとして拾う（VS16(FE0F)は同じ絵文字の一部として許容）。
 // ★以前は+(1つ以上)で欲張りに複数の絵文字をまとめて拾っており、誤入力等でタイトル先頭に絵文字が
 //   2つ並ぶと2つ目まで担当スタッフの表示に混ざってしまうバグがあった（2026-07-17発覚）。
@@ -155,8 +194,7 @@ function customerLine(note) {
     var ln = lines[i].trim();
     if (ln) { name = ln; break; }
   }
-  var pm = note.match(PHONE_RE);
-  var phone = pm ? pm[0].replace(/\D/g, '') : '';
+  var phone = phoneFirstDigits(note);
   return { name: Array.from(name).slice(0, 24).join(''), phone: phone };
 }
 
@@ -529,5 +567,5 @@ function detectStaff(events, dateFrom) {
 
 // Node（照合テスト）用エクスポート。GASでは module 未定義なので無視される。
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { detect: detect, detectStaff: detectStaff, staffHandoff: staffHandoff, staffOf: staffOf, codeOf: codeOf, customerLine: customerLine, ROOM_LABELS: ROOM_LABELS };
+  module.exports = { detect: detect, detectStaff: detectStaff, staffHandoff: staffHandoff, staffOf: staffOf, codeOf: codeOf, customerLine: customerLine, phoneFirstDigits: phoneFirstDigits, ROOM_LABELS: ROOM_LABELS };
 }
