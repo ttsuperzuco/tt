@@ -477,6 +477,7 @@ var KANSHI_CTL_KEYS_ = [
   'tile_settings',   
   'lt_auto_verify',  
   'ai_usage_record', 
+  'phone_token_memo', 
   'stale_cleanup',   
   'kanshi_device'    
 ];
