@@ -76,19 +76,27 @@ function phoneHits_(s) {
     }
     if (!hit) { i++; continue; }
     var d = hit[0].replace(/[^0-9]/g, '');
-    if (d.length >= 9 && !(line && d.length > 11)) out.push(d);
+    if (d.length >= 9 && !(line && d.length > 11)) out.push([hit.index, d]);
     i = hit.index + Math.max(hit[0].length, 1);
   }
   return out;
 }
+// ★2026-12-11 暗号化の第2段階：予約メモの記号（☎XXXX-XXXX）も読む。スマホ側は対応表を持たないので番号には戻さず、
+//   そろえた記号そのものを返す（同じ番号はいつも同じ記号＝二重入力の疑いは今までどおり見つかる）。
+//   パソコン側（phone_util.first_digits）は記号を番号に戻して返す。どちらも「書いてある位置が先の物」を返す。
+var PHONE_TOKEN_RE = /☎ ?([ΑΒΓΔΕΖΗΘΚΛΜΝΞΠΡΣΤΥΦΧΨΩ]{4})[\-－]?([ΑΒΓΔΕΖΗΘΚΛΜΝΞΠΡΣΤΥΦΧΨΩ]{4})(?![Α-Ωα-ω])/;  // phone_token.TOKEN_RE の写し（ギリシャ文字）
 function phoneFirstDigits(text) {
   text = text || '';
   var h = phoneHits_(text);
-  if (h.length) return h[0];
-  var t = text.replace(/[０-９＋－‐ー]/g, function (c) { return PHONE_HALF[c]; });
-  if (t === text) return '';
-  h = phoneHits_(t);
-  return h.length ? h[0] : '';
+  if (!h.length) {
+    var t = text.replace(/[０-９＋－‐ー]/g, function (c) { return PHONE_HALF[c]; });
+    if (t !== text) h = phoneHits_(t);
+  }
+  if (text.indexOf('☎') >= 0) {
+    var m = PHONE_TOKEN_RE.exec(text);
+    if (m && (!h.length || m.index < h[0][0])) return '☎' + m[1] + '-' + m[2];
+  }
+  return h.length ? h[0][1] : '';
 }
 // Python STAFF_HEAD_RE と同じ：先頭の絵文字は1つだけ担当スタッフとして拾う（VS16(FE0F)は同じ絵文字の一部として許容）。
 // ★以前は+(1つ以上)で欲張りに複数の絵文字をまとめて拾っており、誤入力等でタイトル先頭に絵文字が
@@ -515,7 +523,7 @@ function detectStaff(events, dateFrom) {
             roomHold++; continue;
           }
           // 施術者被りはグループ化の時点で必ず「同じ担当」＝家族連れ(relatedParty)でも1人で同時に2件は
-          // 物理的に不可なので除外せず出す（detect_core.py の detect_staff と同じ。○○様親子対策・2026-07-25）。
+          // 物理的に不可なので除外せず出す（detect_core.py の detect_staff と同じ。同じ番号の親子のお客様対策・2026-07-25）。
           // ★時間は担当ごとに分けた時間（交代の無い予約は予約の時間そのまま＝今までと同じ）。
           var ovMin = Math.floor((Math.min(a._e, b._e) - Math.max(a._s, b._s)) / 60000);
           var ovStart = ((a._st || '') > (b._st || '')) ? a._st : b._st;
