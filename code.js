@@ -16899,11 +16899,12 @@ function telSearchScript_(C) {
       sub();
     });
   }
-  // ── お客様番号の入力（既存の予約と同じ形：白い箱・顧客名・M（男）／F（女）／文字なし・数字ボタン・緑の確定）──
+  // ── お客様番号の入力（★2026-12-12まるちゃん「他のズコのシステムみろ」＝既存の予約・予約変更と同じ形にそろえた：
+  //    白い箱は貼り付けもできる入力欄・同じ案内文・4桁まで・Cと空での⌫は「文字なし」に戻る）──
   var pre = 'M', d = '';
   function val() { return d ? pre + d : ''; }
-  function draw() {
-    $('tsBox').innerHTML = d ? esc(pre + d) : '<span style="color:#94a3b8;font-size:23px;font-weight:800;letter-spacing:normal">お客様番号を入力してください😊</span>';
+  function draw(typed) {
+    if (!typed) $('tsBox').value = d ? (pre || '') + d : '';   // 手で打った・貼り付けた時は欄の文字をそのまま残す
     var bs = $('tsSeg').querySelectorAll('button');
     for (var i = 0; i < bs.length; i++) {
       var on = bs[i].getAttribute('data-v') === pre;
@@ -16919,11 +16920,19 @@ function telSearchScript_(C) {
   $('tsPad').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     var k = b.getAttribute('data-k') || b.textContent;
-    if (k === 'clr') d = '';
-    else if (k === 'del') d = d.slice(0, -1);
-    else if (/^[0-9]$/.test(k)) { if (d.length >= 5) return; d = (d === '0') ? k : d + k; }
+    if (k === 'clr') { d = ''; pre = ''; }
+    else if (k === 'del') { if (d) d = d.slice(0, -1); else pre = ''; }
+    else if (/^[0-9]$/.test(k)) { if (d.length >= 4) return; d += k; }
     else return;
     draw();
+  });
+  $('tsBox').addEventListener('input', function () {
+    var m = ($('tsBox').value || '').toUpperCase().replace(/\s/g, '').match(/^([MF]?)([0-9]{0,4})/);
+    if (!m) return;
+    d = m[2]; pre = m[1]; draw(true);
+  });
+  $('tsBox').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); $('tsGo').click(); }
   });
   // ── 結果 ──
   function fmt(t) {
@@ -16997,7 +17006,7 @@ function renderTelSearchPage_(base, staff, dev) {
     '<div class="home"><div class="ts">' +
       '<div id="tsIn">' + backBar_(base, staff, dev) +
         '<div class="hhead"><span class="bmark">📞</span><span class="bname">電話番号検索</span></div>' +
-        '<div class="exbox" id="tsBox" style="min-height:1.35em"></div>' +
+        '<textarea class="exbox" id="tsBox" rows="2" placeholder="ここにお客様番号を貼り付けるか、下のボタンでお客様番号を入力する"></textarea>' +
         '<div id="tsName" style="display:none"></div>' +
         '<div class="exseg" id="tsSeg" data-s="pre"><span class="thumb"></span>' +
           '<button type="button" data-v="M" aria-pressed="true">M（男）</button>' +
