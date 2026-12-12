@@ -226,6 +226,9 @@ function doGet(e) {
   } else if (view === 'threads') {
     title = 'スレッズコ';                                   // ★お店のThreadsに投稿・削除（純JS・投稿は受付係 op=threads）
     html = renderThreadsPage_(base, staff, dev);
+  } else if (view === 'telsearch') {
+    title = '電話番号検索';                                   // ★お客様番号→電話番号（純JS・受付係 op=phone_lookup）2026-12-12
+    html = renderTelSearchPage_(base, staff, dev);
   } else if (view === 'no31review') {
     title = 'No31 評價確認';                                 // ★No.31のサイトの評價を公開・非公開（純JS・受付係 op=no31review）
     html = renderNo31ReviewPage_(base, staff, dev);
@@ -1102,6 +1105,7 @@ var DEFAULT_TILE_SETTINGS_ = {
   facebook:   { exec: false, staff: false },
   // ★No31 評價確認（2026-12-10 まるちゃん「ズコに付ける」）＝No.31のサイトの評價を公開・非公開。既定は開発者だけ（共通ルール16）。
   no31review: { exec: false, staff: false },
+  telsearch:  { exec: false, staff: false },   // ★2026-12-12 電話番号検索＝開発者だけ（共通ルール16・人ごとの表示でONにできる）
   // ★お知らせ見てくれた？（2026-11-06 まるちゃん依頼）＝前日お知らせのあと、お客様が反応してくれたかの一覧。
   //   既定は開発者だけ（共通ルール16）。tile_settings.py の STAFF_ASSIGNABLE に入れてある＝確かめたら人ごとの表示でスタッフにONにする。
   // ★2026-11-06 まるちゃん「①だす」＝全スタッフにON（人ごとの表示で入切できる）。
@@ -1132,7 +1136,7 @@ var DEFAULT_TILE_SETTINGS_ = {
 
 // ホーム画面のボタン並び順のデフォルト（tile_settings.json に order が無い時）。
 // tile_settings.py の「ボタンの並びをかえれる」設定画面（2026-07-16追加）で変更できる。
-var DEFAULT_TILE_ORDER_ = ['conflict', 'lt', 'uriage', 'unanswered', 'akijikan', 'links', 'ttapp', 'rireki', 'kanshi', 'zenjitsu', 'cost', 'koukoku', 'bcast', 'yoyaku', 'procell', 'pcstatus', 'sejutsugo', 'sgline', 'kizon', 'timetree', 'shophist', 'procstock', 'hanbai', 'no31review', 'hachimitsu', 'threads', 'insta', 'facebook', 'mita', 'uriagebook', 'shomeisho', 'foldertest', 'wifiman', 'manual', 'shomeiman', 'ubman', 'linereply', 'browlash', 'dokuritsu', 'claudeconn', 'kyakustat'];
+var DEFAULT_TILE_ORDER_ = ['conflict', 'lt', 'uriage', 'unanswered', 'akijikan', 'links', 'ttapp', 'rireki', 'kanshi', 'zenjitsu', 'cost', 'koukoku', 'bcast', 'yoyaku', 'procell', 'pcstatus', 'sejutsugo', 'sgline', 'kizon', 'timetree', 'shophist', 'procstock', 'hanbai', 'no31review', 'telsearch', 'hachimitsu', 'threads', 'insta', 'facebook', 'mita', 'uriagebook', 'shomeisho', 'foldertest', 'wifiman', 'manual', 'shomeiman', 'ubman', 'linereply', 'browlash', 'dokuritsu', 'claudeconn', 'kyakustat'];
 
 /** 現在のタイル表示設定を取得（①GAS専用＝DriveApp呼び出し。失敗時はデフォルトにフォールバック
  *  ＝設定ファイルが無くてもホーム画面が壊れないことを優先）。 */
@@ -2287,6 +2291,8 @@ var TILE_DEFS_ = [
   //   中身は受付係（op=facebook → Facebook投稿\programsb_zuko.py）がメタ公式の窓口で読む。既定は開発者だけ（共通ルール16）。
   // ★No31 評價確認（2026-12-10）＝No.31のサイトに届いた評價を見て、公開する／公開しないを決める。
   { id: 'no31review', cls: 'no31review', view: 'no31review', icon: '<span class="ticon">⭐️</span>', label: 'No31\n評價確認' },
+  // ★2026-12-12 まるちゃん「電話番号検索ボタンを作って」＝お客様番号→電話番号（お客様系・開発者だけ）
+  { id: 'telsearch', cls: 'telsearch', view: 'telsearch', icon: '<span class="ticon">📞</span>', label: '電話番号\n検索' },
   { id: 'facebook', cls: 'facebook', view: 'facebook',
     // ★2026-11-13 まるちゃん「フェイスブックは白枠つけて」＝開発版だけ、今の絵＋細い白枠（facebook-kuro-192.png）。facebook-192.png はホーム画面のアイコンにも使うので触らない。
     icon: '<span class="ticon"><img alt="" src="https://ttsuperzuco.github.io/tt/icons/facebook-192.png"></span>',
@@ -2784,7 +2790,8 @@ function homeFolderBoot_(OPT) {
     { k: 'd4', d: true, f: '在庫売上\n管理', items: ['procstock', 'hanbai', 'no31review', 'uriage', 'uriagebook'] },   // ★2026-12-10 No31 評價確認（開発者だけ）
     // ★2026-11-14 まるちゃん「お客様系とお知らせ＆配信のフォルダを入れ替えて。これは全員」＝お客様系を先に。
     // ★2026-11-19 まるちゃん「ここに マニュアル ボタンつくって これいれて」＝📖マニュアル（manual）もお客様系に（中のボタンは開発者だけ＝共通ルール16）。
-    { k: 'd6', d: true, f: 'お客様系', items: ['rireki', 'links', 'unanswered'] },
+    // ★2026-12-12 まるちゃん「電話番号検索ボタンを作って」＝📞電話番号検索（telsearch・開発者だけ＝共通ルール16）もお客様系に。
+    { k: 'd6', d: true, f: 'お客様系', items: ['rireki', 'links', 'unanswered', 'telsearch'] },
     // ★2026-11-21 まるちゃん「マニュアルはお客様系から削除し、スタッフ系フォルダをつくってその中にいれて。すべてのスタッフのをそうして」
     { k: 'd8', d: true, f: 'スタッフ系', items: ['manual'] },
     { k: 'd5', d: true, f: 'お知らせ\n＆配信', items: ['zenjitsu', 'mita', 'bcast'] },
@@ -2805,7 +2812,8 @@ function homeFolderBoot_(OPT) {
     { to: 'd7', id: 'ubman' },   // ★2026-11-21 📒TT売上帳簿の使い方（りゅうのマニュアルフォルダ）
     { to: 'd7', id: 'linereply' },   // ★2026-11-20 💬LINE返信の流れ（りゅうのマニュアルフォルダ）
     { to: 'd7', id: 'browlash' },   // ★2026-11-24 👁️眉・マツエクをお知らせに出す（マニュアルフォルダ）
-    { to: 'd4', id: 'no31review' }];   // ★2026-12-10 No31 評價確認（在庫売上管理）
+    { to: 'd4', id: 'no31review' },   // ★2026-12-10 No31 評價確認（在庫売上管理）
+    { to: 'd6', id: 'telsearch' }];   // ★2026-12-12 📞電話番号検索（お客様系）
   // ★2026-11-16 OPT.start＝最初のフォルダ分けを渡した時はそれを使う（パソコン版の一番トップの画面＝最初のフォルダ無し）。その時は MOVES も当てない。
   if (OPT.start) { START = OPT.start; MOVES = []; }
   var PALETTE = ['#f97316', '#ec4899', '#22c55e', '#eab308', '#3b82f6', '#a855f7', '#14b8a6', '#ef4444', '#84cc16', '#06b6d4'];
@@ -16819,6 +16827,195 @@ function renderHanbaiPage_(base, staff, dev) {
 }
 
 // ════════════════════════════════════════════════════════════════════════════
+// ★電話番号検索（2026-12-12 まるちゃん「電話番号検索ボタンを作って、顧客番号で電話番号を検索できるようにしたい」）
+//   お客様番号（M・F・文字なし＋数字＝既存の予約と同じ入れ方）を入れると、その番号の電話番号を出す。
+//   答えるのは受付係（op=phone_lookup → 共通\customer_history.phones_of＝予約メモ（記号は番号に戻す）と名簿）。
+//   番号は使い回されるので、電話番号ごとにお名前と最後の予約日を出す（名簿に載っている番号が先）。
+//   お客様系のフォルダ・既定は開発者だけ（共通ルール16）。パソコン版は同じ画面を窓で開く（super_pc.py）。
+var TELSCSS_ =
+  '.ts{width:100%;box-sizing:border-box;max-width:560px;margin:0 auto;padding:0 6px 60px;text-align:left;}' +
+  '.ts .nw{white-space:nowrap;}' +
+  '.tswho{color:#fff;font-weight:900;font-size:24px;margin:6px 4px 10px;word-break:keep-all;overflow-wrap:anywhere;}' +
+  '.tsmsg{background:#fff;color:#0f172a;border-radius:16px;padding:18px 16px;margin:12px 0;font-weight:800;font-size:17px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere;}' +
+  '.tscard{background:#fff;color:#0f172a;border-radius:16px;padding:14px 14px 12px;margin:12px 0;box-shadow:0 4px 14px rgba(0,0,0,.12);}' +
+  '.tstel{font-size:32px;font-weight:900;letter-spacing:.04em;margin:0 0 4px;}' +
+  '.tsnm{font-weight:900;font-size:17px;word-break:keep-all;overflow-wrap:anywhere;}' +
+  '.tstag{display:inline-block;background:#e0f2fe;color:#0c4a6e;border-radius:8px;padding:2px 8px;font-size:13px;font-weight:900;margin-left:6px;vertical-align:middle;}' +
+  '.tsmeta{color:#64748b;font-size:14px;font-weight:700;margin:4px 0 10px;line-height:1.5;}' +
+  '.tsbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;}' +
+  '.tsbtns.one{grid-template-columns:1fr;}' +
+  '.tsbtns a,.tsbtns button{display:block;text-align:center;border:0;border-radius:14px;padding:14px 4px;font:inherit;font-size:18px;font-weight:900;cursor:pointer;text-decoration:none;white-space:nowrap;}' +
+  '.tsbtns .call{background:#16a34a;color:#fff;}' +
+  '.tsbtns .copy{background:#e2e8f0;color:#0f172a;}';
+
+function telSearchScript_(C) {
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var warn = function (m) { if (typeof szPopup_ === 'function') szPopup_(m); else alert(m); };
+  var PC = (typeof SZ_PCKEYS_ !== 'undefined' && SZ_PCKEYS_ && SZ_PCKEYS_.pc);
+  function jsonp(p, cb) {
+    var n = '__ts' + Date.now() + Math.floor(Math.random() * 1000);
+    window[n] = function (r) { try { delete window[n]; } catch (e) {} cb(r); };
+    var q = 'callback=' + n; for (var k in p) q += '&' + k + '=' + encodeURIComponent(p[k]);
+    var s = document.createElement('script'); s.src = C.exec + '?' + q + '&cb=' + Date.now();
+    s.onerror = function () { cb({ ok: false, error: '通信エラーです。もう一度試してもらえると嬉しいです🙇' }); }; document.body.appendChild(s);
+  }
+  // パソコン版ズコの窓（開発）は、この窓の鍵(zdv)と鍵の指紋(zdh)を添える（No31 評價確認と同じ・共通\zuko_who が確かめる）
+  function devKey(cb) {
+    if ((window.__SZ_ROLE_ || '') !== '開発') { cb({}); return; }
+    var dv = '', dk = '';
+    try { dv = localStorage.getItem('zk_dv') || ''; dk = localStorage.getItem('zk_dk') || ''; } catch (e) {}
+    if (!dv || !dk || !window.crypto || !crypto.subtle || typeof TextEncoder === 'undefined') { cb({}); return; }
+    crypto.subtle.digest('SHA-256', new TextEncoder().encode(dk)).then(function (b) {
+      var h = Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+      cb({ zdv: dv, zdh: h });
+    }, function () { cb({}); });
+  }
+  function ask(fields, done) {
+    if (typeof szOvShow_ === 'function') szOvShow_(szBusyHtml_('電話番号を検索しています', false), '#2C7A99');
+    var end = function (err, d) { if (typeof szOvHide_ === 'function') szOvHide_(); done(err, d); };
+    devKey(function (ex) {
+      for (var k in ex) fields[k] = ex[k];
+      var tries = 0;
+      var sub = function () { jsonp({ action: 'submit', key: C.key, op: 'phone_lookup',
+              who: window.__SZ_WHO_ || '', role: window.__SZ_ROLE_ || '', device: window.__SZ_DEVICE_ || '',
+              fields: JSON.stringify(fields) },
+        function (r) {
+          if (r && !r.ok && /依頼が集中/.test(String(r.error || '')) && tries < 5) { tries++; setTimeout(sub, 3000 + tries * 1500); return; }
+          if (!r || !r.ok || !r.id) { end((r && r.error) || '通信に失敗しました。もう一度試してもらえると嬉しいです🙇'); return; }
+          var n = 0, max = (typeof LIMITS !== 'undefined') ? LIMITS.tries('phone_lookup', 700) : 200;
+          var poll = function () {
+            n++; if (n > max) { end('時間切れです。もう一度試してもらえると嬉しいです🙇'); return; }
+            jsonp({ action: 'status', key: C.key, id: r.id }, function (x) {
+              if (!x || !x.ok) { end((x && x.error) || '通信に失敗しました。もう一度試してもらえると嬉しいです🙇'); return; }
+              if (x.status === 'pending' || x.status === 'running' || x.status === 'queued' || x.status === '') { setTimeout(poll, 700); return; }
+              if (x.status !== 'done') { end(x.result || 'エラーが発生しました。りゅうさんに連絡してください🙇'); return; }
+              var d = null; try { d = JSON.parse(x.result || '{}'); } catch (e) {}
+              end(null, d || {});
+            });
+          };
+          setTimeout(poll, 700);
+        }); };
+      sub();
+    });
+  }
+  // ── お客様番号の入力（既存の予約と同じ形：白い箱・顧客名・M（男）／F（女）／文字なし・数字ボタン・緑の確定）──
+  var pre = 'M', d = '';
+  function val() { return d ? pre + d : ''; }
+  function draw() {
+    $('tsBox').innerHTML = d ? esc(pre + d) : '<span style="color:#94a3b8;font-size:23px;font-weight:800;letter-spacing:normal">お客様番号を入力してください😊</span>';
+    var bs = $('tsSeg').querySelectorAll('button');
+    for (var i = 0; i < bs.length; i++) {
+      var on = bs[i].getAttribute('data-v') === pre;
+      bs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (on) $('tsSeg').querySelector('.thumb').style.transform = 'translateX(' + (i * 100) + '%)';
+    }
+    if (typeof szName_ !== 'undefined') szName_.show($('tsName'), val());
+  }
+  $('tsSeg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-v]'); if (!b) return;
+    pre = b.getAttribute('data-v'); draw();
+  });
+  $('tsPad').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var k = b.getAttribute('data-k') || b.textContent;
+    if (k === 'clr') d = '';
+    else if (k === 'del') d = d.slice(0, -1);
+    else if (/^[0-9]$/.test(k)) { if (d.length >= 5) return; d = (d === '0') ? k : d + k; }
+    else return;
+    draw();
+  });
+  // ── 結果 ──
+  function fmt(t) {
+    t = String(t || '').replace(/\D/g, '');
+    if (/^09\d{8}$/.test(t)) return t.slice(0, 4) + '-' + t.slice(4, 7) + '-' + t.slice(7);
+    if (/^0[789]0\d{8}$/.test(t)) return t.slice(0, 3) + '-' + t.slice(3, 7) + '-' + t.slice(7);
+    return t;
+  }
+  function show(num, L) {
+    var nm = (typeof szName_ !== 'undefined') ? szName_.of(num) : '';
+    var h = '<div class="tswho"><span class="nw">' + esc(num) + '</span>' + (nm ? '　<span class="nw">' + esc(nm) + '</span>' : '') + '</div>';
+    if (!L.length) {
+      h += '<div class="tsmsg"><span class="nw">' + esc(num) + ' の電話番号は</span><wbr><span class="nw">見つかりませんでした。</span><wbr>' +
+        '<span class="nw">予約メモにも名簿にも</span><wbr><span class="nw">登録されていません。</span></div>';
+    }
+    for (var i = 0; i < L.length; i++) {
+      var x = L[i], tel = String(x.tel || '').replace(/\D/g, '');
+      var meta = x.last ? '最後の予約：' + esc(String(x.last).replace(/-/g, '/')) + '（予約' + (x.n || 0) + '件）' : '名簿に登録されている番号です';
+      h += '<div class="tscard"><div class="tstel">' + esc(fmt(tel)) + '</div>' +
+        '<div class="tsnm">' + esc(x.name || '') + (x.cur ? '<span class="tstag">名簿</span>' : '') + '</div>' +
+        '<div class="tsmeta">' + meta + '</div>' +
+        '<div class="tsbtns' + (PC ? ' one' : '') + '">' +
+          (PC ? '' : '<a class="call" href="tel:' + esc(tel) + '">📞 電話をかける</a>') +
+          '<button type="button" class="copy" data-tel="' + esc(tel) + '">📋 コピー</button>' +
+        '</div></div>';
+    }
+    if (L.length > 1) {
+      h += '<div class="tsmsg" style="font-size:15px"><span class="nw">お客様番号は使い回されることがあります。</span><wbr>' +
+        '<span class="nw">お名前と最後の予約日で</span><wbr><span class="nw">ご確認くださいませ🙇</span></div>';
+    }
+    $('tsRes').innerHTML = h;
+    $('tsIn').style.display = 'none'; $('tsOut').style.display = '';
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+  function back() { $('tsOut').style.display = 'none'; $('tsIn').style.display = ''; try { window.scrollTo(0, 0); } catch (e) {} }
+  $('tsBack').addEventListener('click', function (e) { e.preventDefault(); back(); });
+  $('tsRes').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-tel]'); if (!b) return;
+    var t = b.getAttribute('data-tel');
+    var ok = function () { warn('コピーしました😊'); };
+    var old = function () {
+      var a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0';
+      document.body.appendChild(a); a.select();
+      try { document.execCommand('copy'); ok(); } catch (er) { warn('コピーできませんでした。番号を長押ししてコピーしてください🙇'); }
+      document.body.removeChild(a);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, old); else old();
+  });
+  $('tsGo').addEventListener('click', function () {
+    var num = val();
+    if (!num) { warn('お客様番号を入力してください😊'); return; }
+    ask({ num: num }, function (err, r) {
+      if (err) { warn(err); return; }
+      if (!r || r.ok === false) { warn((r && r.error) || 'エラーが発生しました。りゅうさんに連絡してください🙇'); return; }
+      show(r.num || num, r.phones || []);
+    });
+  });
+  draw();
+}
+
+function renderTelSearchPage_(base, staff, dev) {
+  var C = {
+    exec: 'https://script.google.com/macros/s/AKfycbzSxho3e4CHyAuoymGlzcVwGnLshGoCg53zY18laLrHMq5Cun_pBv8XgRsNxKMDxlKwUA/exec',
+    key: 'kx7Q2p9mVt4Zr8'
+  };
+  var seg = '.ts .exseg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:rgba(255,255,255,.16);border-radius:16px;padding:6px;margin:0 0 14px;overflow:hidden;}' +
+    '.ts .exseg .thumb{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/3);background:#fff;border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.18);transition:transform .22s;}' +
+    '.ts .exseg button{position:relative;z-index:1;background:none;border:0;padding:14px 4px;font-size:19px;font-weight:800;color:#eaf6fb;cursor:pointer;}' +
+    '.ts .exseg button[aria-pressed="true"]{color:#0f172a;}';
+  return '<style>' + HOMECSS_ + EXPADCSS_ + seg + TELSCSS_ + '</style>' +
+    '<div class="home"><div class="ts">' +
+      '<div id="tsIn">' + backBar_(base, staff, dev) +
+        '<div class="hhead"><span class="bmark">📞</span><span class="bname">電話番号検索</span></div>' +
+        '<div class="exbox" id="tsBox" style="min-height:1.35em"></div>' +
+        '<div id="tsName" style="display:none"></div>' +
+        '<div class="exseg" id="tsSeg" data-s="pre"><span class="thumb"></span>' +
+          '<button type="button" data-v="M" aria-pressed="true">M（男）</button>' +
+          '<button type="button" data-v="F">F（女）</button>' +
+          '<button type="button" data-v="">文字なし</button></div>' +
+        '<div class="expad" id="tsPad">' + EXPADHTML_ + '</div>' +
+        '<button type="button" class="exgo" id="tsGo" data-pok="1">電話番号を検索する→</button>' +
+      '</div>' +
+      '<div id="tsOut" style="display:none">' +
+        '<div class="ubar"><a class="uhome" id="tsBack" href="javascript:void(0)">← 戻る</a></div>' +
+        '<div class="hhead"><span class="bmark">📞</span><span class="bname">電話番号検索</span></div>' +
+        '<div id="tsRes"></div>' +
+      '</div>' +
+    '</div></div>' +
+    '<script>(' + telSearchScript_.toString() + ')(' + JSON.stringify(C).replace(/</g, '\\u003c') + ');<\/script>';
+}
+
+// ════════════════════════════════════════════════════════════════════════════
 // ★No31 評價確認（2026-12-10 まるちゃん「ズコに付ける」）
 //   No.31のサイト（自社サイト）に届いたお客様の評價を見て、「公開する」「公開しない」を決める画面。
 //   一覧・公開・非公開は全部 受付係(op=no31review) → 商品ページ（T＆Tショップ）\No31公式サイト\no31_review_zuko.py
@@ -28023,6 +28220,7 @@ var HOMECSS_ =
 '  .tile.insta::before { background:#d62976; }' +
 '  .tile.facebook::before { background:#0866ff; }' +
 '  .tile.no31review::before { background:#c9a227; }' +
+'  .tile.telsearch::before { background:#0891b2; }' +
 '  .tile.mita::before { background:#0f766e; }' +
 '  .tile.foldertest::before { background:#94a3b8; }' +   // ★2026-11-13 フォルダの試し（PC版 super_pc.py と同じ色）
 '  .tile.yoyaku::before { background:#16a34a; }' +
