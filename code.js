@@ -226,6 +226,9 @@ function doGet(e) {
   } else if (view === 'threads') {
     title = 'スレッズコ';                                   // ★お店のThreadsに投稿・削除（純JS・投稿は受付係 op=threads）
     html = renderThreadsPage_(base, staff, dev);
+  } else if (view === 'yform') {
+    title = '新規予約情報記入用紙';                           // ★お客様へ予約用紙のリンクを送る（純JS・受付係 op=yform）2026-12-12
+    html = renderYformPage_(base, staff, dev);
   } else if (view === 'telsearch') {
     title = '電話番号検索';                                   // ★お客様番号→電話番号（純JS・受付係 op=phone_lookup）2026-12-12
     html = renderTelSearchPage_(base, staff, dev);
@@ -1105,6 +1108,7 @@ var DEFAULT_TILE_SETTINGS_ = {
   facebook:   { exec: false, staff: false },
   // ★No31 評價確認（2026-12-10 まるちゃん「ズコに付ける」）＝No.31のサイトの評價を公開・非公開。既定は開発者だけ（共通ルール16）。
   no31review: { exec: false, staff: false },
+  yform:      { exec: false, staff: false },   // ★2026-12-12 新規予約情報記入用紙＝開発者だけ（共通ルール16・人ごとの表示でONにできる）
   telsearch:  { exec: false, staff: false },   // ★2026-12-12 電話番号検索＝開発者だけ（共通ルール16・人ごとの表示でONにできる）
   // ★お知らせ見てくれた？（2026-11-06 まるちゃん依頼）＝前日お知らせのあと、お客様が反応してくれたかの一覧。
   //   既定は開発者だけ（共通ルール16）。tile_settings.py の STAFF_ASSIGNABLE に入れてある＝確かめたら人ごとの表示でスタッフにONにする。
@@ -1136,7 +1140,7 @@ var DEFAULT_TILE_SETTINGS_ = {
 
 // ホーム画面のボタン並び順のデフォルト（tile_settings.json に order が無い時）。
 // tile_settings.py の「ボタンの並びをかえれる」設定画面（2026-07-16追加）で変更できる。
-var DEFAULT_TILE_ORDER_ = ['conflict', 'lt', 'uriage', 'unanswered', 'akijikan', 'links', 'ttapp', 'rireki', 'kanshi', 'zenjitsu', 'cost', 'koukoku', 'bcast', 'yoyaku', 'procell', 'pcstatus', 'sejutsugo', 'sgline', 'kizon', 'timetree', 'shophist', 'procstock', 'hanbai', 'no31review', 'telsearch', 'hachimitsu', 'threads', 'insta', 'facebook', 'mita', 'uriagebook', 'shomeisho', 'foldertest', 'wifiman', 'manual', 'shomeiman', 'ubman', 'linereply', 'browlash', 'dokuritsu', 'claudeconn', 'kyakustat'];
+var DEFAULT_TILE_ORDER_ = ['conflict', 'lt', 'uriage', 'unanswered', 'akijikan', 'links', 'ttapp', 'rireki', 'kanshi', 'zenjitsu', 'cost', 'koukoku', 'bcast', 'yoyaku', 'procell', 'pcstatus', 'sejutsugo', 'sgline', 'kizon', 'timetree', 'shophist', 'procstock', 'hanbai', 'no31review', 'telsearch', 'yform', 'hachimitsu', 'threads', 'insta', 'facebook', 'mita', 'uriagebook', 'shomeisho', 'foldertest', 'wifiman', 'manual', 'shomeiman', 'ubman', 'linereply', 'browlash', 'dokuritsu', 'claudeconn', 'kyakustat'];
 
 /** 現在のタイル表示設定を取得（①GAS専用＝DriveApp呼び出し。失敗時はデフォルトにフォールバック
  *  ＝設定ファイルが無くてもホーム画面が壊れないことを優先）。 */
@@ -2293,6 +2297,8 @@ var TILE_DEFS_ = [
   { id: 'no31review', cls: 'no31review', view: 'no31review', icon: '<span class="ticon">⭐️</span>', label: 'No31\n評價確認' },
   // ★2026-12-12 まるちゃん「電話番号検索ボタンを作って」＝お客様番号→電話番号（お客様系・開発者だけ）
   { id: 'telsearch', cls: 'telsearch', view: 'telsearch', icon: '<span class="ticon">📞</span>', label: '電話番号\n検索' },
+  // ★2026-12-12 まるちゃん「ズコの開発者に 新規予約情報記入用紙 ボタンつくる」＝お客様へ予約用紙のリンクを送る（お客様系・開発者だけ）
+  { id: 'yform', cls: 'yform', view: 'yform', icon: '<span class="ticon">📝</span>', label: '新規予約情報\n記入用紙' },
   { id: 'facebook', cls: 'facebook', view: 'facebook',
     // ★2026-11-13 まるちゃん「フェイスブックは白枠つけて」＝開発版だけ、今の絵＋細い白枠（facebook-kuro-192.png）。facebook-192.png はホーム画面のアイコンにも使うので触らない。
     icon: '<span class="ticon"><img alt="" src="https://ttsuperzuco.github.io/tt/icons/facebook-192.png"></span>',
@@ -2791,7 +2797,7 @@ function homeFolderBoot_(OPT) {
     // ★2026-11-14 まるちゃん「お客様系とお知らせ＆配信のフォルダを入れ替えて。これは全員」＝お客様系を先に。
     // ★2026-11-19 まるちゃん「ここに マニュアル ボタンつくって これいれて」＝📖マニュアル（manual）もお客様系に（中のボタンは開発者だけ＝共通ルール16）。
     // ★2026-12-12 まるちゃん「電話番号検索ボタンを作って」＝📞電話番号検索（telsearch・開発者だけ＝共通ルール16）もお客様系に。
-    { k: 'd6', d: true, f: 'お客様系', items: ['rireki', 'links', 'unanswered', 'telsearch'] },
+    { k: 'd6', d: true, f: 'お客様系', items: ['rireki', 'links', 'unanswered', 'telsearch', 'yform'] },   // ★2026-12-12 📝新規予約情報記入用紙（開発者だけ）
     // ★2026-11-21 まるちゃん「マニュアルはお客様系から削除し、スタッフ系フォルダをつくってその中にいれて。すべてのスタッフのをそうして」
     { k: 'd8', d: true, f: 'スタッフ系', items: ['manual'] },
     { k: 'd5', d: true, f: 'お知らせ\n＆配信', items: ['zenjitsu', 'mita', 'bcast'] },
@@ -2813,7 +2819,8 @@ function homeFolderBoot_(OPT) {
     { to: 'd7', id: 'linereply' },   // ★2026-11-20 💬LINE返信の流れ（りゅうのマニュアルフォルダ）
     { to: 'd7', id: 'browlash' },   // ★2026-11-24 👁️眉・マツエクをお知らせに出す（マニュアルフォルダ）
     { to: 'd4', id: 'no31review' },   // ★2026-12-10 No31 評價確認（在庫売上管理）
-    { to: 'd6', id: 'telsearch' }];   // ★2026-12-12 📞電話番号検索（お客様系）
+    { to: 'd6', id: 'telsearch' },   // ★2026-12-12 📞電話番号検索（お客様系）
+    { to: 'd6', id: 'yform' }];   // ★2026-12-12 📝新規予約情報記入用紙（お客様系）   // ★2026-12-12 📞電話番号検索（お客様系）
   // ★2026-11-16 OPT.start＝最初のフォルダ分けを渡した時はそれを使う（パソコン版の一番トップの画面＝最初のフォルダ無し）。その時は MOVES も当てない。
   if (OPT.start) { START = OPT.start; MOVES = []; }
   var PALETTE = ['#f97316', '#ec4899', '#22c55e', '#eab308', '#3b82f6', '#a855f7', '#14b8a6', '#ef4444', '#84cc16', '#06b6d4'];
@@ -17025,6 +17032,141 @@ function renderTelSearchPage_(base, staff, dev) {
 }
 
 // ════════════════════════════════════════════════════════════════════════════
+// ★新規予約情報記入用紙（2026-12-12 まるちゃん「ズコの開発者に 新規予約情報記入用紙 ボタンつくる」）
+//   LINEで予約する新規のお客様に、その方専用の入力ページ（taiwantomato.github.io/form/）のリンクを送る画面。
+//   最近3日にお客様から発言があった会話を出し、押すと確認→リンクを送る。お客様が送った内容は、受付係が
+//   受け取って「以下の内容で受け付けました」とその方のLINEへお店の発言で返す（スタッフはそれを予約入力に貼るだけ）。
+//   答えるのは受付係（op=yform → 予約用紙の入力ページ\programs\yform.py）。お客様系・既定は開発者だけ（共通ルール16）。
+//   パソコン版は同じ画面を窓で開く（super_pc.py）。
+var YFCSS_ =
+  '.yf{width:100%;box-sizing:border-box;max-width:560px;margin:0 auto;padding:0 6px 60px;text-align:left;}' +
+  '.yf .nw{white-space:nowrap;}' +
+  '.yfmsg{color:#fff;font-weight:800;font-size:17px;line-height:1.6;margin:6px 4px 12px;word-break:keep-all;overflow-wrap:anywhere;}' +
+  '.yfprac{background:#fef3c7;color:#78350f;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-weight:800;font-size:15px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere;}' +
+  '.yfre{display:block;width:100%;border:0;border-radius:14px;background:rgba(255,255,255,.18);color:#fff;font:inherit;font-size:17px;font-weight:900;padding:12px;margin:0 0 12px;cursor:pointer;}' +
+  '.yfc{display:block;width:100%;box-sizing:border-box;text-align:left;background:#fff;color:#0f172a;border:0;border-radius:16px;padding:12px 14px;margin:0 0 10px;font:inherit;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.12);}' +
+  '.yfc .n{font-size:19px;font-weight:900;word-break:keep-all;overflow-wrap:anywhere;}' +
+  '.yfc .w{float:right;color:#64748b;font-size:14px;font-weight:800;margin-left:8px;}' +
+  '.yfc .x{color:#475569;font-size:15px;font-weight:700;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}' +
+  '.yfc .s{display:inline-block;background:#dcfce7;color:#166534;border-radius:8px;padding:2px 8px;font-size:13px;font-weight:900;margin-top:6px;}' +
+  '.yfnone{background:#fff;color:#0f172a;border-radius:16px;padding:18px 16px;font-weight:800;font-size:17px;line-height:1.6;}';
+
+function yformScript_(C) {
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var warn = function (m) { if (typeof szPopup_ === 'function') szPopup_(m); else alert(m); };
+  function jsonp(p, cb) {
+    var n = '__yf' + Date.now() + Math.floor(Math.random() * 1000);
+    window[n] = function (r) { try { delete window[n]; } catch (e) {} cb(r); };
+    var q = 'callback=' + n; for (var k in p) q += '&' + k + '=' + encodeURIComponent(p[k]);
+    var s = document.createElement('script'); s.src = C.exec + '?' + q + '&cb=' + Date.now();
+    s.onerror = function () { cb({ ok: false, error: '通信エラーです。もう一度試してもらえると嬉しいです🙇' }); }; document.body.appendChild(s);
+  }
+  // パソコン版ズコの窓（開発）は、この窓の鍵(zdv)と鍵の指紋(zdh)を添える（電話番号検索と同じ・共通\zuko_who が確かめる）
+  function devKey(cb) {
+    if ((window.__SZ_ROLE_ || '') !== '開発') { cb({}); return; }
+    var dv = '', dk = '';
+    try { dv = localStorage.getItem('zk_dv') || ''; dk = localStorage.getItem('zk_dk') || ''; } catch (e) {}
+    if (!dv || !dk || !window.crypto || !crypto.subtle || typeof TextEncoder === 'undefined') { cb({}); return; }
+    crypto.subtle.digest('SHA-256', new TextEncoder().encode(dk)).then(function (b) {
+      var h = Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+      cb({ zdv: dv, zdh: h });
+    }, function () { cb({}); });
+  }
+  function ask(fields, busy, done) {
+    if (typeof szOvShow_ === 'function') szOvShow_(szBusyHtml_(busy, false), '#2C7A99');
+    var end = function (err, d) { if (typeof szOvHide_ === 'function') szOvHide_(); done(err, d); };
+    devKey(function (ex) {
+      for (var k in ex) fields[k] = ex[k];
+      var tries = 0;
+      var sub = function () { jsonp({ action: 'submit', key: C.key, op: 'yform',
+              who: window.__SZ_WHO_ || '', role: window.__SZ_ROLE_ || '', device: window.__SZ_DEVICE_ || '',
+              fields: JSON.stringify(fields) },
+        function (r) {
+          if (r && !r.ok && /依頼が集中/.test(String(r.error || '')) && tries < 5) { tries++; setTimeout(sub, 3000 + tries * 1500); return; }
+          if (!r || !r.ok || !r.id) { end((r && r.error) || '通信に失敗しました。もう一度試してもらえると嬉しいです🙇'); return; }
+          var n = 0, max = (typeof LIMITS !== 'undefined') ? LIMITS.tries('yform', 700) : 200;
+          var poll = function () {
+            n++; if (n > max) { end('時間切れです。もう一度試してもらえると嬉しいです🙇'); return; }
+            jsonp({ action: 'status', key: C.key, id: r.id }, function (x) {
+              if (!x || !x.ok) { end((x && x.error) || '通信に失敗しました。もう一度試してもらえると嬉しいです🙇'); return; }
+              if (x.status === 'pending' || x.status === 'running' || x.status === 'queued' || x.status === '') { setTimeout(poll, 700); return; }
+              if (x.status !== 'done') { end(x.result || 'エラーが発生しました。りゅうさんに連絡してください🙇'); return; }
+              var d = null; try { d = JSON.parse(x.result || '{}'); } catch (e) {}
+              end(null, d || {});
+            });
+          };
+          setTimeout(poll, 700);
+        }); };
+      sub();
+    });
+  }
+  var L = [];
+  function draw(r) {
+    L = r.chats || [];
+    var h = '';
+    if (r.practice) {
+      h += '<div class="yfprac"><span class="nw">いまは練習中です。</span><wbr><span class="nw">リンクはりゅうさんのLINEにだけ届きます。</span></div>';
+    }
+    h += '<button type="button" class="yfre" id="yfRe">🔄 最新の会話を表示する</button>';
+    if (!L.length) {
+      h += '<div class="yfnone"><span class="nw">最近3日に</span><wbr><span class="nw">お客様から届いた会話がありません。</span></div>';
+    }
+    for (var i = 0; i < L.length; i++) {
+      var c = L[i];
+      h += '<button type="button" class="yfc" data-i="' + i + '"><span class="w">' + esc(c.w) + '</span>' +
+        '<div class="n">' + esc(c.n) + '</div>' +
+        (c.x ? '<div class="x">' + esc(c.x) + '</div>' : '') +
+        (c.s ? '<span class="s">用紙を送信済み ' + esc(c.s) + '</span>' : '') + '</button>';
+    }
+    $('yfList').innerHTML = h;
+    $('yfRe').addEventListener('click', load);
+  }
+  function load() {
+    ask({ do: 'chats' }, '会話を読み込んでいます', function (err, r) {
+      if (err) { warn(err); return; }
+      if (!r || r.ok === false) { warn((r && r.error) || 'エラーが発生しました。りゅうさんに連絡してください🙇'); return; }
+      draw(r);
+    });
+  }
+  function send(c) {
+    var staff = (typeof SZSTAFF_ !== 'undefined') ? SZSTAFF_.auto() : '';
+    ask({ do: 'send', chat: c.c, staff: staff }, '予約用紙のリンクを送信しています', function (err, r) {
+      if (err) { warn(err); return; }
+      if (!r || r.ok === false) { warn((r && r.error) || 'エラーが発生しました。りゅうさんに連絡してください🙇'); return; }
+      if (typeof szOvShow_ === 'function') {
+        szOvShow_(szDoneHtml_(esc(r.name || c.n) + '様に<br>予約用紙のリンクを<br>送信しました', '戻る'), '#16a34a');
+        var b = $('szDoneBack');
+        if (b) b.addEventListener('click', function () { if (typeof szOvHide_ === 'function') szOvHide_(); load(); });
+      } else { load(); }
+    });
+  }
+  $('yfList').addEventListener('click', function (e) {
+    var b = e.target.closest('button.yfc'); if (!b) return;
+    var c = L[+b.getAttribute('data-i')]; if (!c) return;
+    var again = c.s ? '\n（' + c.s + 'に送信済みです）' : '';
+    if (typeof szPopup_ === 'function') {
+      szPopup_(c.n + '様に予約用紙のリンクを送信しますか？😊' + again, { cancel: true, icon: '', onYes: function () { send(c); } });
+    } else if (confirm(c.n + '様に予約用紙のリンクを送信しますか？😊' + again)) { send(c); }
+  });
+  load();
+}
+
+function renderYformPage_(base, staff, dev) {
+  var C = {
+    exec: 'https://script.google.com/macros/s/AKfycbzSxho3e4CHyAuoymGlzcVwGnLshGoCg53zY18laLrHMq5Cun_pBv8XgRsNxKMDxlKwUA/exec',
+    key: 'kx7Q2p9mVt4Zr8'
+  };
+  return '<style>' + HOMECSS_ + YFCSS_ + '</style>' +
+    '<div class="home"><div class="yf">' + backBar_(base, staff, dev) +
+      '<div class="hhead"><span class="bmark">📝</span><span class="bname">新規予約情報記入用紙</span></div>' +
+      '<div class="yfmsg"><span class="nw">予約用紙のリンクを送る</span><wbr><span class="nw">お客様を選択してください😊</span></div>' +
+      '<div id="yfList"></div>' +
+    '</div></div>' +
+    '<script>(' + yformScript_.toString() + ')(' + JSON.stringify(C).replace(/</g, '\\u003c') + ');<\/script>';
+}
+
+// ════════════════════════════════════════════════════════════════════════════
 // ★No31 評價確認（2026-12-10 まるちゃん「ズコに付ける」）
 //   No.31のサイト（自社サイト）に届いたお客様の評價を見て、「公開する」「公開しない」を決める画面。
 //   一覧・公開・非公開は全部 受付係(op=no31review) → 商品ページ（T＆Tショップ）\No31公式サイト\no31_review_zuko.py
@@ -28230,6 +28372,7 @@ var HOMECSS_ =
 '  .tile.facebook::before { background:#0866ff; }' +
 '  .tile.no31review::before { background:#c9a227; }' +
 '  .tile.telsearch::before { background:#0891b2; }' +
+'  .tile.yform::before { background:#06c755; }' +
 '  .tile.mita::before { background:#0f766e; }' +
 '  .tile.foldertest::before { background:#94a3b8; }' +   // ★2026-11-13 フォルダの試し（PC版 super_pc.py と同じ色）
 '  .tile.yoyaku::before { background:#16a34a; }' +

@@ -1,5 +1,5 @@
 // ★機械が作ったファイル（.githooks/zuko_split.py）。手で直さない＝直すのは code.js。
-// この画面だけで使う部品：hanbai、procstock、uriagebook
+// この画面だけで使う部品：hanbai、procstock、uriagebook、yform
 var SZSTAFF_ = {
   DEV: '🐉Ryu',
   cfg: function () { try { return JSON.parse(localStorage.getItem('sz_cfg') || '{}') || {}; } catch (e) { return {}; } },
