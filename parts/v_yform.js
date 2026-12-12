@@ -70,6 +70,7 @@ function yformScript_(C) {
     });
   }
   var L = [];
+  function sama(n) { return String(n || '').replace(/[\s　]*様$/, '') + '様'; }   
   function draw(r) {
     L = r.chats || [];
     var h = '';
@@ -83,7 +84,7 @@ function yformScript_(C) {
     for (var i = 0; i < L.length; i++) {
       var c = L[i];
       h += '<button type="button" class="yfc" data-i="' + i + '"><span class="w">' + esc(c.w) + '</span>' +
-        '<div class="n">' + esc(c.n) + '</div>' +
+        '<div class="n">' + esc(sama(c.n)) + '</div>' +
         (c.x ? '<div class="x">' + esc(c.x) + '</div>' : '') +
         (c.s ? '<span class="s">用紙を送信済み ' + esc(c.s) + '</span>' : '') + '</button>';
     }
@@ -103,7 +104,7 @@ function yformScript_(C) {
       if (err) { warn(err); return; }
       if (!r || r.ok === false) { warn((r && r.error) || 'エラーが発生しました。りゅうさんに連絡してください🙇'); return; }
       if (typeof szOvShow_ === 'function') {
-        szOvShow_(szDoneHtml_(esc(r.name || c.n) + '様に<br>予約用紙のリンクを<br>送信しました', '戻る'), '#16a34a');
+        szOvShow_(szDoneHtml_(esc(sama(r.name || c.n)) + 'に<br>予約用紙のリンクを<br>送信しました', '戻る'), '#16a34a');
         var b = $('szDoneBack');
         if (b) b.addEventListener('click', function () { if (typeof szOvHide_ === 'function') szOvHide_(); load(); });
       } else { load(); }
@@ -114,8 +115,8 @@ function yformScript_(C) {
     var c = L[+b.getAttribute('data-i')]; if (!c) return;
     var again = c.s ? '\n（' + c.s + 'に送信済みです）' : '';
     if (typeof szPopup_ === 'function') {
-      szPopup_(c.n + '様に予約用紙のリンクを送信しますか？😊' + again, { cancel: true, icon: '', onYes: function () { send(c); } });
-    } else if (confirm(c.n + '様に予約用紙のリンクを送信しますか？😊' + again)) { send(c); }
+      szPopup_(sama(c.n) + 'に予約用紙のリンクを送信しますか？😊' + again, { cancel: true, icon: '', onYes: function () { send(c); } });
+    } else if (confirm(sama(c.n) + 'に予約用紙のリンクを送信しますか？😊' + again)) { send(c); }
   });
   load();
 }
