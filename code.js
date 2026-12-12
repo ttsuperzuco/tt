@@ -5553,7 +5553,7 @@ function renderRirekiPage_(base, staff, dev) {
   'h+="<div class=\\"rksubh\\">購入履歴</div><div class=\\"rktotal\\">お支払い合計 <b>"+total+"</b>"+tn+"</div><div>"+buys+"</div>";' +
   'return h+"</div>";}' +
   'function custHtml(c){var up=[],pa=[],i;for(i=0;i<(c.recs||[]).length;i++){(c.recs[i].up?up:pa).push(c.recs[i]);}' +
-  'var ph=c.ph?("<span class=\\"rkph\\">"+esc(c.ph)+"</span>"):"";' +
+  'var ph=c.ph?("<span class=\\"rkph\\">\\uD83D\\uDCDE "+esc(c.ph)+"</span>"):"";' +   // ★2026-12-12 まるちゃん「電話番号とわかるようにしたい」＝パソコン版と同じ📞
   'var head="<div class=\\"rkwho\\"><span class=\\"rkcode\\">"+esc(c.code)+"</span>"+esc(c.name||"（名前メモなし）")+ph+"</div>"+' +
   '"<div class=\\"rkmeta\\">来店 "+c.v+" 回 ／ 初回 "+esc(c.f)+" ／ 最終 "+esc(c.l)+"</div>";' +
   'var upB=up.length?up.map(recHtml).join(""):"<div class=\\"rknone\\">今日以降の予約はありません。</div>";' +
