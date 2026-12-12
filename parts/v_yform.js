@@ -53,6 +53,14 @@ function yformScript_(C) {
               if (x.status === 'pending' || x.status === 'running' || x.status === 'queued' || x.status === '') { setTimeout(poll, 700); return; }
               if (x.status !== 'done') { end(x.result || 'エラーが発生しました。りゅうさんに連絡してください🙇'); return; }
               var d = null; try { d = JSON.parse(x.result || '{}'); } catch (e) {}
+              if (d && d.__bigres) {   
+                jsonp({ action: 'data', key: C.key, name: d.__bigres }, function (y) {
+                  var v = null; try { v = JSON.parse(y && y.result); } catch (e) {}
+                  if (!v) { end('答えを読み込めませんでした。もう一度試してもらえると嬉しいです🙇'); return; }
+                  end(null, v);
+                });
+                return;
+              }
               end(null, d || {});
             });
           };
