@@ -336,8 +336,11 @@ function renderNewReservationPage_(base, staff, dev) {
     'buildSlotUI(window.__nrSlots);if(window.__nrSchedTitle)window.__nrSchedTitle("staff");nrScheduleAvail();' +
 'try{window.scrollTo(0,_y2);setTimeout(function(){window.scrollTo(0,_y2);},0);}catch(e3){}});}}' +
     'nrStartEditInit();' +
-    'function jsonp(params,onR){var cb="__nr"+Date.now()+Math.floor(Math.random()*1000);window[cb]=function(r){try{delete window[cb];}catch(e){}onR(r||{});};' +
-    'var qs="callback="+cb;for(var k in params){qs+="&"+k+"="+encodeURIComponent(params[k]);}' +
+    'function jsonp(params,onR){var _W=(typeof window.__SZ_ROLE_!=="undefined")?window:(window.parent||window);' +
+    'if(params&&params.action==="submit"&&!params.__zk&&_W.__SZ_ROLE_==="開発"&&window.crypto&&crypto.subtle&&typeof TextEncoder!=="undefined"){var _dv="",_dk="";try{_dv=localStorage.getItem("zk_dv")||"";_dk=localStorage.getItem("zk_dk")||"";}catch(e){}' +
+    'if(_dv&&_dk){params.__zk=1;crypto.subtle.digest("SHA-256",new TextEncoder().encode(_dk)).then(function(b){var f={};try{f=JSON.parse(params.fields||"{}")||{};}catch(e){}f.zdv=_dv;f.zdh=Array.prototype.map.call(new Uint8Array(b),function(x){return ("0"+x.toString(16)).slice(-2);}).join("");params.fields=JSON.stringify(f);jsonp(params,onR);},function(){jsonp(params,onR);});return;}}' +
+    'var cb="__nr"+Date.now()+Math.floor(Math.random()*1000);window[cb]=function(r){try{delete window[cb];}catch(e){}onR(r||{});};' +
+    'var qs="callback="+cb;for(var k in params){if(k==="__zk")continue;qs+="&"+k+"="+encodeURIComponent(params[k]);}' +
     'var sc=document.createElement("script");sc.src=EXEC+"?"+qs+"&cb="+Date.now();sc.onerror=function(){onR({ok:false,error:"通信エラー"});};document.body.appendChild(sc);}' +
     'var polls=0;function poll(id){polls++;if(polls>350){szOvHide_();goEl.disabled=false;szPopup_("エラーが発生しました。通信に失敗しました。もう一度試してもらえると嬉しいです🙇");return;}' +
     'jsonp({action:"status",key:KEY,id:id},function(r){if(!r||!r.ok){szOvHide_();goEl.disabled=false;szPopup_("エラーが発生しました。通信に失敗しました。もう一度試してもらえると嬉しいです🙇");return;}' +

@@ -9434,8 +9434,15 @@ function renderNewReservationPage_(base, staff, dev) {
 /* ★2026-10-04 一覧を作り直しても見ている位置を動かさない（まるちゃん指摘） */
 'try{window.scrollTo(0,_y2);setTimeout(function(){window.scrollTo(0,_y2);},0);}catch(e3){}});}}' +
     'nrStartEditInit();' +
-    'function jsonp(params,onR){var cb="__nr"+Date.now()+Math.floor(Math.random()*1000);window[cb]=function(r){try{delete window[cb];}catch(e){}onR(r||{});};' +
-    'var qs="callback="+cb;for(var k in params){qs+="&"+k+"="+encodeURIComponent(params[k]);}' +
+    // ★2026-12-14 まるちゃん「なんで？？」（パソコン版ズコで「貼り付け完了」を押すと「この操作は、この端末では使えません」）：
+    //   11/24から新規予約の読み取り(preview_reservation)は権限の確認を通る。パソコン版ズコの窓（開発）は
+    //   「窓の鍵の番号と指紋(zdv/zdh)」を添えた時だけ通る決まり（売上転記の uIdent_ と同じ・11/27）なのに、この画面は添えていなかった。
+    //   → 依頼(submit)を送る時、開発の窓なら指紋を添えてから送る（スタッフのスマホは今までどおり）。
+    'function jsonp(params,onR){var _W=(typeof window.__SZ_ROLE_!=="undefined")?window:(window.parent||window);' +
+    'if(params&&params.action==="submit"&&!params.__zk&&_W.__SZ_ROLE_==="開発"&&window.crypto&&crypto.subtle&&typeof TextEncoder!=="undefined"){var _dv="",_dk="";try{_dv=localStorage.getItem("zk_dv")||"";_dk=localStorage.getItem("zk_dk")||"";}catch(e){}' +
+    'if(_dv&&_dk){params.__zk=1;crypto.subtle.digest("SHA-256",new TextEncoder().encode(_dk)).then(function(b){var f={};try{f=JSON.parse(params.fields||"{}")||{};}catch(e){}f.zdv=_dv;f.zdh=Array.prototype.map.call(new Uint8Array(b),function(x){return ("0"+x.toString(16)).slice(-2);}).join("");params.fields=JSON.stringify(f);jsonp(params,onR);},function(){jsonp(params,onR);});return;}}' +
+    'var cb="__nr"+Date.now()+Math.floor(Math.random()*1000);window[cb]=function(r){try{delete window[cb];}catch(e){}onR(r||{});};' +
+    'var qs="callback="+cb;for(var k in params){if(k==="__zk")continue;qs+="&"+k+"="+encodeURIComponent(params[k]);}' +
     'var sc=document.createElement("script");sc.src=EXEC+"?"+qs+"&cb="+Date.now();sc.onerror=function(){onR({ok:false,error:"通信エラー"});};document.body.appendChild(sc);}' +
     // ★★2026-08-24 まるちゃん決定：登録をあきらめるまでを 24秒 → 210秒 に伸ばした。
     //   0.6秒おきに40回＝24秒しか待っていなかったが、実データでは登録に最長66秒かかっている。
