@@ -74,10 +74,11 @@ function kyakuStatScript_(C) {
     go.disabled = true;
     szOvShow_(szBusyHtml_('統計の更新を依頼しています', '受け付けたら自動で切り替わりますので、少し待っててくださいね🥺'), '#2C7A99');
     function got(r) { if (r && r.ok && r.id) poll(r.id, 24); else fail('依頼できませんでした。' + ((r && r.error) || '')); }
-    var api = (window.pywebview && window.pywebview.api && window.pywebview.api.kanshi_ctl) ? window.pywebview.api : null;
-    if (api) { api.kanshi_ctl(C.task, 'run', '').then(got, function () { fail(); }); return; }   
-    jsonp({ action: 'submit', key: C.key, op: 'kanshi_ctl', device: dev_(),
-      fields: JSON.stringify({ ctl_key: C.task, ctl_act: 'run', ctl_val: '', ctl_machine: '' }) }, got);
+    szPcApi_('kanshi_ctl', function (api) {
+      if (api) { api.kanshi_ctl(C.task, 'run', '').then(got, function () { fail(); }); return; }   
+      jsonp({ action: 'submit', key: C.key, op: 'kanshi_ctl', device: dev_(),
+        fields: JSON.stringify({ ctl_key: C.task, ctl_act: 'run', ctl_val: '', ctl_machine: '' }) }, got);
+    });
   });
   loadLast();
   setInterval(loadLast, 20000);

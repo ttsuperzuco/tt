@@ -219,12 +219,13 @@ function permListBoot_(o) {
     var val = JSON.stringify({ t: 'save', p: p });
     szOvShow_(szBusyHtml_('保存中です', 'スタッフのズコへ送っています。1分ほどかかりますので、少し待っててくださいね🥺'), '#2C7A99');
     function got(r) { if (r && r.ok && r.id) poll(r.id, 40); else fail('保存できませんでした。' + ((r && r.error) || '')); }
-    var api = (window.pywebview && window.pywebview.api && window.pywebview.api.kanshi_ctl) ? window.pywebview.api : null;
-    if (api) { api.kanshi_ctl('tile_settings', 'setval', val).then(got, function () { fail(); }); return; }   
-    var dv = '';
-    try { dv = window.__SZ_DEVICE_ || localStorage.getItem('sz_device') || ''; } catch (e) {}
-    jsonp({ action: 'submit', key: o.key, op: 'kanshi_ctl', device: dv,
-      fields: JSON.stringify({ ctl_key: 'tile_settings', ctl_act: 'setval', ctl_val: val, ctl_machine: '' }) }, got);
+    szPcApi_('kanshi_ctl', function (api) {
+      if (api) { api.kanshi_ctl('tile_settings', 'setval', val).then(got, function () { fail(); }); return; }   
+      var dv = '';
+      try { dv = window.__SZ_DEVICE_ || localStorage.getItem('sz_device') || ''; } catch (e) {}
+      jsonp({ action: 'submit', key: o.key, op: 'kanshi_ctl', device: dv,
+        fields: JSON.stringify({ ctl_key: 'tile_settings', ctl_act: 'setval', ctl_val: val, ctl_machine: '' }) }, got);
+    });
   });
   load();
 }

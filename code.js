@@ -1470,6 +1470,20 @@ var szName_ = (function () {
 // ★2026-11-18 購入証明書（中の画面）からも同じ顧客名を引けるように、外から見える所にも置く（共通\画面\数字の入れ方.js の SUJI.custNum が使う）
 try { window.szName_ = szName_; } catch (e) {}
 
+// ★2026-12-14 まるちゃん「客1234統計更新で『登録したスマホからの操作ではありません』」：
+//   パソコン版ズコの窓は、画面の読み込みが終わってから署名付きの道（pywebview.api）を用意する。
+//   読み込み中（裏の問い合わせが続いている間）に押すと道がまだ無く、スマホ用の道で送って断られていた。
+//   → パソコン版の窓では、道が用意されるまで最大10秒待ってから頼む。スマホは今までどおりすぐ（cb(null)）。
+function szPcApi_(name, cb) {
+  function has() { var a = window.pywebview && window.pywebview.api; return (a && typeof a[name] === 'function') ? a : null; }
+  var a = has();
+  if (a) { cb(a); return; }
+  var ua = navigator.userAgent || '';
+  if (!(window.__SZ_PC_WIN || (/Windows NT/.test(ua) && /Edg\//.test(ua)))) { cb(null); return; }
+  var n = 0;
+  (function tick() { var x = has(); if (x) { cb(x); return; } if (++n > 50) { cb(null); return; } setTimeout(tick, 200); })();
+}
+
 function szOvShow_(html, bg) {
   var ov = document.getElementById('szBusyOv');
   if (!ov) { ov = document.createElement('div'); ov.id = 'szBusyOv'; document.body.appendChild(ov); }
@@ -3596,12 +3610,13 @@ function permListBoot_(o) {
     var val = JSON.stringify({ t: 'save', p: p });
     szOvShow_(szBusyHtml_('保存中です', 'スタッフのズコへ送っています。1分ほどかかりますので、少し待っててくださいね🥺'), '#2C7A99');
     function got(r) { if (r && r.ok && r.id) poll(r.id, 40); else fail('保存できませんでした。' + ((r && r.error) || '')); }
-    var api = (window.pywebview && window.pywebview.api && window.pywebview.api.kanshi_ctl) ? window.pywebview.api : null;
-    if (api) { api.kanshi_ctl('tile_settings', 'setval', val).then(got, function () { fail(); }); return; }   // パソコン版ズコの窓＝署名を付けて頼む
-    var dv = '';
-    try { dv = window.__SZ_DEVICE_ || localStorage.getItem('sz_device') || ''; } catch (e) {}
-    jsonp({ action: 'submit', key: o.key, op: 'kanshi_ctl', device: dv,
-      fields: JSON.stringify({ ctl_key: 'tile_settings', ctl_act: 'setval', ctl_val: val, ctl_machine: '' }) }, got);
+    szPcApi_('kanshi_ctl', function (api) {
+      if (api) { api.kanshi_ctl('tile_settings', 'setval', val).then(got, function () { fail(); }); return; }   // パソコン版ズコの窓＝署名を付けて頼む
+      var dv = '';
+      try { dv = window.__SZ_DEVICE_ || localStorage.getItem('sz_device') || ''; } catch (e) {}
+      jsonp({ action: 'submit', key: o.key, op: 'kanshi_ctl', device: dv,
+        fields: JSON.stringify({ ctl_key: 'tile_settings', ctl_act: 'setval', ctl_val: val, ctl_machine: '' }) }, got);
+    });
   });
   load();
 }
@@ -24718,10 +24733,11 @@ function kyakuStatScript_(C) {
     go.disabled = true;
     szOvShow_(szBusyHtml_('統計の更新を依頼しています', '受け付けたら自動で切り替わりますので、少し待っててくださいね🥺'), '#2C7A99');
     function got(r) { if (r && r.ok && r.id) poll(r.id, 24); else fail('依頼できませんでした。' + ((r && r.error) || '')); }
-    var api = (window.pywebview && window.pywebview.api && window.pywebview.api.kanshi_ctl) ? window.pywebview.api : null;
-    if (api) { api.kanshi_ctl(C.task, 'run', '').then(got, function () { fail(); }); return; }   // パソコン版ズコの窓＝署名を付けて頼む
-    jsonp({ action: 'submit', key: C.key, op: 'kanshi_ctl', device: dev_(),
-      fields: JSON.stringify({ ctl_key: C.task, ctl_act: 'run', ctl_val: '', ctl_machine: '' }) }, got);
+    szPcApi_('kanshi_ctl', function (api) {
+      if (api) { api.kanshi_ctl(C.task, 'run', '').then(got, function () { fail(); }); return; }   // パソコン版ズコの窓＝署名を付けて頼む
+      jsonp({ action: 'submit', key: C.key, op: 'kanshi_ctl', device: dev_(),
+        fields: JSON.stringify({ ctl_key: C.task, ctl_act: 'run', ctl_val: '', ctl_machine: '' }) }, got);
+    });
   });
   loadLast();
   setInterval(loadLast, 20000);
