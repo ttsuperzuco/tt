@@ -24698,6 +24698,14 @@ function kyakuStatScript_(C) {
   }
   var go = document.getElementById('ksGo'), last = document.getElementById('ksLast');
   if (!go) return;
+  // ★2026-12-14 まるちゃん「開始しました、と出るけど、普通終わったら完了しました、と出すのが普通だろ」：
+  //   依頼を受け付けた時点で終わらず、自動監視の結果（前回の時刻）が押した後の物に変わるまで待ってから「完了しました」を出す。
+  var lastDetail = '', onRow = null;
+  function tOf(s) { var m = String(s || '').match(/(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})/); return m ? m[1] : ''; }
+  function nowTs(back) {
+    var d = new Date(Date.now() - (back || 0) * 1000), z = function (n) { return ('0' + n).slice(-2); };
+    return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()) + ':' + z(d.getSeconds());
+  }
   // 前回の結果＝自動監視の同じ行（monitor.json）。読めない時（登録したスマホ以外など）は出さないだけ。
   function findRow(o) {
     if (!o || typeof o !== 'object') return null;
@@ -24708,21 +24716,40 @@ function kyakuStatScript_(C) {
   function loadLast() {
     jsonp({ action: 'data', key: C.key, name: 'monitor.json', device: dev_() }, function (r) {
       var row = (r && !r.error) ? findRow(r) : null;
+      if (row && row.detail && onRow) onRow(String(row.detail));
       if (!row || !row.detail || !last) return;
+      lastDetail = String(row.detail);
       last.innerHTML = '<b>前回の結果（自動監視と同じ）</b>' + esc(row.detail).replace(/\n/g, '<br>');
       last.style.display = 'block';
     });
   }
   function fail(msg) { hide(); go.disabled = false; pop(msg || '依頼できませんでした。もう一度試してもらえると嬉しいです🙇'); }
+  function finish(detail) {
+    onRow = null; go.disabled = false;
+    if (/前回エラー/.test(detail)) { fail('統計の記録中にエラーが発生しました。りゅうさんに連絡してください🙇'); loadLast(); return; }
+    szOvShow_(szDoneHtml_('統計の更新が完了しました', '戻る'), '#16a34a');
+    var bk = document.getElementById('szDoneBack');
+    if (bk) bk.addEventListener('click', function () { hide(); loadLast(); });
+    loadLast();
+  }
+  // 結果の時刻が、押す前の時刻（読めていなければ押した2分前）より新しくなり、「実行中」でなくなったら完了（10秒おき・最長8分）。
+  function waitDone(tries) {
+    szOvShow_(szBusyHtml_('統計を記録しています', '記録が終わったら自動で切り替わりますので、少し待っててくださいね🥺'), '#2C7A99');
+    var base = tOf(lastDetail) || nowTs(120), left = tries, timer = null;
+    onRow = function (d) {
+      var t = tOf(d);
+      if (t && t > base && !/実行中/.test(d)) { if (timer) clearTimeout(timer); finish(d); }
+    };
+    (function tick() {
+      if (!onRow) return;
+      if (left-- <= 0) { onRow = null; fail('記録に時間がかかっています。少したってから、下の前回の結果をご確認くださいませ🙇'); return; }
+      loadLast();
+      timer = setTimeout(tick, 10000);
+    })();
+  }
   function poll(id, tries) {
     jsonp({ action: 'status', key: C.key, id: id }, function (r) {
-      if (r && r.ok && r.status === 'done') {
-        go.disabled = false;
-        szOvShow_(szDoneHtml_('統計の更新を開始しました', '戻る'), '#16a34a');
-        var bk = document.getElementById('szDoneBack');
-        if (bk) bk.addEventListener('click', function () { hide(); loadLast(); });
-        return;
-      }
+      if (r && r.ok && r.status === 'done') { waitDone(48); return; }
       if (r && r.ok && r.status === 'error') { fail('エラーが発生しました。' + (r.result || '')); return; }
       if (tries <= 0) { fail('時間切れです。少したってから、自動監視で結果をご確認くださいませ🙇'); return; }
       setTimeout(function () { poll(id, tries - 1); }, 5000);
