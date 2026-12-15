@@ -11,7 +11,10 @@ var YFCSS_ =
   '.yfc .w{float:right;color:#64748b;font-size:14px;font-weight:800;margin-left:8px;}' +
   '.yfc .x{color:#475569;font-size:15px;font-weight:700;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}' +
   '.yfc .s{display:inline-block;background:#dcfce7;color:#166534;border-radius:8px;padding:2px 8px;font-size:13px;font-weight:900;margin-top:6px;}' +
-  '.yfnone{background:#fff;color:#0f172a;border-radius:16px;padding:18px 16px;font-weight:800;font-size:17px;line-height:1.6;}';
+  '.yfnone{background:#fff;color:#0f172a;border-radius:16px;padding:18px 16px;font-weight:800;font-size:17px;line-height:1.6;}' +
+  '.yflang{display:flex;gap:8px;margin:0 0 12px;}' +
+  '.yflang button{flex:1;border:2px solid rgba(255,255,255,.55);border-radius:14px;background:transparent;color:#fff;font:inherit;font-size:17px;font-weight:900;padding:11px 6px;cursor:pointer;white-space:nowrap;}' +
+  '.yflang button.on{background:#fff;color:#0f172a;border-color:#fff;}';
 function yformScript_(C) {
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -69,14 +72,17 @@ function yformScript_(C) {
       sub();
     });
   }
-  var L = [];
+  var L = [], LANG = '', lastR = null;   
   function sama(n) { return String(n || '').replace(/[\s　]*様$/, '') + '様'; }   
   function draw(r) {
+    lastR = r;
     L = r.chats || [];
     var h = '';
     if (r.practice) {
       h += '<div class="yfprac"><span class="nw">いまは練習中です。</span><wbr><span class="nw">リンクはりゅうさんのLINEにだけ届きます。</span></div>';
     }
+    h += '<div class="yflang"><button type="button" data-l=""' + (LANG ? '' : ' class="on"') + '>🇹🇼 中文で送る</button>' +
+      '<button type="button" data-l="ja"' + (LANG === 'ja' ? ' class="on"' : '') + '>🇯🇵 日本語で送る</button></div>';
     h += '<button type="button" class="yfre" id="yfRe">🔄 最新の会話を表示する</button>';
     if (!L.length) {
       h += '<div class="yfnone"><span class="nw">最近3日に</span><wbr><span class="nw">お客様から届いた会話がありません。</span></div>';
@@ -100,23 +106,26 @@ function yformScript_(C) {
   }
   function send(c) {
     var staff = (typeof SZSTAFF_ !== 'undefined') ? SZSTAFF_.auto() : '';
-    ask({ do: 'send', chat: c.c, staff: staff }, '予約用紙のリンクを送信しています', function (err, r) {
+    ask({ do: 'send', chat: c.c, staff: staff, lang: LANG }, '予約用紙のリンクを送信しています', function (err, r) {
       if (err) { warn(err); return; }
       if (!r || r.ok === false) { warn((r && r.error) || 'エラーが発生しました。りゅうさんに連絡してください🙇'); return; }
       if (typeof szOvShow_ === 'function') {
-        szOvShow_(szDoneHtml_(esc(sama(r.name || c.n)) + 'に<br>予約用紙のリンクを<br>送信しました', '戻る'), '#16a34a');
+        szOvShow_(szDoneHtml_(esc(sama(r.name || c.n)) + 'に<br>予約用紙のリンク（' + (r.lang === 'ja' ? '日本語' : '中文') + '）を<br>送信しました', '戻る'), '#16a34a');
         var b = $('szDoneBack');
         if (b) b.addEventListener('click', function () { if (typeof szOvHide_ === 'function') szOvHide_(); load(); });
       } else { load(); }
     });
   }
   $('yfList').addEventListener('click', function (e) {
+    var lb = e.target.closest('.yflang button');
+    if (lb) { LANG = lb.getAttribute('data-l') || ''; if (lastR) draw(lastR); return; }
     var b = e.target.closest('button.yfc'); if (!b) return;
     var c = L[+b.getAttribute('data-i')]; if (!c) return;
     var again = c.s ? '\n（' + c.s + 'に送信済みです）' : '';
+    var q = sama(c.n) + 'に予約用紙のリンク（' + (LANG === 'ja' ? '日本語' : '中文') + '）を送信しますか？😊' + again;
     if (typeof szPopup_ === 'function') {
-      szPopup_(sama(c.n) + 'に予約用紙のリンクを送信しますか？😊' + again, { cancel: true, icon: '', onYes: function () { send(c); } });
-    } else if (confirm(sama(c.n) + 'に予約用紙のリンクを送信しますか？😊' + again)) { send(c); }
+      szPopup_(q, { cancel: true, icon: '', onYes: function () { send(c); } });
+    } else if (confirm(q)) { send(c); }
   });
   load();
 }
