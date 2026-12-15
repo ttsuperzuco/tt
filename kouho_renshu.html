@@ -502,7 +502,7 @@ function partCandHtml(){
         onblur="setTimeout(()=>{ if(document.activeElement!==this) ocClose(); }, 250)">
       <div class="occand" id="occand" style="display:none"></div>
       <div class="ocpicked" id="ocpicked"></div>
-      <div class="oczh" id="oczh" style="display:none"><div class="l">台湾の方の証明書に出る中国語</div><div class="v" id="oczhv"></div>
+      <div class="oczh" id="oczh" style="display:none"><div class="l">証明書に出る中国語</div><div class="v" id="oczhv"></div>
         <div class="l" id="oczhfree" style="display:none;margin-top:4px">料金表に無い部位は、入力した文字のまま証明書に出ます</div></div>`;
 }
 function ocFind(){
@@ -610,7 +610,7 @@ function okRenshu(){
   V().innerHTML = `<div class="sec">練習の結果</div>
     <div class="card">
       <div class="muted">施術内容</div><div style="font-size:1.2rem;font-weight:900">${esc(o.on)}</div>
-      ${tw ? `<div class="muted" style="margin-top:10px">台湾の方の証明書に出る中国語</div>
+      ${tw ? `<div class="muted" style="margin-top:10px">証明書に出る中国語</div>
         <div style="font-size:1.2rem;font-weight:900;color:#c2410c">${esc(o.zh)}</div>` : ''}
       <div class="muted" style="margin-top:10px">1回の値段</div>
       <div style="font-size:1.2rem;font-weight:900">${o.ou ? yen(o.ou) : '料金表に無いので、スタッフが入力します'}</div>
