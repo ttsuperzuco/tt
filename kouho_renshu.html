@@ -1,0 +1,623 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>部位の候補の練習</title><style>/* スーパーズコの見た目（台湾トマトフォーマット）
+   ★これは写しです。正本＝ttsuperzuco/tt の code.js の HOMECSS_。
+   直す時は正本を直してから 共通\画面\スーパーズコの見た目_取り出す.py を回す。 */
+  :root { --bg:#eef2f7; --card:#ffffff; --ink:#0f172a; --sub:#64748b; --line:#e2e8f0;    --grad1:#fee2e2; --grad2:#e0e7ff; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0b1220; --card:#151e30; --ink:#e8eef7;    --sub:#94a3b8; --line:#26324a; --grad1:#3b1220; --grad2:#161f3a; }
+}
+* { box-sizing:border-box; }
+body { margin:0; padding:0; color:var(--ink);    font-family:"Segoe UI","Yu Gothic UI","Hiragino Sans",system-ui,sans-serif;    background:#2C7A99; }
+.home { max-width:560px; margin:0 auto; min-height:100vh; padding:34px 18px 48px;    display:flex; flex-direction:column; }
+.hhead { display:flex; align-items:center; justify-content:center; gap:9px; margin:18px 0 4px; }
+.bmark { font-size:22px; line-height:1; }
+img.bmark { width:66px; height:66px; border-radius:50%; object-fit:cover; }
+.bname { font-size:2.05rem; font-weight:900; letter-spacing:.01em; color:#fb8c44; }
+.hsub { text-align:center; color:#fff; font-weight:800; font-size:1.02rem;    letter-spacing:.06em; opacity:.92; margin:0 0 28px; }
+.ubar { display:flex; align-items:center; gap:12px; margin:6px 0 10px; }
+.uhome { flex:0 0 auto; font-size:1rem; font-weight:800; color:#0f172a; text-decoration:none;    background:#fff; border:1px solid #e2e8f0; border-radius:999px; padding:11px 20px;    box-shadow:0 4px 12px rgba(0,0,0,.10); }
+.uhome:active { transform:translateY(1px); }
+.rolemenu { display:flex; flex-direction:column; gap:14px; }
+.rolebtn { display:flex; flex-direction:row; align-items:center; gap:14px; text-align:left;    color:var(--ink); cursor:pointer; background:var(--card); border:1px solid var(--line);    border-radius:18px; padding:22px 18px; box-shadow:0 6px 18px rgba(0,0,0,.09); position:relative;    overflow:hidden; width:100%; transition:transform .12s ease, box-shadow .12s ease; }
+.rolebtn::before { content:""; position:absolute; left:0; top:0; bottom:0; width:8px; }
+.rolebtn.keiei::before { background:#dc2626; }
+.rolebtn.kanri::before { background:#f59e0b; }
+.rolebtn.jitsumu::before { background:#16a34a; }
+.rolebtn.kaihatsu::before { background:#6366f1; }
+.rolebtn.sejutsugo::before { background:#0ea5e9; }
+.rolebtn:active { transform:translateY(2px); }
+@media (hover:hover){ .rolebtn:hover { transform:translateY(-2px); box-shadow:0 12px 28px rgba(0,0,0,.14); }
+}
+.ricon { flex:none; width:52px; height:52px; border-radius:13px; font-size:30px; display:grid; place-items:center; }
+.rolebtn.keiei .ricon { background:rgba(220,38,38,.14); }
+.rolebtn.kanri .ricon { background:rgba(245,158,11,.16); }
+.rolebtn.jitsumu .ricon { background:rgba(22,163,74,.15); }
+.rolebtn.kaihatsu .ricon { background:rgba(99,102,241,.15); }
+.rolebtn.sejutsugo .ricon { background:rgba(14,165,233,.16); }
+.rname { flex:1; min-width:0; font-size:1.6rem; font-weight:900; }
+.rcount { flex:none; color:var(--sub); font-size:.95rem; font-weight:700; }
+.backbar { margin:0 0 16px; }
+.backbtn { display:inline-flex; align-items:center; gap:6px; cursor:pointer; background:#fff;    color:#0f172a; border:1px solid #e2e8f0; border-radius:999px; padding:9px 18px;    font-size:1rem; font-weight:800; box-shadow:0 4px 12px rgba(0,0,0,.08); }
+.backbtn:active { transform:translateY(1px); }
+.grouptitle { font-size:1.15rem; font-weight:900; color:#fff; margin:2px 0 14px; letter-spacing:.02em; }
+.tiles { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.tile { display:flex; flex-direction:row; align-items:center; justify-content:flex-start;    gap:2px; text-align:left; text-decoration:none; color:var(--ink);    background:var(--card); border:1px solid var(--line); border-radius:16px; padding:10px 2px 10px 3px;    box-shadow:0 6px 18px rgba(0,0,0,.07); position:relative; overflow:hidden;    transition:transform .12s ease, box-shadow .12s ease; }
+.tile::before { content:""; position:absolute; left:0; top:0; bottom:0; width:6px; height:auto; }
+.hsort .tiles { position:relative; }
+.hsort .tile { -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; -webkit-user-drag:none; }
+.hsort .tile.tdrag { z-index:60; pointer-events:none; opacity:.97; box-shadow:0 18px 40px rgba(0,0,0,.34); }
+.hsorting .tile:hover, .hsorting .tile:active { box-shadow:0 6px 18px rgba(0,0,0,.07); }
+.hsort .tile.tdrag:hover, .hsort .tile.tdrag:active { box-shadow:0 18px 40px rgba(0,0,0,.34); }
+.hsort .backbar { display:flex; align-items:center; }
+.hsort .backbar.hbaronly { margin:0; }
+.hsort .backbar.hbaronly .hreset { margin-bottom:14px; }
+.hreset { margin-left:auto; }
+.hresetbtn { font:inherit; font-size:.9rem; font-weight:800; color:#fff; background:rgba(255,255,255,.16); white-space:nowrap;    border:1px solid rgba(255,255,255,.55); border-radius:999px; padding:9px 14px; cursor:pointer; }
+.hresetbtn:active { transform:translateY(1px); }
+.tile.conflict::before { background:#e11d48; }
+.tile.lt::before { background:#6366f1; }
+.tile.uriage::before { background:#f59e0b; }
+.tile.unanswered::before { background:#0d9b6c; }
+.tile.akijikan::before { background:#0ea5e9; }
+.tile.links::before { background:#65a30d; }
+.tile.ttapp::before { background:#c026d3; }
+.tile.zenjitsu::before { background:#db2777; }
+.tile.cost::before { background:#e0533d; }
+.tile.koukoku::before { background:#7c3aed; }
+.tile.instadm::before { background:#e1306c; }
+.tile.igdm::before { background:#c13584; }
+.tile.claudetools::before { background:#7c3aed; }
+.tile.claudechat::before { background:#d97757; }
+.tile.threads::before { background:#9ca3af; }
+/* ★2026-11-11 まるちゃん「スレッズコだけ左の線がない」＝黒は暗いボタンに溶けて見えないので灰色に */  .tile.insta::before { background:#d62976; }
+.tile.facebook::before { background:#0866ff; }
+.tile.mita::before { background:#0f766e; }
+.tile.yoyaku::before { background:#16a34a; }
+.tile.sejutsugo::before { background:#0ea5e9; }
+.tile.kizon::before { background:#7c3aed; }
+.tile.sgline::before { background:#06c755; }
+.tile.timetree::before { background:#2bad6f; }
+.tile.shophist::before { background:#22707f; }
+.tile.procamp::before { background:#9333ea; }
+.tile.procstock::before { background:#7a5c2e; }
+.tile.uriagebook::before { background:#0f766e; }
+.tile.shomeisho::before { background:#b5757e; }
+.tile.hanbai::before { background:#0e7490; }
+.tile.hachimitsu::before { background:#eab308; }
+.tile:active { transform:translateY(2px); box-shadow:0 3px 10px rgba(0,0,0,.10); }
+@media (hover:hover){ .tile:hover { transform:translateY(-2px); box-shadow:0 12px 28px rgba(0,0,0,.12); }
+}
+.ticon { flex:none; width:36px; height:36px; border-radius:9px; font-size:21px;    display:grid; place-items:center; overflow:hidden; }
+.ticon svg { width:100%; height:100%; display:block; }
+.ticon img { width:100%; height:100%; display:block; object-fit:cover; }
+.tile.conflict .ticon { background:rgba(225,29,72,.12); }
+.tile.lt .ticon { background:rgba(148,163,184,.14); }
+.tile.uriage .ticon { background:rgba(245,158,11,.16); }
+.tile.unanswered .ticon { background:rgba(13,155,108,.12); }
+.tile.akijikan .ticon { background:rgba(14,165,233,.16); }
+.tile.links .ticon { background:rgba(101,163,13,.16); }
+.tile.ttapp .ticon { background:rgba(192,38,211,.14); }
+.tile.zenjitsu .ticon { background:rgba(219,39,119,.14); }
+.tile.cost .ticon { background:rgba(224,83,61,.16); }
+.tile.koukoku .ticon { background:rgba(124,58,237,.16); }
+.tile.instadm .ticon { background:rgba(225,48,108,.16); }
+.tile.igdm .ticon { background:rgba(193,53,132,.16); }
+.tile.yoyaku .ticon { background:rgba(22,163,74,.16); }
+.tile.sejutsugo .ticon { background:rgba(14,165,233,.16); }
+.tile.kizon .ticon { background:rgba(124,58,237,.16); }
+.tile.sgline .ticon { background:rgba(6,199,85,.16); }
+.tile.timetree .ticon { background:rgba(43,173,111,.16); }
+.tile.shophist .ticon { background:rgba(34,112,127,.16); }
+.tile.procamp .ticon { background:rgba(147,51,234,.14); }
+.tile.procstock .ticon { background:rgba(122,92,46,.16); }
+.tile.uriagebook .ticon { background:rgba(15,118,110,.16); }
+.tile.shomeisho .ticon { background:rgba(181,117,126,.18); }
+.tile.hanbai .ticon { background:rgba(14,116,144,.16); }
+.lt2 { display:flex; flex-direction:column; align-items:center; justify-content:center;    gap:1px; width:100%; height:100%; }
+.lt2 svg { height:16px; width:16px; flex:none; }
+.tname { flex:1; min-width:0; font-size:1.3rem; font-weight:800; text-align:left; white-space:pre-line; line-height:1.18;    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.badge { display:inline-block; font-size:.9rem; font-weight:800; color:#fff; background:#f97316;    border-radius:999px; padding:4px 12px; vertical-align:middle;    letter-spacing:.03em; white-space:nowrap; box-shadow:0 2px 8px rgba(249,115,22,.45); }
+.tarrow { flex:none; font-size:1.6rem; color:var(--sub); font-weight:700; }
+.tile.lt { opacity:.9; }
+.hfoot { margin-top:auto; padding-top:26px; text-align:center; font-size:.74rem; color:var(--sub); }
+.soon { background:var(--card); border:1px solid var(--line); border-radius:18px;    padding:44px 22px; text-align:center; box-shadow:0 6px 18px rgba(0,0,0,.07); }
+.soonic { font-size:60px; margin-bottom:12px; }
+.soontitle { font-size:2.2rem; font-weight:900; color:#f97316; letter-spacing:.03em; }
+.soondesc { color:var(--sub); font-size:.9rem; margin-top:8px; line-height:1.6; }
+
+/* ★パソコンの窓では、いつも明るい側の色にする（暗い側だと白いボタンの字が読めないため） */
+:root, :root * { color-scheme: light; }
+@media (prefers-color-scheme: dark){
+  :root { --bg:#eef2f7; --card:#ffffff; --ink:#0f172a; --sub:#64748b; --line:#e2e8f0;
+          --grad1:#fee2e2; --grad2:#e0e7ff; }
+}
+
+.home{ max-width:560px; }
+.ttl{ font-size:1.15rem; font-weight:900; color:#fff; opacity:.95; margin:0 0 14px; }
+/* ★2026-11-17 22:30 反映の遅れを直した（受付係が画面を先に出す・テスト用の予約の作り直しは1本ずつ）＝この行で反映までの時間を測った */
+/* ★2026-11-17 まるちゃん「購入内容が一番大事。これのところにオレンジの色をつけて、下のメニューはこの大きさのまま。オレンジのやつは取ろう。他の画面も全部一緒」
+   ＝各画面の大きい見出し（お名前とご購入日の確認・購入した内容を選択・購入内容は？・購入回数の選択・使用期限・特別割引・プレゼント）を**オレンジの背景に白い字**に
+   （同日 まるちゃん「ちがうだろ。オレンジバックの白だろ」＝最初にオレンジの字にしてしまった）。
+   何のおまとめかの行（.buypart）はオレンジの札をやめ、同じ大きさの白い字のまま。 */
+/* ★2026-11-14 まるちゃん「お客様番号とお客様の名前は2ページ目からは小さくていいよ。一番大事なのはお名前とご購入日の確認じゃん。
+   それ以降の画面も全部そう。大事なのはそっちだから」＝番号とお名前は小さく控えめに、その画面の見出しを主役にする */
+.who{ color:#fff; font-weight:800; font-size:1.05rem; margin:2px 0 4px; line-height:1.3; opacity:.9; }
+.who .no{ font-size:.95rem; font-weight:800; color:#fff; margin-right:8px; }   /* 番号は名前の前に普通の文字で（白い丸はやめた・2026-11-14） */
+.big{ display:flex; align-items:center; gap:14px; width:100%; text-align:left; cursor:pointer;
+  background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:18px;
+  padding:22px 18px; box-shadow:0 6px 18px rgba(0,0,0,.09); position:relative; overflow:hidden;
+  font-size:1.3rem; font-weight:800; margin-bottom:14px; font-family:inherit;
+  /* ★2026-11-14 まるちゃん「不自然な改行はしないで。切らなきゃいけない時は自然な所で」（ズコ全体の決まり＝共通\画面\CLAUDE.md ルール20）
+     ＝文字の途中では折り返さず、ボタンの文に入れた <wbr>（言葉の切れ目）でだけ折り返す。どうしても入らない時だけ最後の手段で切る。 */
+  word-break:keep-all; overflow-wrap:anywhere; }
+/* ★2026-11-14 まるちゃん「購入証明書のアイコンと文字は全部いらない。邪魔」＝見出しが空の時は見出しの行ごと出さない・見出しの頭の絵も出さない */
+#ttl:empty{ display:none; }
+#ttl::before{ display:none !important; }
+.big .nw{ white-space:nowrap; }
+.big .lbl{ flex:1 1 auto; min-width:0; }
+/* ★2026-11-14 まるちゃん「新規発行と見る・修正するの文字を目立つ文字にして」＝アイコンの色に合わせて太く大きく */
+.big .em{ font-size:1.12em; font-weight:900; }
+.big .em1{ color:#c0566a; }
+.big .em2{ color:#e8730c; }   /* 文は1つの入れ物に入れて、その中で折り返す */
+.big .ic.img{ background:none; }   /* 絵のアイコン（新規発行・見る修正する）は絵そのものを40pxで出す */
+.big .ic.img img{ width:40px; height:40px; border-radius:10px; display:block; }   /* ひとかたまりの言葉（「見る・修正する」等）は中で折り返さない */
+.big::before{ content:""; position:absolute; left:0; top:0; bottom:0; width:8px; background:#b5757e; }
+.big:active{ transform:translateY(2px); }
+.big .ic{ flex:none; width:40px; height:40px; border-radius:10px; font-size:23px;
+  display:grid; place-items:center; background:rgba(181,117,126,.16); }
+.row{ display:flex; align-items:center; gap:12px; width:100%; text-align:left; cursor:pointer;
+  background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:14px;
+  padding:13px 14px; box-shadow:0 4px 12px rgba(0,0,0,.07); margin-bottom:8px;
+  font-size:1.05rem; font-weight:800; font-family:inherit; }
+.row:active{ transform:translateY(1px); }
+.row .t{ flex:none; min-width:56px; color:#0d6b8a; font-variant-numeric:tabular-nums; }
+.row .n{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.row .f{ flex:none; color:var(--sub); font-size:.9rem; }
+.row.done{ opacity:.62; }
+/* ★施術者をえらぶ／お客様の選択＝**施術後の予約とまったく同じ見た目**にする
+   （2026-11-04 まるちゃん「画面の見た目も、ロジックも施術後と違うでしょ？ 同じにしてよ」）。
+   見た目の正本＝スマホ版 code.js の sgCss_()。あちらを直したらここも同じに直す（二重管理）。 */
+.sgstep{ color:#eaf6fb; font-weight:800; letter-spacing:.06em; font-size:1.45rem; margin:2px 4px 12px; word-break:keep-all; overflow-wrap:anywhere; }
+.sgstep .nw{ white-space:nowrap; }   /* ★2026-11-14 まるちゃん「お客様の施術者を選択してください。字を大きくして」（前は15px） */
+.sgstaff{ display:flex; flex-direction:column; gap:12px; margin:0 0 22px; }
+.sgbtn{ display:flex; align-items:center; gap:14px; width:100%; box-sizing:border-box; text-align:left;
+  background:#fff; color:#0f172a; border:0; border-radius:18px; padding:18px; cursor:pointer;
+  box-shadow:0 6px 18px rgba(0,0,0,.12); position:relative; overflow:hidden; font-family:inherit; }
+.sgbtn::before{ content:""; position:absolute; left:0; top:0; bottom:0; width:8px; background:#0ea5e9; }
+.sgbtn.sel{ outline:4px solid #fb8c44; outline-offset:-4px; }
+.sgbtn.dflt{ margin-bottom:88px; }
+/* ★2026-11-16 まるちゃん「今日は予約がありませんの位置が下すぎる。もう少し上に」＝最初から選ばれたボタンが一番下の時は、
+   下に続くボタンが無いので大きな空きは要らない（予約0件の日は「全施術者」だけ＝その下に88pxの空きが出て、文が下に落ちていた） */
+.sgbtn.dflt:last-child{ margin-bottom:0; }
+.sgbtn .sgmk{ flex:none; width:52px; height:52px; border-radius:13px; font-size:30px; display:grid;
+  place-items:center; background:rgba(14,165,233,.16); }
+.sgbtn .sgnm{ flex:1; min-width:0; font-size:1.5rem; font-weight:900; }
+.sgbtn .sgsub{ flex:none; color:#475569; font-weight:800; font-size:.95rem; }
+.sgbtn.all::before{ background:#64748b; }
+.sgbtn.all .sgmk{ background:rgba(100,116,139,.16); }
+/* 「← 戻る」と「お客様の選択」は、下にずらしても上にくっついたまま残す（施術後の予約と同じ）。
+   いまのお客様を一番上に出すと、残さないと見出しも戻るも画面の外へ押し出されるため。 */
+body.sglistview .ubar{ position:sticky; top:0; z-index:5; background:#2C7A99; padding:8px 0 10px; margin:0; }
+/* ★2026-11-14 まるちゃんの写真＝見出しの端と境目に、後ろのカードの縁が細い線で透けていた（端がぴったり同じ位置のため）。
+   見出しと戻るの帯を、同じ色で少し外側まで塗って隠す。 */
+body.sglistview .ubar, .sgwho{ box-shadow:0 0 0 4px #2C7A99; }
+/* ★2026-11-14 まるちゃん「今の人の上に、上の人の白い部分が見えちゃってる」＝見出しの下のすき間を色の付いた中身にして、
+   上の方のカードが見出しの下からはみ出して見えないようにした（前はすき間が素通しで、上のカードの端が透けていた） */
+.sgwho{ color:#fff; font-weight:900; font-size:30px; line-height:1.25; margin:4px 0 0;
+  position:sticky; z-index:4; background:#2C7A99; padding:2px 8px 20px; }   /* 左右のすき間も無くす（端から白が見えたため） */
+.sglist{ display:flex; flex-direction:column; gap:12px; margin:6px 0 8px; min-width:0; max-width:100%; }
+.sgrow{ display:block; width:100%; max-width:100%; min-width:0; box-sizing:border-box; text-align:left;
+  background:#fff; color:#0f172a; border:0; border-radius:16px; padding:16px 18px; cursor:pointer;
+  box-shadow:0 4px 12px rgba(0,0,0,.12); font-family:inherit; }
+.sgl1{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.sgtm{ font-weight:900; font-size:23px; }
+.sgday{ display:inline-block; background:#334155; color:#fff; border-radius:10px; padding:2px 11px;
+  font-weight:900; font-size:17px; }
+/* ホームの「🧪 テスト予約」ボタン（本番で要らなくなったら TEST_BTN を空にすれば消える） */
+.big.test::before{ background:#7c3aed; }
+.big .sub2{ display:block; font-size:.8rem; font-weight:700; color:var(--sub); margin-top:2px; }
+.sgroom{ display:inline-block; color:#fff; border-radius:10px; padding:2px 11px; font-weight:900; font-size:17px; }
+.sgnow{ display:inline-block; background:#16a34a; color:#fff; border-radius:10px; padding:2px 12px;
+  font-weight:900; font-size:17px; }
+.sgl2{ display:flex; align-items:baseline; gap:10px; margin-top:8px; min-width:0; max-width:100%; }
+.sgmk2{ flex:none; font-size:26px; }
+.sgnm2{ flex:1; min-width:0; font-weight:900; font-size:34px; line-height:1.25;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sgcd2{ flex:none; color:#475569; font-weight:900; font-size:22px; }
+.sgstatus{ color:#fff; font-weight:800; font-size:18px; margin:10px 4px; min-height:24px; line-height:1.6; }
+.sec{ color:#fff; font-weight:900; font-size:1rem; letter-spacing:.02em; margin:18px 0 8px; }
+/* 施術・プランの名前＝かなり大きく、色も変える（2026-11-08 まるちゃん指示）。
+   色はスーパーズコのホームの題字と同じオレンジ（青緑の地でよく目立つ） */
+/* ★2026-11-14 まるちゃん「お客様番号と名前は小さく・その画面で一番大事な所を大きく」＝各画面の主役の見出しと、その下の小さい補足 */
+.bighd, .hdbox{ display:inline-block; max-width:100%; box-sizing:border-box; background:#fb8c44; color:#fff; padding:4px 16px; border-radius:14px; box-shadow:0 2px 6px rgba(0,0,0,.18); }
+.bighd{ font-size:2.2rem; font-weight:900; line-height:1.25; margin:6px 0 4px; letter-spacing:.01em; word-break:keep-all; overflow-wrap:anywhere; }
+.subnote{ color:#eaf6fb; font-size:.95rem; font-weight:700; margin:0 0 10px; opacity:.92; word-break:keep-all; overflow-wrap:anywhere; }
+.who .info2{ font-size:1.05rem; font-weight:800; margin-top:2px; }   /* 番号とお名前の下に同じ小ささで出すお客様の情報（施術名・買い方） */
+.sec .svc{ font-size:1.9rem; color:#fb8c44; letter-spacing:.01em; line-height:1.25; }
+.buypart{ display:block; max-width:100%; color:#fff; font-size:2.2rem; font-weight:900; line-height:1.3; margin:8px 0 10px; white-space:nowrap; }   /* 2026-11-17 まるちゃん「メニュー名も『おまとめの』と同じ大きさでいい。一行に入りきらない時だけ多少小さくして調整する」＝見出しと同じ2.2rem・1行に入らない時だけ縮める（fitBuyparts） */
+/* 見出しの中で目立たせる言葉＝部位の名前と同じオレンジで少し大きめ（2026-11-13 まるちゃん「發票を発行しない購入したもの の文字を少し大きめで目立つ色で」） */
+.sec .hl{ font-size:1.3rem; color:#fb8c44; }
+.card{ background:var(--card); border:1px solid var(--line); border-radius:16px;
+  padding:14px 16px; margin-bottom:10px; box-shadow:0 6px 18px rgba(0,0,0,.07); }
+.card .hd{ display:flex; align-items:center; gap:10px; margin-bottom:6px; }
+.card .hd .nm{ flex:1; font-size:1.15rem; font-weight:900; }
+.chip{ display:inline-block; cursor:pointer; font-family:inherit; font-size:.95rem; font-weight:800;
+  background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:999px;
+  padding:8px 14px; margin:4px 6px 4px 0; box-shadow:0 2px 8px rgba(0,0,0,.06); }
+.chip:active{ transform:translateY(1px); }
+.chip.on{ background:#2C7A99; border-color:#2C7A99; color:#fff; }
+.chip.ghost{ background:transparent; border-style:dashed; color:var(--sub); box-shadow:none; }
+.money{ font-size:1.15rem; font-weight:900; font-variant-numeric:tabular-nums; }
+.muted{ color:var(--sub); font-size:.9rem; font-weight:700; }
+.hint{ color:#fff; opacity:.9; font-size:.9rem; font-weight:700; }  /* 青地の上に出す小さい字 */
+.inp{ font-family:inherit; font-size:1.1rem; font-weight:800; width:100%; padding:12px 14px;
+  border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--ink); }
+.inp.n{ width:160px; text-align:right; font-variant-numeric:tabular-nums; }
+/* 特別割引＝金額の欄＋その右に備考の欄（2026-11-06 まるちゃん指示） */
+.discrow{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:4px; }
+.inp.note{ flex:1 1 220px; width:auto; min-width:200px; font-size:1rem; font-weight:700; }
+.inp.note::placeholder{ font-weight:600; color:#9aa5b1; }
+/* 使用期限だけの画面＝年・月・日を大きく並べる（2026-11-06 まるちゃん指示） */
+.bigdate{ display:flex; align-items:center; gap:8px; margin-top:10px; flex-wrap:wrap; }
+.bigdate .inp{ width:92px; font-size:1.7rem; text-align:center; padding:12px 6px; }
+.bigdate .inp.y{ width:130px; }
+.bigdate .muted{ font-size:1.05rem; }
+.go{ display:block; width:100%; cursor:pointer; font-family:inherit; font-size:1.2rem; font-weight:900;
+  color:#fff; background:#16a34a; border:none; border-radius:16px; padding:16px 20px;
+  box-shadow:0 6px 18px rgba(22,163,74,.35); margin-top:16px; }
+.go:active{ transform:translateY(2px); }
+.go[disabled]{ opacity:.45; box-shadow:none; cursor:default; }
+/* 緑のボタンの上に置く、白い大きいボタン（「もう一件購入したものがある」・2026-11-13） */
+.go.more{ color:#12556e; background:#fff; border:2px solid #9fc3d3; box-shadow:0 4px 12px rgba(0,0,0,.12); }
+/* 入れ忘れの注意＝緑のボタンの下に出す（2026-11-07 まるちゃん「次への下に出るのね。
+   次へを押した瞬間出て、次へが押せなくなる」） */
+.card.warn{ border-color:#f59e0b; background:#fff7ed; color:#92400e; font-weight:900; }
+.total{ background:var(--card); border:1px solid var(--line); border-radius:16px;
+  padding:14px 16px; margin-top:12px; display:flex; align-items:baseline; gap:12px;
+  box-shadow:0 6px 18px rgba(0,0,0,.07); }
+.total .lbl{ font-weight:800; color:var(--sub); }
+.total .v{ margin-left:auto; font-size:1.7rem; font-weight:900; font-variant-numeric:tabular-nums; }
+.grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.grid .chip{ margin:0; text-align:center; }
+/* 押す物がはっきり分かるように（白い箱の上に白いボタンだと見えないため・2026-09-06） */
+.chip{ border:2px solid #9fc3d3; color:#12556e; }
+.chip.on{ border-color:#2C7A99; }
+.chip.ghost{ border:2px dashed #cbd5e1; color:var(--sub); }
+/* 購入内容の1行＝［大きいボタン］＋右に説明と金額 */
+/* 買い方の並び＝左にボタン・右に説明。**左の列はいちばん広い物に合わせて全部同じ幅**にする
+   （2026-11-07 まるちゃん「四角のボタンの大きさが違うのが見苦しい。同じにして」）。
+   右の列は字の分だけ取る＝説明の2行が折り返さない。 */
+/* ★左の列は最低170px＝右の説明が長くなってもボタンがつぶれない（2026-11-09 まるちゃん「ボタンつぶれてる」） */
+/* ★右の列は、窓が狭い時は縮んで「5回◯元」を次の行へ送る＝金額が右へはみ出さない（2026-11-09 まるちゃん「金額はみでてます」） */
+.optlist{ display:grid; grid-template-columns:minmax(170px,230px) minmax(0,1fr);
+  gap:12px 14px; align-items:center; }
+/* ★名前が長い時はボタンの中で折り返す（右の2行を必ず1行ずつ出すため・2026-11-07 まるちゃん） */
+/* 高さもそろえる（名前が2行になる物に合わせる・2026-11-07 まるちゃん） */
+.optbtn{ width:100%; min-width:0; min-height:86px;
+  display:flex; align-items:center; justify-content:center; text-align:center;
+  cursor:pointer; font-family:inherit; font-size:1.3rem;
+  font-weight:900; color:#fff; background:#2C7A99; border:none; border-radius:14px;
+  padding:16px 20px; box-shadow:0 5px 14px rgba(44,122,153,.4); line-height:1.3;
+  word-break:keep-all; overflow-wrap:break-word; }
+.optbtn:active{ transform:translateY(2px); }
+.optbtn.num{ min-width:112px; text-align:center; }
+/* ★「ほかの回数」＝5回・8回とは違う手入力の道なので白いボタン（2026-12-05 まるちゃん「この形で入れて」） */
+.optbtn.alt{ color:#12556e; background:#fff; border:2px solid #9fc3d3; box-shadow:0 4px 12px rgba(0,0,0,.12); }
+.optdesc{ font-size:1.02rem; font-weight:800; color:var(--ink); line-height:1.4; }
+.optdesc b{ font-size:1.2rem; }
+/* ★ボタンの右は2行だけ（2026-11-07 まるちゃん「ごちゃごちゃ書かなくていい」）
+   1行目＝トライアル／2行目＝おまとめ。1行ずつ、途中で折り返さない。 */
+.optdesc .l{ white-space:nowrap; }
+.optdesc .l + .l{ margin-top:5px; }
+.optdesc .l.t{ color:var(--sub); }
+/* 「（他部位追加割引）」は小さい字で（2026-11-09 まるちゃん「小さい文字でいいよ」） */
+.optdesc .l .sm{ font-size:.78rem; font-weight:700; color:var(--sub); }
+/* おまとめの値段の行＝「1回◯元」と「5回◯元」の間でだけ折り返せる（はみ出し防止） */
+.optdesc .l.w{ white-space:normal; }
+.optdesc .l .nw{ white-space:nowrap; }
+/* 「※1回分半額の特典」などの一言（2026-11-07 まるちゃん指定の書き方） */
+.optdesc .l.p{ font-size:.95rem; color:var(--sub); margin-top:3px; }
+/* 「どうしてこの金額か」の計算式（2026-11-04 まるちゃん指示・小さめに） */
+.optcalc{ font-size:.82rem; font-weight:700; color:var(--sub); margin-top:3px; line-height:1.35;
+  word-break:keep-all; overflow-wrap:break-word; }
+/* ★おまとめの計算式は、長くても右の列を広げすぎないように折り返す
+   （2026-11-07 まるちゃん「おまとめも1回の金額も出して　計算式も出して」）。 */
+.optdesc .optcalc{ white-space:normal; max-width:330px; }
+/* 「記載しない」などの四角いチェック（押しやすい大きさに） */
+/* 「その他」を押した時だけ出る記入欄＝どのボタンの記入欄か分かるように囲う
+   （2026-11-07 まるちゃん「手動で記入の記入欄だということがわかりにくい」） */
+.otherbox{ margin-top:8px; padding:10px 12px; border:2px solid #2C7A99; border-radius:12px;
+  background:#eaf3f8; }
+.otherbox .olbl{ font-size:.92rem; font-weight:800; color:#12556e; margin-bottom:6px; }
+/* プレゼントの一覧＝1行に1つ・下に小さく説明（2026-11-07 まるちゃん指示） */
+.chk.gline{ display:flex; margin:12px 0 0; gap:10px; }
+.gdet{ margin:2px 0 0 32px; font-size:.86rem; }
+/* 数（1ヶ月分の「1」など）＝あとから変えられる小さな欄（2026-11-07 まるちゃん指示） */
+.gqty{ display:flex; align-items:center; gap:8px; margin:6px 0 0 32px; }
+.gqty .glbl{ min-width:86px; font-size:.95rem; font-weight:800; color:var(--sub); }
+.inp.q{ width:110px; padding:8px 10px; font-size:1.05rem; text-align:center; }
+.chk{ display:inline-flex; align-items:center; gap:8px; margin-left:12px; cursor:pointer;
+  font-size:1rem; font-weight:800; color:var(--ink); vertical-align:middle; }
+.chk input{ width:22px; height:22px; accent-color:#2C7A99; cursor:pointer; }
+/* 紙に出さない欄＝灰色にして触れなくする */
+.inp.off{ background:#e9edf2; color:#9aa5b1; border-color:#dbe2ea; }
+/* 購入回数＝4段×3列（1〜4／5〜8／9〜12）。上から下へ並べて、次の列へ移る */
+.cnt{ display:grid; grid-template-rows:repeat(4,auto); grid-auto-flow:column; gap:8px; }
+.cntbtn{ display:flex; align-items:baseline; gap:8px; cursor:pointer; font-family:inherit;
+  color:#fff; background:#2C7A99; border:none; border-radius:12px; padding:12px 14px;
+  box-shadow:0 4px 12px rgba(44,122,153,.35); }
+.cntbtn:active{ transform:translateY(2px); }
+.cntbtn .n{ font-size:1.25rem; font-weight:900; white-space:nowrap; }
+.cntbtn .y{ margin-left:auto; font-size:.95rem; font-weight:800; opacity:.92; white-space:nowrap; }
+/* お名前の欄＝短くして、右に「様」を並べる */
+.namerow{ display:flex; align-items:center; gap:10px; margin-top:4px; }
+.inp.name{ width:260px; max-width:70%; }
+.namerow .sama{ font-size:1.1rem; font-weight:800; color:var(--ink); }
+/* 青地の上に出すお支払い金額（お名前・番号の右） */
+.who .amt{ margin-left:12px; font-size:1.35rem; font-weight:900; color:#fff; white-space:nowrap; }
+/* お名前の下に出す、買ったコースの名前と値段 */
+.ttl .crow{ margin:2px 0; font-variant-numeric:tabular-nums; }
+.ttl .one{ margin:2px 0; font-variant-numeric:tabular-nums; }
+/* ★お名前の下の「購入一覧」（2026-11-13 まるちゃん「氏名の下はスペースあけて　購入一覧　と大き目のめだつ字で　下の一覧は一覧のように表示して」）
+   見出しはオレンジで大きめ。一覧は白い枠の中に、左に名前・右に金額を1行ずつ、行の間に線。 */
+.ttl .buyhd{ margin:10px 0 2px; font-size:.95rem; font-weight:900; color:#fb8c44; }
+/* ★2026-11-14 まるちゃん「購入一覧の色はそれでいいけど小さい文字で。白枠だと目立ちすぎちゃうから目立たないのでいい。購入一覧はそんな重要じゃない」
+   ＝白い枠をやめて青地の上に小さい字で並べる（行の間は薄い線） */
+.ttl .buylist{ background:transparent; color:#eaf6fb; border-radius:0; padding:0 2px; box-shadow:none; }
+.ttl .buylist .crow{ display:flex; align-items:baseline; gap:10px; margin:0; padding:3px 0; font-size:.9rem; font-weight:700; }
+.ttl .buylist .crow + .crow{ border-top:1px solid rgba(255,255,255,.2); }
+/* ★過去履歴の一覧（2026-11-13）＝1枚1行。上の行＝印・お名前・番号／下の行＝買った物（オレンジ）と金額／
+   残金がある時は赤い札、作り直した前の紙は薄く「修正済み」。見た目は「お客様の選択」の行と同じ白い箱。 */
+.hrow{ display:block; width:100%; text-align:left; cursor:pointer; font-family:inherit;
+  background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:14px;
+  padding:12px 14px; box-shadow:0 4px 12px rgba(0,0,0,.07); margin-bottom:8px; }
+.hrow:active{ transform:translateY(1px); }
+.hrow .h1{ display:flex; align-items:center; gap:8px; font-size:1.1rem; font-weight:900; }
+.hrow .h1 .hn{ flex:1; min-width:0; }
+.hrow .h1 .hf{ flex:none; color:var(--sub); font-size:.9rem; }
+.hrow .h2{ display:flex; align-items:baseline; gap:10px; margin-top:4px; }
+.hrow .h2 .hs{ flex:1; min-width:0; color:#e8772e; font-weight:900; font-size:1rem; }
+.hrow .h2 .ha{ flex:none; font-weight:900; font-variant-numeric:tabular-nums; }
+.hrow .h3{ margin-top:6px; }
+.htag{ display:inline-block; font-size:.82rem; font-weight:900; border-radius:999px; padding:3px 10px; margin-right:6px; }
+.htag.zan{ background:#fee2e2; color:#b91c1c; }
+.htag.old{ background:#e5e7eb; color:#4b5563; }
+.htag.tst{ background:#ede9fe; color:#6d28d9; }
+.hrow.old{ opacity:.6; }
+.hbtns{ display:flex; gap:10px; }
+/* 修正の画面＝左に項目名・まん中に今の中身・右に「修正」（2026-11-13） */
+.frow{ display:flex; align-items:center; gap:10px; padding:10px 0; }
+.frow + .frow{ border-top:1px solid var(--line); }
+.frow .fk{ flex:none; width:6.5em; color:var(--sub); font-weight:800; font-size:.95rem; }
+.frow .fv{ flex:1; min-width:0; font-weight:800; }
+.frow .fb, .fline .fb{ flex:none; display:flex; gap:6px; }
+.fline{ padding:10px 0; }
+.fline .fmain, .fline .fsub{ display:flex; align-items:center; gap:10px; }
+.fline .fsub{ margin-top:8px; padding-top:8px; border-top:1px dashed var(--line); }
+.fline + .fline{ border-top:1px solid var(--line); }
+.fline .fv{ flex:1; min-width:0; }
+.chip.ghost.arm{ border-style:solid; border-color:#dc2626; color:#dc2626; }
+.go.hzan{ background:#ea7a1f; box-shadow:0 6px 18px rgba(234,122,31,.35); }
+.go.hfix{ background:#4338ca; box-shadow:0 6px 18px rgba(67,56,202,.35); }
+/* 間違えて印刷した証明書を取り消す（2026-11-24）＝赤・一番下。取り消した後の緑の完了の箱 */
+.go.hvoid{ background:#dc2626; box-shadow:0 6px 18px rgba(220,38,38,.30); margin-top:28px; word-break:keep-all; overflow-wrap:normal; }
+.vdone{ background:#16a34a; color:#fff; border-radius:18px; padding:30px 20px; text-align:center; margin-top:12px; box-shadow:0 6px 18px rgba(22,163,74,.35); }
+.vdone .vok{ font-size:64px; line-height:1; font-weight:900; }
+.vdone .vt{ font-size:1.5rem; font-weight:900; margin-top:12px; }
+.vdone .vs{ font-size:1.1rem; font-weight:700; margin-top:10px; }
+.go.hpre-zan{ background:#fde3cc; color:#9a4510; box-shadow:0 3px 10px rgba(0,0,0,.12); }
+.go.hpre-fix{ background:#e0e4ff; color:#3730a3; box-shadow:0 3px 10px rgba(0,0,0,.12); }
+.hbtns .go{ flex:1 1 0; min-width:0; }
+.hbtns .go, .go.hkeep{ word-break:keep-all; overflow-wrap:normal; }
+.hday{ color:#fff; font-weight:900; font-size:1rem; margin:14px 2px 6px; }
+.hinfo{ display:grid; grid-template-columns:auto 1fr; gap:6px 14px; font-size:1rem; font-weight:800; }
+.hinfo .k{ color:var(--sub); }
+.hinfo .zan{ color:#b91c1c; }
+
+.ttl .buylist .crow .cn{ flex:1; min-width:0; }
+.ttl .buylist .crow .ca{ white-space:nowrap; text-align:right; }
+.ttl .buylist .crow.minus .ca{ color:#fecaca; }   /* 青地の上でも読める薄い赤（2026-11-14 白い枠をやめた） */
+/* できあがりをその場で見せる紙（お渡しする1枚ぶん・138.5×190mm＝524×722点） */
+.paperbox{ background:#fff; border:1px solid var(--line); border-radius:16px; padding:8px;
+  box-shadow:0 6px 18px rgba(0,0,0,.10); overflow:hidden; }
+#paper{ transform-origin:top left; }
+/* 数字と単位のひとかたまり（keepNumbers が付ける）＝途中で改行しない */
+.nwnum{ white-space:nowrap; }
+/* 1行に並べるボタンの列（特別割引の種類・お支払い方法の各行）＝2行目に落とさない（2026-11-10 まるちゃん
+   「わりびきありましたか　そのたがにぎょうめになってる　全部一行におさめて」）。狭い時は字と余白を少し小さくして収める */
+.chipline{ display:flex; flex-wrap:nowrap; gap:6px; align-items:center; }
+/* ★脱毛（手入力）の部位の候補（2026-11-19 テスト版） */
+.nw{ white-space:nowrap; }
+.occand{ margin-top:6px; border:2px solid #9fc3d3; border-radius:12px; overflow:hidden; }
+.occand button{ display:flex; width:100%; align-items:baseline; flex-wrap:wrap; gap:4px 10px; text-align:left; cursor:pointer;
+  font-family:inherit; background:#fff; border:0; border-top:1px solid #e2edf2; padding:11px 12px; }
+.occand button:first-child{ border-top:0; }
+.occand button:active{ background:#eef6f9; }
+.occand .j{ font-weight:900; color:#12556e; font-size:1.02rem; }
+/* ★2026-12-06 まるちゃん「中国語は色付きで目立つ文字に」＝台湾の方の時だけ出る中国語を、濃いオレンジの太字にした */
+.occand .z{ color:#c2410c; font-size:1rem; font-weight:900; }
+.occand .none{ padding:11px 12px; color:#64748b; font-weight:700; }
+.ocpicked{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.ocpicked:empty{ display:none; }
+.ocpk{ display:inline-flex; align-items:center; gap:6px; background:#2C7A99; color:#fff; border-radius:999px;
+  padding:6px 6px 6px 12px; font-weight:800; font-size:.92rem; }
+.ocpk b{ display:inline-flex; width:22px; height:22px; border-radius:50%; background:rgba(255,255,255,.25);
+  align-items:center; justify-content:center; cursor:pointer; font-size:.85rem; }
+.oczh{ margin-top:10px; padding:10px 12px; border-radius:12px; background:#eef6f9; border:1px solid #cfe3ec; }
+.oczh .l{ font-size:.8rem; color:#5b7280; font-weight:800; }
+.oczh .v{ font-size:1.1rem; font-weight:900; color:#c2410c; margin-top:2px; }
+.chipline .chip{ margin:4px 0; white-space:nowrap; flex:0 1 auto; }
+@media (max-width:560px){
+  .chipline .chip{ font-size:.8rem; padding:7px 8px; letter-spacing:-.02em; }
+}
+/* ★幅が狭い時（ズコのスマホ＝TOMATOさんのiPhone・社長購入書作成の窓）も、並びは今までどおり「左にボタン・右に説明」。
+   右の金額が画面の外へ切れないように、ボタンの列を細くし、字を少し小さくして、説明は折り返せるようにする
+   （2026-11-10 まるちゃん「前と画面が全然かわっちゃってる」＝前日に「ボタンの下に説明」へ並べ替えたのを元の並びに戻した）。 */
+@media (max-width:560px){
+  .home{ padding-left:12px; padding-right:12px; }
+  .optlist{ grid-template-columns:minmax(0,43%) minmax(0,1fr); gap:10px 8px; }
+  .optbtn{ min-height:72px; font-size:.95rem; padding:12px 6px; }
+  .optdesc{ font-size:.84rem; }
+  .optdesc b{ font-size:.98rem; }
+  .optdesc .l{ white-space:normal; }
+  .optdesc .optcalc{ max-width:none; font-size:.72rem; }
+  /* 年・月・日は必ず1行（2026-11-10 まるちゃん「有効期限確認画面が日にちだけ改行されてる」）＝
+     狭い時は箱を少し小さくして収める（年の箱は幅を決めてあるので、ここで上書き）。ご購入日の画面も同じ並び。 */
+  .bigdate{ flex-wrap:nowrap; gap:6px; }
+  .bigdate .ubnumrow{ flex:0 0 auto; gap:4px; }
+  .bigdate .ubbox.t{ width:54px !important; padding:8px 2px; font-size:22px; }
+  .bigdate .ubnumrow:first-child .ubbox.t{ width:84px !important; }
+}
+</style></head><body>
+<div class="home">
+  <div class="ubar"><a class="uhome" href="javascript:goBack()">← 戻る</a></div>
+  <div class="who" id="who"></div>
+  <div class="ttl" id="ttl">部位の候補の練習</div>
+  <div id="view"></div>
+</div>
+<script>const PART_CANDS=[{"ja": "脇", "zf": "腋下除毛", "zm": "腋下除毛", "g": "", "k": "わき 脇 腋 ワキ", "pf": 500, "pm": 800}, {"ja": "うなじ", "zf": "後頸除毛", "zm": "後頸除毛", "g": "", "k": "うなじ くび 首 えりあし 襟足", "pf": 500, "pm": 800}, {"ja": "へそ周り", "zf": "肚臍周圍除毛", "zm": "肚臍周圍除毛", "g": "", "k": "へそ 臍 おへそ おなか", "pf": 500, "pm": 800}, {"ja": "膝", "zf": "膝蓋除毛", "zm": "膝蓋除毛", "g": "", "k": "ひざ 膝 ひざこぞう", "pf": 500, "pm": 800}, {"ja": "手・足の指・甲", "zf": "手指・背或腳趾・背除毛", "zm": "手指・背或腳趾・背除毛", "g": "", "k": "て 手 ゆび 指 てゆび 手指 あしゆび 足指 あし 足 こう 甲 てのこう 手の甲 あしのこう 足の甲", "pf": 500, "pm": 800}, {"ja": "乳輪周り", "zf": "乳暈除毛", "zm": "乳暈除毛", "g": "", "k": "にゅうりん 乳輪 ちくび 乳首 むね 胸", "pf": 500, "pm": 800}, {"ja": "肘上", "zf": "手肘以上除毛", "zm": "手肘以上除毛", "g": "", "k": "ひじ 肘 ひじうえ うで 腕 にのうで 二の腕 じょうわん 上腕", "pf": 900, "pm": 1100}, {"ja": "肘下", "zf": "手肘以下除毛", "zm": "手肘以下除毛", "g": "", "k": "ひじ 肘 ひじした うで 腕 ぜんわん 前腕 てくび 手首", "pf": 1100, "pm": 1200}, {"ja": "腕全部", "zf": "全手臂除毛", "zm": "全手臂除毛", "g": "", "k": "うで 腕 りょううで 両腕 ひじ 肘 にのうで 二の腕 じょうわん 上腕 ぜんわん 前腕 てくび 手首", "pf": 1200, "pm": 1600}, {"ja": "手", "zf": "手部除毛", "zm": "手部除毛", "g": "", "k": "て 手 てのこう 手の甲 てくび 手首 ゆび 指", "pf": 0, "pm": 800}, {"ja": "腹部（お腹）", "zf": "腹部除毛", "zm": "腹部除毛", "g": "", "k": "おなか お腹 はら 腹 ふくぶ 腹部", "pf": 900, "pm": 1100}, {"ja": "胸回り", "zf": "胸部除毛", "zm": "胸部除毛", "g": "", "k": "むね 胸 むなもと 胸元 むねまわり 胸周り", "pf": 900, "pm": 1100}, {"ja": "胸腹", "zf": "胸腹除毛", "zm": "胸腹除毛", "g": "", "k": "むね 胸 はら 腹 おなか きょうぶ ふくぶ", "pf": 1600, "pm": 1600}, {"ja": "腰回り", "zf": "腰部除毛", "zm": "腰部除毛", "g": "", "k": "こし 腰 こしまわり", "pf": 900, "pm": 1100}, {"ja": "背中上半分", "zf": "背上半部除毛", "zm": "背上半部除毛", "g": "", "k": "せなか 背中 せ 背 かた 肩 うえ", "pf": 0, "pm": 1100}, {"ja": "背中下半分", "zf": "背下半部除毛", "zm": "背下半部除毛", "g": "", "k": "せなか 背中 せ 背 した", "pf": 0, "pm": 1100}, {"ja": "背中全部", "zf": "背部除毛", "zm": "背部除毛", "g": "", "k": "せなか 背中 せ 背 ぜんぶ", "pf": 1500, "pm": 1600}, {"ja": "膝上", "zf": "大腿除毛", "zm": "大腿除毛", "g": "", "k": "ひざ 膝 ひざうえ ふともも 太もも もも あし 足 脚", "pf": 1100, "pm": 1200}, {"ja": "膝下", "zf": "小腿除毛", "zm": "小腿除毛", "g": "", "k": "ひざ 膝 ひざした すね 脛 ふくらはぎ あし 足 脚", "pf": 1100, "pm": 1200}, {"ja": "脚全部", "zf": "全腿除毛", "zm": "全腿除毛", "g": "", "k": "あし 足 脚 りょうあし 両足 ひざ 膝 ふともも 太もも すね ふくらはぎ", "pf": 1600, "pm": 2000}, {"ja": "VIO", "zf": "私密處（VIO）除毛", "zm": "私密處（VBO）除毛", "g": "", "k": "vio vbo ぶいあいおー はいじーな ハイジーナ でりけーと デリケート いんぶ 陰部 びきに ビキニ", "pf": 2200, "pm": 2900}, {"ja": "V", "zf": "V除毛", "zm": "V除毛", "g": "女", "k": "v ぶい びきに ビキニ vio", "pf": 0, "pm": 0}, {"ja": "I", "zf": "I除毛", "zm": "I除毛", "g": "女", "k": "i あい vio", "pf": 0, "pm": 0}, {"ja": "O", "zf": "O除毛", "zm": "O除毛", "g": "女", "k": "o おー こうもん 肛門 おしり お尻 vio", "pf": 0, "pm": 0}, {"ja": "VIサマーカット", "zf": "VI夏日除毛(VI部分除毛)", "zm": "VI夏日除毛(VI部分除毛)", "g": "", "k": "vi さまー サマー はいれぐ ハイレグ", "pf": 0, "pm": 0}, {"ja": "お尻", "zf": "臀部除毛", "zm": "臀部除毛", "g": "", "k": "おしり お尻 しり 尻 でんぶ 臀部 ひっぷ ヒップ", "pf": 0, "pm": 2000}, {"ja": "お髭全部", "zf": "鬍子除毛", "zm": "鬍子除毛", "g": "男", "k": "ひげ 髭 ヒゲ かお 顔 ぜんぶ", "pf": 0, "pm": 2700}, {"ja": "お髭A（頬・もみあげ）", "zf": "鬍子除毛（A）", "zm": "鬍子除毛（A）", "g": "男", "k": "ひげ 髭 ヒゲ かお 顔 ほほ ほお 頬 もみあげ", "pf": 0, "pm": 900}, {"ja": "お髭B（鼻の下）", "zf": "鬍子除毛（B）", "zm": "鬍子除毛（B）", "g": "男", "k": "ひげ 髭 ヒゲ かお 顔 はな 鼻 はなした 鼻下 くちひげ 口ひげ", "pf": 0, "pm": 600}, {"ja": "お髭C（あご）", "zf": "鬍子除毛（C）", "zm": "鬍子除毛（C）", "g": "男", "k": "ひげ 髭 ヒゲ かお 顔 あご 顎", "pf": 0, "pm": 600}, {"ja": "お髭D（あごの下〜のど仏）", "zf": "鬍子除毛（D）", "zm": "鬍子除毛（D）", "g": "男", "k": "ひげ 髭 ヒゲ かお 顔 あご 顎 のど 喉 のどぼとけ くび 首", "pf": 0, "pm": 900}, {"ja": "口周り", "zf": "嘴巴周圍除毛", "zm": "嘴巴周圍除毛", "g": "女", "k": "くち 口 くちまわり 口周り はなした 鼻下 かお 顔", "pf": 300, "pm": 0}, {"ja": "全身", "zf": "全身除毛", "zm": "全身除毛", "g": "", "k": "ぜんしん 全身", "pf": 5500, "pm": 6600}];</script><script>
+let S = { setup:null, oth:{} };
+const V = () => document.getElementById('view');
+const yen = n => Number(n||0).toLocaleString('ja-JP') + '元';
+const esc = t => String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+function devMe(){ return true; }
+function othReady(){ const b = document.getElementById('okbtn'); if(b) b.disabled = !(String(S.oth.on||'').trim() || ocRaw()); }
+function otherHandDraw(){ draw(); }
+function partCandOn(){ return devMe() && (typeof PART_CANDS !== 'undefined') && PART_CANDS.length > 0; }
+function ocKana(s){ return String(s||'').toLowerCase().replace(/[ァ-ヶ]/g, ch=>String.fromCharCode(ch.charCodeAt(0)-0x60)).replace(/\s+/g,''); }
+/* 候補に出すか＝探す言葉か部位の名前が、打った文字で「始まる」物だけ（2026-11-19 まるちゃん「うと入れたら乳輪周りが出てきた」
+   ＝前は言葉の途中に入っていても出していた＝「にゅうりん」の「う」で乳輪周りが出た）。
+   漢字を打った時だけ、名前の途中に入っている物も出す（「背中」で「背中上半分」、「全部」で「腕全部」など）。 */
+function ocHit(x, q){
+  const label = ocKana(x.ja), kanji = /[^ぁ-ゟa-z0-9]/.test(q);
+  if(label.startsWith(q) || (kanji && label.includes(q))) return true;
+  return String(x.k).split(' ').some(w=>ocKana(w).startsWith(q));
+}
+function ocZh(x){ return (S.setup && S.setup.gender === '男') ? x.zm : x.zf; }
+/* ★2026-12-06 まるちゃん「台湾人のお客様のときだけ中国語を出し、日本人のお客様のときは日本語だけにする」
+   ＝紙が中国語になる方（台湾の方）だけ、候補の横と下の枠に中国語を出す。日本人の方は日本語だけ。 */
+function ocTw(){ return !!(S.setup && S.setup.lang === 'zh'); }
+function partCandHtml(){
+  return `<div class="muted"><span class="nw">施術内容（部位の名前を入力すると</span><wbr><span class="nw">候補が出ます）</span></div>
+      <input class="inp" id="on" placeholder="例）うで・せなか・ひざ" autocomplete="off" value="${esc(S.oth.typed||'')}"
+        oninput="S.oth.typed=this.value;ocFind()" onkeydown="if(event.key==='Enter'){event.preventDefault();ocClose();this.blur();}"
+        onblur="setTimeout(()=>{ if(document.activeElement!==this) ocClose(); }, 250)">
+      <div class="occand" id="occand" style="display:none"></div>
+      <div class="ocpicked" id="ocpicked"></div>
+      <div class="oczh" id="oczh" style="display:none"><div class="l">台湾の方の証明書に出る中国語</div><div class="v" id="oczhv"></div>
+        <div class="l" id="oczhfree" style="display:none;margin-top:4px">料金表に無い部位は、入力した文字のまま証明書に出ます</div></div>`;
+}
+function ocFind(){
+  const q = ocKana((document.getElementById('on')||{}).value), box = document.getElementById('occand');
+  if(!box) return;
+  if(!q){ box.style.display = 'none'; box.innerHTML = ''; return; }
+  const g = (S.setup && S.setup.gender) || '';
+  const picked = (S.oth.picks||[]).map(x=>x.ja);
+  const hit = PART_CANDS.map((x,i)=>[x,i]).filter(([x])=> (!x.g || !g || x.g === g) && !picked.includes(x.ja)
+    && ocHit(x, q));
+  box.style.display = '';
+  box.innerHTML = hit.length
+    ? hit.slice(0, 8).map(([x,i])=>`<button type="button" onclick="ocPick(${i})"><span class="j">${x.ja}</span>${ocTw() ? `<span class="z">${ocZh(x)}</span>` : ''}</button>`).join('')
+    : '<div class="none">料金表に合う部位がありません</div>';
+  othReady();
+}
+/* ★2026-12-06 まるちゃん「これ自分で入力するだけはできないの？？自分で入力するだけの人もいるでしょ」
+   →「なにもえらばないでENTERやつぎいったら、この一覧がきえればいいだけだろ？」
+   ＝候補を選ばずに Enter を押すか、ほかの欄へ移ると、候補の一覧が消えて、入力した文字がそのまま施術内容になる。
+   料金表に無いので1回の値段は入らない・台湾の方の紙には入力した文字のまま出る。「この内容でOK」で部位として確定する。 */
+function ocRaw(){ return String(S.oth.typed||'').trim().replace(/脱毛$/, '').trim(); }
+function ocOpen(){ const b = document.getElementById('occand'); return !!(b && b.style.display !== 'none'); }
+function ocClose(){ const b = document.getElementById('occand'); if(b){ b.style.display = 'none'; b.innerHTML = ''; } ocDraw(); }
+function ocFree(){
+  const raw = ocRaw(); if(!raw) return false;
+  S.oth.picks = (S.oth.picks||[]).concat([{ja:raw, zh:raw, p:0, free:true}]);
+  S.oth.typed = '';
+  ocAutoUnit();
+  return true;
+}
+function ocPick(i){
+  const x = PART_CANDS[i]; if(!x) return;
+  S.oth.picks = (S.oth.picks||[]).concat([{ja:x.ja, zh:ocZh(x), p:ocUnit(x)}]);
+  S.oth.typed = '';
+  if(ocAutoUnit()){ otherHandDraw(); }
+  const e = document.getElementById('on'); if(e){ e.value = ''; e.focus(); }
+  ocFind(); ocDraw();
+}
+function ocDrop(j){ (S.oth.picks||[]).splice(j, 1); if(ocAutoUnit()) otherHandDraw(); ocFind(); ocDraw(); }
+/* ★1回の値段を料金表から自動で入れる（2026-12-06 まるちゃん「1回の値段が自動で入るように」）。
+   値段＝料金表の「通常」の1回の値段（男女で違う）。部位を2つ以上選んだら合計。
+   料金表に値段が無い部位（V・I・O単体など）が1つでも入っていたら入れない（スタッフが入力）。
+   スタッフが自分で値段を入力した後は、上書きしない（自動で入れた値段のままの時だけ入れ直す）。 */
+function ocUnit(x){ return ((S.setup && S.setup.gender === '男') ? x.pm : x.pf) || 0; }
+function ocAutoUnit(){
+  const o = S.oth, ps = o.picks || [];
+  const sum = (ps.length && ps.every(x=>x.p > 0)) ? ps.reduce((t,x)=>t + x.p, 0) : 0;
+  if(o.ou && o.ou !== o.ouAuto) return false;          // スタッフが入力した値段は触らない
+  if((o.ou||0) === sum && o.ouAuto === sum) return false;
+  o.ou = sum; o.ouAuto = sum;
+  return true;
+}
+function ocDraw(){
+  // 候補の一覧が閉じている時だけ、入力したままの文字も施術内容に入れる（入力の途中で中国語の枠がちらつかないように）
+  const raw = ocOpen() ? '' : ocRaw();
+  const ps = (S.oth.picks || []).concat(raw ? [{ja:raw, zh:raw, p:0, free:true, typed:true}] : []);
+  S.oth.on = ps.length ? ps.map(x=>x.ja).join('・') + '脱毛' : '';
+  S.oth.zh = ps.map(x=>x.zh).join('・');
+  const pk = document.getElementById('ocpicked'), zb = document.getElementById('oczh'), zv = document.getElementById('oczhv');
+  if(pk) pk.innerHTML = ps.filter(x=>!x.typed).map((x,j)=>`<span class="ocpk">${x.ja}<b onclick="ocDrop(${j})">✕</b></span>`).join('');
+  if(zb) zb.style.display = (ps.length && ocTw()) ? '' : 'none';
+  if(zv) zv.textContent = S.oth.zh;
+  const zf = document.getElementById('oczhfree'); if(zf) zf.style.display = ps.some(x=>x.free) ? '' : 'none';
+  othReady();
+}
+
+const PEOPLE = [
+  {k:'twf', ic:'🇹🇼', label:'台湾の方（女性）', lang:'zh', gender:'女'},
+  {k:'twm', ic:'🇹🇼', label:'台湾の方（男性）', lang:'zh', gender:'男'},
+  {k:'jpf', ic:'🇯🇵', label:'日本人の方（女性）', lang:'ja', gender:'女'},
+  {k:'jpm', ic:'🇯🇵', label:'日本人の方（男性）', lang:'ja', gender:'男'}];
+function goBack(){ if(S.setup) viewChoose(); }
+function viewChoose(){
+  S.setup = null;
+  document.getElementById('who').textContent = '';
+  V().innerHTML = `<div class="card warn"><div style="font-weight:900">練習用のページです</div>
+      <div class="muted" style="margin-top:4px">脱毛（手入力）の施術内容で、部位の候補が出る動きを試せます。入力した内容は保存・送信されません。</div></div>
+    <div class="sec">お客様を選択してください😊</div>` +
+    PEOPLE.map(p=>`<button class="big" onclick="start('${p.k}')"><span class="ic">${p.ic}</span><span class="lbl">${p.label}</span></button>`).join('');
+}
+function start(k){
+  const p = PEOPLE.find(x=>x.k===k);
+  S.setup = {lang:p.lang, gender:p.gender}; S.who = p.label;
+  S.oth = {on:'', zh:'', picks:[], ou:0, typed:''};
+  draw();
+  setTimeout(()=>{ const e = document.getElementById('on'); if(e) e.focus(); }, 50);
+}
+function draw(){
+  document.getElementById('who').textContent = '練習：' + S.who;
+  const o = S.oth;
+  V().innerHTML = `<div class="sec">脱毛（手入力）</div>
+    <div class="card">${partCandHtml()}
+      <div class="muted" style="margin-top:12px">1回の値段</div>
+      <div style="font-size:1.25rem;font-weight:900;margin-top:2px">${o.ou ? yen(o.ou) : '―'}</div>
+      <div class="muted" style="margin-top:2px">${o.ou ? `料金表の1回の値段${(o.picks||[]).length > 1 ? '（選んだ部位の合計）' : ''}です。` : '料金表に値段が無い部位は、スタッフが入力します。'}</div>
+    </div>
+    <button class="go" id="okbtn" onclick="okRenshu()">この内容でOK →</button>`;
+  ocDraw();
+}
+function okRenshu(){
+  if(ocRaw()) ocFree();
+  ocDraw();
+  const o = S.oth, tw = ocTw();
+  if(!String(o.on||'').trim()) return;
+  V().innerHTML = `<div class="sec">練習の結果</div>
+    <div class="card">
+      <div class="muted">施術内容</div><div style="font-size:1.2rem;font-weight:900">${esc(o.on)}</div>
+      ${tw ? `<div class="muted" style="margin-top:10px">台湾の方の証明書に出る中国語</div>
+        <div style="font-size:1.2rem;font-weight:900;color:#c2410c">${esc(o.zh)}</div>` : ''}
+      <div class="muted" style="margin-top:10px">1回の値段</div>
+      <div style="font-size:1.2rem;font-weight:900">${o.ou ? yen(o.ou) : '料金表に無いので、スタッフが入力します'}</div>
+      <div class="muted" style="margin-top:10px">練習用のページなので、ここまでです（保存・送信はしていません）。</div>
+    </div>
+    <button class="go" onclick="start('${PEOPLE.find(p=>p.label===S.who).k}')">もう一度入力する</button>
+    <button class="go" onclick="viewChoose()">ほかのお客様で試す</button>`;
+}
+viewChoose();
+</script></body></html>
