@@ -498,7 +498,7 @@ function ocTw(){ return !!(S.setup && S.setup.lang === 'zh'); }
 function partCandHtml(){
   return `<div class="muted"><span class="nw">施術内容（部位の名前を入力すると</span><wbr><span class="nw">候補が出ます）</span></div>
       <input class="inp" id="on" placeholder="例）うで・せなか・ひざ" autocomplete="off" value="${esc(S.oth.typed||'')}"
-        oninput="S.oth.typed=this.value;ocFind()" onkeydown="if(event.key==='Enter'){event.preventDefault();ocClose();this.blur();}"
+        oninput="S.oth.typed=this.value;ocFind()" onkeydown="if(event.key==='Enter' && !event.isComposing && event.keyCode!==229){event.preventDefault();ocClose();this.blur();}"
         onblur="setTimeout(()=>{ if(document.activeElement!==this) ocClose(); }, 250)">
       <div class="occand" id="occand" style="display:none"></div>
       <div class="ocpicked" id="ocpicked"></div>
@@ -523,6 +523,8 @@ function ocFind(){
    →「なにもえらばないでENTERやつぎいったら、この一覧がきえればいいだけだろ？」
    ＝候補を選ばずに Enter を押すか、ほかの欄へ移ると、候補の一覧が消えて、入力した文字がそのまま施術内容になる。
    料金表に無いので1回の値段は入らない・台湾の方の紙には入力した文字のまま出る。「この内容でOK」で部位として確定する。 */
+// ★2026-12-15 まるちゃんの画面で「腕」がそのまま部位になった＝「うで」を「腕」に変換して確定するEnterで一覧を閉じていた。
+//   変換を確定するEnter（入力中の文字がある間＝isComposing／keyCode 229）では閉じない。閉じるのは、確定したあとにもう一度押すEnterだけ。
 function ocRaw(){ return String(S.oth.typed||'').trim().replace(/脱毛$/, '').trim(); }
 function ocOpen(){ const b = document.getElementById('occand'); return !!(b && b.style.display !== 'none'); }
 function ocClose(){ const b = document.getElementById('occand'); if(b){ b.style.display = 'none'; b.innerHTML = ''; } ocDraw(); }
