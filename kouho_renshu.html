@@ -621,7 +621,10 @@ function okRenshu(){
       <div class="muted" style="margin-top:10px">練習用のページなので、ここまでです（保存・送信はしていません）。</div>
     </div>
     <button class="go" onclick="start('${PEOPLE.find(p=>p.label===S.who).k}')">もう一度入力する</button>
-    <button class="go" onclick="viewChoose()">ほかのお客様で試す</button>`;
+    ${FIXED ? '' : '<button class="go" onclick="viewChoose()">ほかのお客様で試す</button>'}`;
 }
-viewChoose();
+// ★2026-12-15 まるちゃん「台湾女性のだけ練習できればいいから　そのURLだして　いきなりその入力がめんがでればいい」
+//   ＝住所の後ろに ?p=twf（twm／jpf／jpm）を付けると、お客様を選ぶ画面を出さずに、その方の入力画面から始める。
+const FIXED = PEOPLE.some(x=>x.k===new URLSearchParams(location.search).get('p')) ? new URLSearchParams(location.search).get('p') : '';
+if(FIXED){ window.goBack = function(){ start(FIXED); }; start(FIXED); } else viewChoose();
 </script></body></html>
