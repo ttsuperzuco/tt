@@ -527,7 +527,7 @@ function ocFind(){
 //   変換を確定するEnter（入力中の文字がある間＝isComposing／keyCode 229）では閉じない。閉じるのは、確定したあとにもう一度押すEnterだけ。
 function ocRaw(){ return String(S.oth.typed||'').trim().replace(/脱毛$/, '').trim(); }
 function ocOpen(){ const b = document.getElementById('occand'); return !!(b && b.style.display !== 'none'); }
-function ocClose(){ const b = document.getElementById('occand'); if(b){ b.style.display = 'none'; b.innerHTML = ''; } ocDraw(); }
+function ocClose(){ const b = document.getElementById('occand'); if(b){ b.style.display = 'none'; b.innerHTML = ''; } if(ocAutoUnit()) otherHandDraw(); else ocDraw(); }
 function ocFree(){
   const raw = ocRaw(); if(!raw) return false;
   S.oth.picks = (S.oth.picks||[]).concat([{ja:raw, zh:raw, p:0, free:true}]);
@@ -549,9 +549,11 @@ function ocDrop(j){ (S.oth.picks||[]).splice(j, 1); if(ocAutoUnit()) otherHandDr
    料金表に値段が無い部位（V・I・O単体など）が1つでも入っていたら入れない（スタッフが入力）。
    スタッフが自分で値段を入力した後は、上書きしない（自動で入れた値段のままの時だけ入れ直す）。 */
 function ocUnit(x){ return ((S.setup && S.setup.gender === '男') ? x.pm : x.pf) || 0; }
+// ★2026-12-15 まるちゃん「最初のページの金額も　ー　にしたほうがいいのでは？」＝入力したままの文字（料金表に無い部位）が
+//   施術内容に入った時点で、自動の値段を空（－）に戻す。前は「この内容でOK」を押すまで料金表の部位だけの値段が出ていた。
 function ocAutoUnit(){
-  const o = S.oth, ps = o.picks || [];
-  const sum = (ps.length && ps.every(x=>x.p > 0)) ? ps.reduce((t,x)=>t + x.p, 0) : 0;
+  const o = S.oth, ps = o.picks || [], typed = !ocOpen() && !!ocRaw();
+  const sum = (ps.length && !typed && ps.every(x=>x.p > 0)) ? ps.reduce((t,x)=>t + x.p, 0) : 0;
   if(o.ou && o.ou !== o.ouAuto) return false;          // スタッフが入力した値段は触らない
   if((o.ou||0) === sum && o.ouAuto === sum) return false;
   o.ou = sum; o.ouAuto = sum;
