@@ -581,7 +581,7 @@ function ocCalc(ps){
   const inc = c => (male ? (c.incm || c.inc) : (c.incf || c.inc)) || [];
   const drop = [];
   for(const a of it){ const b = it.find(o=>o !== a && inc(o.c).includes(a.ja));
-    if(b){ drop.push(a.ja); notes.push(`${a.ja}は${b.ja}に含まれるので、値段に入れていません`); } }
+    if(b){ drop.push(a.ja); notes.push(`${a.ja}は${b.ja}に含まれるので、金額に含めていません`); } }
   it = it.filter(x=>!drop.includes(x.ja));
   for(const T of PART_CANDS){
     if(!T.core || (T.g && T.g !== (male ? '男' : '女'))) continue;
@@ -594,7 +594,7 @@ function ocCalc(ps){
   if(male){ const z = it.find(x=>x.c.am);
     if(z) for(const [pre, price] of z.c.am){ const hit = it.filter(x=>x !== z && x.ja.indexOf(pre) === 0);
       if(hit.length){ it = it.filter(x=>!hit.includes(x)).concat([{ja:pre, p:price, c:{}}]);
-        notes.push(`全身に${hit.map(x=>x.ja).join('・')}を足す値段（${yen(price)}）にしました`); } } }
+        notes.push(`全身に${hit.map(x=>x.ja).join("・")}を追加する値段（${yen(price)}）にしました`); } } }
   if(it.filter(x=>!x.c.opt).length > 1) it = it.map(x=>{ const w = male ? x.c.wm : x.c.wf;
     if(w && w < x.p){ notes.push(`${x.ja}は、ほかの部位と一緒の値段（${yen(w)}）にしました`); return Object.assign({}, x, {p:w}); }
     return x; });
