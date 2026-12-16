@@ -24732,15 +24732,23 @@ function kyakuStatScript_(C) {
     for (var k in o) { if (o[k] && typeof o[k] === 'object') { var r = findRow(o[k]); if (r) return r; } }
     return null;
   }
+  // ★2026-12-16 まるちゃんの画面で「記録に時間がかかっています」：パソコン版の窓は登録したスマホではないので、窓口から
+  //   monitor.json を読むと断られ、記録が30秒で終わっていても気付けなかった（前回の結果も出なかった）。
+  //   → パソコン版の窓では、窓の道（その機械の monitor.json の同じ行）で読む。スマホは今までどおり。
   function loadLast() {
-    jsonp({ action: 'data', key: C.key, name: 'monitor.json', device: dev_() }, function (r) {
-      var row = (r && !r.error) ? findRow(r) : null;
-      if (row && row.detail && onRow) onRow(String(row.detail));
-      if (!row || !row.detail || !last) return;
-      lastDetail = String(row.detail);
-      last.innerHTML = '<b>前回の結果（自動監視と同じ）</b>' + esc(row.detail).replace(/\n/g, '<br>');
-      last.style.display = 'block';
+    szPcApi_('kanshi_row', function (api) {
+      if (api) { api.kanshi_row(C.task).then(function (r) { gotRow(r && r.ok ? r : null); }, function () {}); return; }
+      jsonp({ action: 'data', key: C.key, name: 'monitor.json', device: dev_() }, function (r) {
+        gotRow((r && !r.error) ? findRow(r) : null);
+      });
     });
+  }
+  function gotRow(row) {
+    if (row && row.detail && onRow) onRow(String(row.detail));
+    if (!row || !row.detail || !last) return;
+    lastDetail = String(row.detail);
+    last.innerHTML = '<b>前回の結果（自動監視と同じ）</b>' + esc(row.detail).replace(/\n/g, '<br>');
+    last.style.display = 'block';
   }
   function fail(msg) { hide(); go.disabled = false; pop(msg || '依頼できませんでした。もう一度試してもらえると嬉しいです🙇'); }
   function finish(detail) {

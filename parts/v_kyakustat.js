@@ -53,14 +53,19 @@ function kyakuStatScript_(C) {
     return null;
   }
   function loadLast() {
-    jsonp({ action: 'data', key: C.key, name: 'monitor.json', device: dev_() }, function (r) {
-      var row = (r && !r.error) ? findRow(r) : null;
-      if (row && row.detail && onRow) onRow(String(row.detail));
-      if (!row || !row.detail || !last) return;
-      lastDetail = String(row.detail);
-      last.innerHTML = '<b>前回の結果（自動監視と同じ）</b>' + esc(row.detail).replace(/\n/g, '<br>');
-      last.style.display = 'block';
+    szPcApi_('kanshi_row', function (api) {
+      if (api) { api.kanshi_row(C.task).then(function (r) { gotRow(r && r.ok ? r : null); }, function () {}); return; }
+      jsonp({ action: 'data', key: C.key, name: 'monitor.json', device: dev_() }, function (r) {
+        gotRow((r && !r.error) ? findRow(r) : null);
+      });
     });
+  }
+  function gotRow(row) {
+    if (row && row.detail && onRow) onRow(String(row.detail));
+    if (!row || !row.detail || !last) return;
+    lastDetail = String(row.detail);
+    last.innerHTML = '<b>前回の結果（自動監視と同じ）</b>' + esc(row.detail).replace(/\n/g, '<br>');
+    last.style.display = 'block';
   }
   function fail(msg) { hide(); go.disabled = false; pop(msg || '依頼できませんでした。もう一度試してもらえると嬉しいです🙇'); }
   function finish(detail) {
