@@ -83,7 +83,6 @@ function yformScript_(C) {
     if (r.practice) {
       h += '<div class="yfprac"><span class="nw">いまは練習中です。</span><wbr><span class="nw">リンクはりゅうさんのLINEにだけ届きます。</span></div>';
     }
-    h += '<div class="yfmsg"><span class="nw">送る言葉は会話から自動で選択しています。</span><wbr><span class="nw">送る言葉のボタンを押してください😊</span></div>';
     h += '<button type="button" class="yfre" id="yfRe">🔄 最新の会話を表示する</button>';
     if (!L.length) {
       h += '<div class="yfnone"><span class="nw">最近3日に</span><wbr><span class="nw">お客様から届いた会話がありません。</span></div>';
