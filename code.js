@@ -17072,10 +17072,10 @@ var YFCSS_ =
   '.yfc .x{color:#475569;font-size:15px;font-weight:700;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}' +
   '.yfc .s{display:inline-block;background:#dcfce7;color:#166534;border-radius:8px;padding:2px 8px;font-size:13px;font-weight:900;margin-top:6px;}' +
   '.yfnone{background:#fff;color:#0f172a;border-radius:16px;padding:18px 16px;font-weight:800;font-size:17px;line-height:1.6;}' +
-  // ★2026-12-16 まるちゃん「日本語版をつくる」＝送る言葉を選ぶ（中文／日本語）。選んだ方が白
-  '.yflang{display:flex;gap:8px;margin:0 0 12px;}' +
-  '.yflang button{flex:1;border:2px solid rgba(255,255,255,.55);border-radius:14px;background:transparent;color:#fff;font:inherit;font-size:17px;font-weight:900;padding:11px 6px;cursor:pointer;white-space:nowrap;}' +
-  '.yflang button.on{background:#fff;color:#0f172a;border-color:#fff;}';
+  // ★2026-12-16 まるちゃん「日本語版をつくる」→「自動で選んで」＝お客様ごとに送る言葉（中文／日本語）を最初から選んでおく。選んだ方が濃い色・押して切り替え
+  '.yfl{display:flex;gap:6px;margin-top:8px;}' +
+  '.yfl span{flex:1;text-align:center;border:2px solid #cbd5e1;border-radius:10px;padding:6px 4px;font-size:15px;font-weight:900;color:#64748b;white-space:nowrap;}' +
+  '.yfl span.on{background:#0f172a;border-color:#0f172a;color:#fff;}';
 
 function yformScript_(C) {
   var $ = function (id) { return document.getElementById(id); };
@@ -17135,7 +17135,8 @@ function yformScript_(C) {
       sub();
     });
   }
-  var L = [], LANG = '', lastR = null;   // LANG＝''（中文）／'ja'（日本語）・2026-12-16
+  var L = [], OV = {}, lastR = null;   // 送る言葉＝''（中文）／'ja'（日本語）。OV＝スタッフが切り替えた方（会話ごと）・2026-12-16
+  function langOf(c) { return Object.prototype.hasOwnProperty.call(OV, c.c) ? OV[c.c] : (c.l || ''); }   // 受付係が会話から選んだ言葉（LINEの印→無ければ会話のかな）
   function sama(n) { return String(n || '').replace(/[\s　]*様$/, '') + '様'; }   // LINEの呼び名に元から「様」が付いている方がいる
   function draw(r) {
     lastR = r;
@@ -17144,8 +17145,7 @@ function yformScript_(C) {
     if (r.practice) {
       h += '<div class="yfprac"><span class="nw">いまは練習中です。</span><wbr><span class="nw">リンクはりゅうさんのLINEにだけ届きます。</span></div>';
     }
-    h += '<div class="yflang"><button type="button" data-l=""' + (LANG ? '' : ' class="on"') + '>🇹🇼 中文で送る</button>' +
-      '<button type="button" data-l="ja"' + (LANG === 'ja' ? ' class="on"' : '') + '>🇯🇵 日本語で送る</button></div>';
+    h += '<div class="yfmsg"><span class="nw">送る言葉は会話から自動で選択しています。</span><wbr><span class="nw">違う時は押して切り替えてください😊</span></div>';
     h += '<button type="button" class="yfre" id="yfRe">🔄 最新の会話を表示する</button>';
     if (!L.length) {
       h += '<div class="yfnone"><span class="nw">最近3日に</span><wbr><span class="nw">お客様から届いた会話がありません。</span></div>';
@@ -17155,7 +17155,9 @@ function yformScript_(C) {
       h += '<button type="button" class="yfc" data-i="' + i + '"><span class="w">' + esc(c.w) + '</span>' +
         '<div class="n">' + esc(sama(c.n)) + '</div>' +
         (c.x ? '<div class="x">' + esc(c.x) + '</div>' : '') +
-        (c.s ? '<span class="s">用紙を送信済み ' + esc(c.s) + '</span>' : '') + '</button>';
+        (c.s ? '<span class="s">用紙を送信済み ' + esc(c.s) + '</span>' : '') +
+        '<div class="yfl"><span data-l=""' + (langOf(c) ? '' : ' class="on"') + '>🇹🇼 中文で送る</span>' +
+        '<span data-l="ja"' + (langOf(c) === 'ja' ? ' class="on"' : '') + '>🇯🇵 日本語で送る</span></div></button>';
     }
     $('yfList').innerHTML = h;
     $('yfRe').addEventListener('click', load);
@@ -17169,7 +17171,7 @@ function yformScript_(C) {
   }
   function send(c) {
     var staff = (typeof SZSTAFF_ !== 'undefined') ? SZSTAFF_.auto() : '';
-    ask({ do: 'send', chat: c.c, staff: staff, lang: LANG }, '予約用紙のリンクを送信しています', function (err, r) {
+    ask({ do: 'send', chat: c.c, staff: staff, lang: langOf(c) }, '予約用紙のリンクを送信しています', function (err, r) {
       if (err) { warn(err); return; }
       if (!r || r.ok === false) { warn((r && r.error) || 'エラーが発生しました。りゅうさんに連絡してください🙇'); return; }
       if (typeof szOvShow_ === 'function') {
@@ -17180,12 +17182,12 @@ function yformScript_(C) {
     });
   }
   $('yfList').addEventListener('click', function (e) {
-    var lb = e.target.closest('.yflang button');
-    if (lb) { LANG = lb.getAttribute('data-l') || ''; if (lastR) draw(lastR); return; }
     var b = e.target.closest('button.yfc'); if (!b) return;
     var c = L[+b.getAttribute('data-i')]; if (!c) return;
+    var lb = e.target.closest('.yfl span');
+    if (lb) { OV[c.c] = lb.getAttribute('data-l') || ''; if (lastR) draw(lastR); return; }   // 言葉を押した時は切り替えるだけ（送らない）
     var again = c.s ? '\n（' + c.s + 'に送信済みです）' : '';
-    var q = sama(c.n) + 'に予約用紙のリンク（' + (LANG === 'ja' ? '日本語' : '中文') + '）を送信しますか？😊' + again;
+    var q = sama(c.n) + 'に予約用紙のリンク（' + (langOf(c) === 'ja' ? '日本語' : '中文') + '）を送信しますか？😊' + again;
     if (typeof szPopup_ === 'function') {
       szPopup_(q, { cancel: true, icon: '', onYes: function () { send(c); } });
     } else if (confirm(q)) { send(c); }
