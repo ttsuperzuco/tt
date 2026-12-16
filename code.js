@@ -17145,7 +17145,7 @@ function yformScript_(C) {
     if (r.practice) {
       h += '<div class="yfprac"><span class="nw">いまは練習中です。</span><wbr><span class="nw">リンクはりゅうさんのLINEにだけ届きます。</span></div>';
     }
-    h += '<div class="yfmsg"><span class="nw">送る言葉は会話から自動で選択しています。</span><wbr><span class="nw">違う時は押して切り替えてください😊</span></div>';
+    h += '<div class="yfmsg"><span class="nw">送る言葉は会話から自動で選択しています。</span><wbr><span class="nw">送る言葉のボタンを押してください😊</span></div>';
     h += '<button type="button" class="yfre" id="yfRe">🔄 最新の会話を表示する</button>';
     if (!L.length) {
       h += '<div class="yfnone"><span class="nw">最近3日に</span><wbr><span class="nw">お客様から届いた会話がありません。</span></div>';
@@ -17185,7 +17185,7 @@ function yformScript_(C) {
     var b = e.target.closest('button.yfc'); if (!b) return;
     var c = L[+b.getAttribute('data-i')]; if (!c) return;
     var lb = e.target.closest('.yfl span');
-    if (lb) { OV[c.c] = lb.getAttribute('data-l') || ''; if (lastR) draw(lastR); return; }   // 言葉を押した時は切り替えるだけ（送らない）
+    if (lb) { OV[c.c] = lb.getAttribute('data-l') || ''; if (lastR) draw(lastR); }   // 言葉を押した時＝その言葉に切り替えて送信の確認まで進む（2026-12-16 まるちゃん「送る手前まで」）
     var again = c.s ? '\n（' + c.s + 'に送信済みです）' : '';
     var q = sama(c.n) + 'に予約用紙のリンク（' + (langOf(c) === 'ja' ? '日本語' : '中文') + '）を送信しますか？😊' + again;
     if (typeof szPopup_ === 'function') {
