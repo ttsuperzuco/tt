@@ -17135,12 +17135,13 @@ function yformScript_(C) {
       sub();
     });
   }
-  var L = [], OV = {}, lastR = null;   // 送る言葉＝''（中文）／'ja'（日本語）。OV＝スタッフが切り替えた方（会話ごと）・2026-12-16
+  var L = [], OV = {}, lastR = null, MSG = null;   // MSG＝送る文（中文／日本語）・確認の時に見せる   // 送る言葉＝''（中文）／'ja'（日本語）。OV＝スタッフが切り替えた方（会話ごと）・2026-12-16
   function langOf(c) { return Object.prototype.hasOwnProperty.call(OV, c.c) ? OV[c.c] : (c.l || ''); }   // 受付係が会話から選んだ言葉（LINEの印→無ければ会話のかな）
   function sama(n) { return String(n || '').replace(/[\s　]*様$/, '') + '様'; }   // LINEの呼び名に元から「様」が付いている方がいる
   function draw(r) {
     lastR = r;
     L = r.chats || [];
+    MSG = r.msg || null;
     var h = '';
     if (r.practice) {
       h += '<div class="yfprac"><span class="nw">いまは練習中です。</span><wbr><span class="nw">リンクはりゅうさんのLINEにだけ届きます。</span></div>';
@@ -17188,7 +17189,13 @@ function yformScript_(C) {
     if (lb) { OV[c.c] = lb.getAttribute('data-l') || ''; if (lastR) draw(lastR); }   // 言葉を押した時＝その言葉に切り替えて送信の確認まで進む（2026-12-16 まるちゃん「送る手前まで」）
     var again = c.s ? '\n（' + c.s + 'に送信済みです）' : '';
     var q = sama(c.n) + 'に予約用紙のリンク（' + (langOf(c) === 'ja' ? '日本語' : '中文') + '）を送信しますか？😊' + again;
-    if (typeof szPopup_ === 'function') {
+    var body = MSG ? MSG[langOf(c)] : '';   // ★2026-12-16 まるちゃん「送られる文章もでる？」＝送る文そのものを確認に出す
+    if (typeof szPopup_ === 'function' && body) {
+      szPopup_('<div style="font-size:1.15rem;line-height:1.6;margin-bottom:10px;">' + esc(q).replace(/\n/g, '<br>') + '</div>' +
+        '<div style="text-align:left;background:#fff;color:#0f172a;border-radius:12px;padding:12px 14px;font-size:15px;font-weight:700;line-height:1.6;white-space:pre-wrap;word-break:break-word;">' + esc(body) + '</div>' +
+        '<div style="font-size:13px;font-weight:700;color:#cbd5e1;line-height:1.5;margin-top:8px;">リンクの●の部分は、送信時にお客様ごとに作られます。</div>',
+        { cancel: true, icon: '', isHtml: true, yesLabel: '送信する', onYes: function () { send(c); } });
+    } else if (typeof szPopup_ === 'function') {
       szPopup_(q, { cancel: true, icon: '', onYes: function () { send(c); } });
     } else if (confirm(q)) { send(c); }
   });
