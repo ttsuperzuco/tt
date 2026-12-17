@@ -95,6 +95,9 @@ var UBCSS_ =
   '.ubpay{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}' +
   '.ubpay button{border:2px solid #cbd5e1;background:#f8fafc;color:#0f172a;border-radius:10px;padding:10px 2px;font:inherit;font-size:14px;font-weight:900;cursor:pointer;}' +
   '.ubpay button.on{background:#2C7A99;border-color:#2C7A99;color:#fff;}' +
+  '.ubpay.ubpay2{grid-template-columns:repeat(2,1fr);}' +
+  '.ubtrf{display:inline-block;margin-right:6px;padding:1px 6px;border-radius:6px;background:#dbeafe;color:#1d4ed8;font-size:12px;font-weight:900;vertical-align:1px;}' +
+  '.ubtbl tr.ubtrsum td{font-size:13px;color:#1d4ed8;}' +
   '.ubdel{display:block;margin:8px 0 0 auto;background:none;border:0;color:#b91c1c;font:inherit;font-size:14px;font-weight:800;cursor:pointer;text-decoration:underline;}' +
   '.ubnone{color:#eaf6fb;font-weight:800;font-size:17px;text-align:center;margin:14px 0;}' +
   '.ubmenu{display:grid;grid-template-columns:1fr;gap:10px;margin:14px 0;}' +
@@ -333,14 +336,18 @@ function uriageBookScript_(C) {
       if (!O.length) o += '<tr><td colspan="4" class="ubnone">まだ行がありません</td></tr>';
       for (var q9 = 0; q9 < O.length; q9++) {
         var y9 = O[q9], sp9 = ubSplitLabel_(y9.label);
-        if (!y9._del && y9.amount != null) on++;
-        o += '<tr class="r' + (y9._pend ? ' pend' : '') + (y9._del ? ' del' : '') + (y9.amount == null ? ' vd' : '') + '" data-q="' + q9 + '">' +
+        if (!y9._del && (y9.amount != null || y9.transfer != null)) on++;
+        var tr9 = y9.amount == null && y9.transfer != null;
+        o += '<tr class="r' + (y9._pend ? ' pend' : '') + (y9._del ? ' del' : '') + (y9.amount == null && !tr9 ? ' vd' : '') + '" data-q="' + q9 + '">' +
           '<td class="cu e" data-c="J" data-p="cu">' + (sp9.num ? '<span class="nm">' + ubNameHtml_(sp9.name) + '</span><span class="sub">' + esc(sp9.num) + '</span>' : '') + '</td>' +
           '<td class="d e" data-c="J" data-p="dt">' + esc(sp9.rest) + '</td>' +
-          '<td class="n e" data-c="K">' + (y9.amount == null ? '' : Number(y9.amount).toLocaleString('ja-JP')) + '</td>' +
+          '<td class="n e" data-c="K">' + (tr9 ? '<span class="ubtrf">振込</span>' + Number(y9.transfer).toLocaleString('ja-JP')
+            : (y9.amount == null ? '' : Number(y9.amount).toLocaleString('ja-JP'))) + '</td>' +
           '<td class="xc"><button type="button" class="ubx" data-a="del" aria-label="削除">×</button></td></tr>';
       }
-      o += '</tbody><tfoot><tr><td colspan="2">合計（' + on + '件）</td><td class="n">' + (D.other_total == null ? '' : Number(D.other_total).toLocaleString('ja-JP')) + '</td><td></td></tr></tfoot></table></div>';
+      var tsum9 = 0; for (var t9 = 0; t9 < O.length; t9++) if (!O[t9]._del && O[t9].amount == null && O[t9].transfer != null) tsum9 += Number(O[t9].transfer);
+      o += '</tbody><tfoot>' + (tsum9 ? '<tr class="ubtrsum"><td colspan="2">うち振込（合計に含めない）</td><td class="n">' + tsum9.toLocaleString('ja-JP') + '</td><td></td></tr>' : '') +
+        '<tr><td colspan="2">合計（' + on + '件）</td><td class="n">' + (D.other_total == null ? '' : Number(D.other_total).toLocaleString('ja-JP')) + '</td><td></td></tr></tfoot></table></div>';
       $('ubOthers').innerHTML = o;
     }
     var V = D.invs || [];
@@ -871,14 +878,20 @@ function uriageBookScript_(C) {
   $('ubOthLabel').addEventListener('focus', OK2.close);
   $('ubOthName').addEventListener('focus', OK2.close);
   $('ubGoOther').addEventListener('click', function () {
-    $('ubOthLabel').value = ''; OW.reset(); OK2.set('num', ''); OK2.set('amt', ''); OK2.close(); show('ubOther');
+    $('ubOthLabel').value = ''; OW.reset(); OK2.set('num', ''); OK2.set('amt', ''); OK2.close(); othPay = '現金'; drawOthPay(); show('ubOther');
   });
+  var othPay = '現金';
+  function drawOthPay() {
+    $('ubOthPay').innerHTML = ['現金', '振込'].map(function (v) { return '<button type="button" data-v="' + v + '" class="' + (othPay === v ? 'on' : '') + '">' + v + '</button>'; }).join('');
+  }
+  $('ubOthPay').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; OK2.close(); othPay = b.getAttribute('data-v'); drawOthPay(); });
   $('ubOthGo').addEventListener('click', function () {
     var amt = OK2.get('amt'); OK2.close();
     var what = $('ubOthLabel').value.trim();
     if (!what || !amt) { popup('内容と金額を入力してください😊 （経費などはマイナス）'); return; }
     var who = (OK2.get('num') || '') + OW.send();
-    ask({ action: 'other', label: who ? who + '　' + what : what, amount: parseInt(amt, 10) }, 'その他を追加しています', function () { show('ubNoInv'); });
+    if (othPay === '振込' && parseInt(amt, 10) < 0) { popup('振込の金額はプラスで入力してください😊'); return; }
+    ask({ action: 'other', label: who ? who + '　' + what : what, amount: parseInt(amt, 10), pay: othPay }, 'その他を追加しています', function () { show('ubNoInv'); });
   });
   $('ubOthBack').addEventListener('click', function (e) { e.preventDefault(); show('ubNoInv'); });
 
@@ -1796,6 +1809,7 @@ function renderUriageBookPage_(base, staff, dev) {
           '<label>内容（例 プロセルアフターセラム）</label><input id="ubOthLabel">' +
           '<label>金額（売上は＋　経費は－　例：ティッシュ補充　-300元）</label><div class="ubrow"><div class="ubnumrow"><div class="ubbox" data-pk="amt" data-ph="押して入力"></div>' +
             '<button type="button" data-pok="amt" class="ubok" style="display:none">入力OK</button></div></div>' +
+          '<label>支払方法（振込は現金の合計に含めません）</label><div class="ubpay ubpay2" id="ubOthPay"></div>' +
         '</div>' +
         '<button type="button" class="exgo" id="ubOthGo">以上の内容で追加</button>' +
       '</div>' +
