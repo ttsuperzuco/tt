@@ -16117,6 +16117,9 @@ var HANBAICSS_ =
   '.hbmon button{background:#fff;color:#0f172a;border:0;border-radius:12px;padding:10px 14px;font:inherit;font-size:18px;font-weight:900;cursor:pointer;}' +
   '.hbmon button:disabled{opacity:.35;}' +
   '.hbmon div{color:#fff;text-align:center;font-weight:900;font-size:22px;}' +
+  '.hbleft{background:#ecfccb;color:#1a2e05;border:2px solid #65a30d;border-radius:14px;padding:10px 14px;margin:0 0 10px;font-weight:900;font-size:18px;text-align:center;}' +
+  '.hbleft b{font-size:26px;margin:0 2px;}' +
+  '.hbleft small{display:block;font-size:13px;font-weight:700;color:#3f6212;margin-top:2px;}' +
   '.hbtot{background:#fff;color:#0f172a;border-radius:14px;padding:12px 14px;margin:0 0 10px;font-weight:900;font-size:18px;display:flex;justify-content:space-around;flex-wrap:wrap;gap:6px;}' +
   '.hbtbl{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.15);}' +
   '.hbtbl table{width:100%;border-collapse:collapse;table-layout:fixed;color:#0f172a;font-size:15px;}' +
@@ -16720,7 +16723,12 @@ function hanbaiScript_(C) {
     $('hbSrcSeg').style.display = (LC === 'TW' && P.shopee) ? '' : 'none';   // ★グミ茶は蝦皮で売っていない＝切り替えを出さない
     var one = LC === 'TW' && SRC.shop !== SRC.shopee;
     var tt = (one && d.by) ? d.by[SRC.shop ? 'shop' : 'shopee'] : d;
-    var h = '<div class="hbtot"><span>' + tt.count + '件</span><span>' + tt.total_qty + U +
+    // ★2026-12-18 まるちゃん「「残り〇袋」を表示する」＝お店の在庫の残り（台湾の表の上だけ・在庫を入れた品物だけ）。
+    //   在庫の数（グミ茶は最初の110袋）から、その後のお店の売上とプレゼントを引いた数。計算は受付係（月に関係なく全部で数える）。
+    var lf = all.left;
+    var h = (LC === 'TW' && lf) ? '<div class="hbleft">お店の在庫　残り<b>' + lf.left + '</b>' + U +
+      '<small>（在庫' + lf.base + U + ' − 売上' + lf.sold + U + ' − 🎁' + lf.gift + U + '）</small></div>' : '';
+    h += '<div class="hbtot"><span>' + tt.count + '件</span><span>' + tt.total_qty + U +
       (tt.total_gift ? '（🎁' + tt.total_gift + U + '）' : '') + '</span><span>' + yen(tt.total_amount) + u + '</span></div>';
     var shown = [];
     for (var j0 = 0; j0 < (d.rows || []).length; j0++) {
