@@ -3046,12 +3046,13 @@ function uriageBody_(d, dev) {
     return '<tr' + (mark ? ' class="sat"' : '') + '><td>' + esc_(x.date) + wd + '</td><td class="num">' + comma_(x.total) + '</td></tr>';
   }).join('');
   var noteBox = d.note ? '<div class="unote">' + esc_(d.note) + '</div>' : '';
+  function uOth(n) { return n ? '<div class="uoth">（うち発票なし ' + comma_(n) + '元）</div>' : ''; }
 
   return '' +
   noteBox +
   '<div class="ucards">' +
-    '<div class="ucard"><div class="ul">今日の売上</div><div class="uv">' + esc_(today) + '</div></div>' +
-    '<div class="ucard"><div class="ul">' + esc_(monthLabel) + '</div><div class="uv">' + esc_(cum) + '</div></div>' +
+    '<div class="ucard"><div class="ul">今日の売上</div><div class="uv">' + esc_(today) + '</div>' + uOth(d.today_total ? d.today_other : 0) + '</div>' +
+    '<div class="ucard"><div class="ul">' + esc_(monthLabel) + '</div><div class="uv">' + esc_(cum) + '</div>' + uOth(d.other_cumulative) + '</div>' +
   '</div>' +
   '<button type="button" id="uperbtn" class="uperbtn">📅 各営業日の売上</button>' +
   '<div id="uperpanel" class="uperpanel" hidden>' +
@@ -3178,6 +3179,7 @@ var URIAGECSS_ =
 '  .ucard { flex:1; background:var(--card); border:1px solid var(--line); border-radius:16px;' +
 '    padding:16px 14px; text-align:center; box-shadow:0 4px 12px rgba(0,0,0,.06); }' +
 '  .ucard .ul { font-size:1.05rem; color:var(--sub); font-weight:700; }' +
+'  .ucard .uoth { font-size:.95rem; color:var(--sub); font-weight:700; margin-top:4px; white-space:nowrap; }' +
 '  .ucard .uv { font-size:2.1rem; font-weight:900; color:var(--ink); margin-top:6px;' +
 '    font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; }' +
 '  .ubtn { display:block; width:100%; margin-top:16px; font-size:1.15rem; font-weight:800;' +
