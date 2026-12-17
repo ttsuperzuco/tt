@@ -1,5 +1,5 @@
 // ★機械が作ったファイル（.githooks/zuko_split.py）。手で直さない＝直すのは code.js。
-// この画面だけで使う部品：hanbai、procstock
+// この画面だけで使う部品：gumicha、hanbai、procstock
 var PROCSTOCKCSS_ =
   '.ps{width:100%;box-sizing:border-box;max-width:560px;margin:0 auto;padding:0 6px 60px;text-align:left;}' +
   '.psstep{color:#eaf6fb;font-weight:800;letter-spacing:.06em;font-size:16px;margin:4px 4px 6px;}' +

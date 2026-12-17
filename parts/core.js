@@ -198,6 +198,9 @@ function doGet(e) {
   } else if (view === 'hanbai') {
     title = 'No31 販売管理';                                 
     html = renderHanbaiPage_(base, staff, dev);
+  } else if (view === 'gumicha') {
+    title = 'グミ茶 販売管理';                               
+    html = renderHanbaiPage_(base, staff, dev, 'gumicha');
   } else if (view === 'procamp') {
     title = 'プロセル頭キャリスト';                     
     html = renderProcampPage_({ error: 'スーパーズコのアプリから開いてください😊' }, {}, base, staff, dev);
@@ -855,6 +858,7 @@ var DEFAULT_TILE_SETTINGS_ = {
   procstock:  { exec: false, staff: false },
   uriagebook: { exec: false, staff: false },
   hanbai:     { exec: true, staff: true },
+  gumicha:    { exec: false, staff: false },
   hachimitsu: { exec: false, staff: false },
   threads:    { exec: false, staff: false },
   insta:      { exec: false, staff: false },
@@ -871,7 +875,7 @@ var DEFAULT_TILE_SETTINGS_ = {
   browlash:   { exec: false, staff: false },
   manual:     { exec: false, staff: false }
 };
-var DEFAULT_TILE_ORDER_ = ['conflict', 'lt', 'uriage', 'unanswered', 'akijikan', 'links', 'ttapp', 'rireki', 'kanshi', 'zenjitsu', 'cost', 'koukoku', 'bcast', 'yoyaku', 'procell', 'pcstatus', 'sejutsugo', 'sgline', 'kizon', 'timetree', 'shophist', 'procstock', 'hanbai', 'no31review', 'telsearch', 'yform', 'hachimitsu', 'threads', 'insta', 'facebook', 'mita', 'uriagebook', 'shomeisho', 'foldertest', 'wifiman', 'manual', 'shomeiman', 'ubman', 'linereply', 'browlash', 'dokuritsu', 'claudeconn', 'kyakustat'];
+var DEFAULT_TILE_ORDER_ = ['conflict', 'lt', 'uriage', 'unanswered', 'akijikan', 'links', 'ttapp', 'rireki', 'kanshi', 'zenjitsu', 'cost', 'koukoku', 'bcast', 'yoyaku', 'procell', 'pcstatus', 'sejutsugo', 'sgline', 'kizon', 'timetree', 'shophist', 'procstock', 'hanbai', 'gumicha', 'no31review', 'telsearch', 'yform', 'hachimitsu', 'threads', 'insta', 'facebook', 'mita', 'uriagebook', 'shomeisho', 'foldertest', 'wifiman', 'manual', 'shomeiman', 'ubman', 'linereply', 'browlash', 'dokuritsu', 'claudeconn', 'kyakustat'];
 function getTileSettings_() {
   try {
     var file = getTileSettingsFile_();
@@ -1667,6 +1671,7 @@ var TILE_DEFS_ = [
   { id: 'hanbai', cls: 'hanbai', view: 'hanbai',
     icon: '<span class="ticon">🛒</span>',
     iconDev: '<span class="ticon"><img alt="" src="https://ttsuperzuco.github.io/tt/icons/hanbai-192.png"></span>', label: 'No31\n販売管理' },
+  { id: 'gumicha', cls: 'gumicha', view: 'gumicha', icon: '<span class="ticon">🍵</span>', label: 'グミ茶\n販売管理' },
   { id: 'hachimitsu', cls: 'hachimitsu', view: 'hachimitsu',
     icon: '<span class="ticon"><img alt="" src="https://ttsuperzuco.github.io/tt/icons/hachimitsu-192.png?v=2"></span>',
     iconDev: '<span class="ticon"><img alt="" src="https://ttsuperzuco.github.io/tt/icons/hachimitsu-kuro-192.png?v=2"></span>', label: 'ハチミツ\nちゃん' },
@@ -2005,8 +2010,8 @@ function homeFolderBoot_(OPT) {
     { k: 'd1', d: true, f: '施術直後', items: ['sejutsugo', 'sgline', 'shomeisho'] },
     { k: 'd2', d: true, f: 'SNS', items: ['insta', 'threads', 'hachimitsu', 'facebook', 'timetree'] },
     { k: 'd3', d: true, f: '予約系', items: ['yoyaku', 'akijikan', 'ttapp', 'lt', 'conflict'] },
-    { k: 'd4', d: true, f: '在庫売上\n管理', items: ['procstock', 'hanbai', 'no31review', 'uriage', 'uriagebook'] },   
-    { k: 'd6', d: true, f: 'お客様系', items: ['rireki', 'links', 'unanswered', 'telsearch', 'yform'] },   
+    { k: 'd4', d: true, f: '在庫売上\n管理', items: ['procstock', 'hanbai', 'gumicha', 'no31review', 'uriage', 'uriagebook'] },   
+    { k: 'd6', d: true, f: 'お客様系', items: ['rireki', 'links', 'unanswered', 'telsearch'] },
     { k: 'd8', d: true, f: 'スタッフ系', items: ['manual'] },
     { k: 'd5', d: true, f: 'お知らせ\n＆配信', items: ['zenjitsu', 'mita', 'bcast'] },
     { k: 'd7', d: true, f: 'マニュアル', items: ['linereply', 'browlash', 'shomeiman', 'ubman'] }];
@@ -2018,8 +2023,8 @@ function homeFolderBoot_(OPT) {
     { to: 'd7', id: 'linereply' },   
     { to: 'd7', id: 'browlash' },   
     { to: 'd4', id: 'no31review' },   
-    { to: 'd6', id: 'telsearch' },   
-    { to: 'd6', id: 'yform' }];   
+    { to: 'd4', id: 'gumicha' },   
+    { to: 'd6', id: 'telsearch' }];   
   if (OPT.start) { START = OPT.start; MOVES = []; }
   var PALETTE = ['#f97316', '#ec4899', '#22c55e', '#eab308', '#3b82f6', '#a855f7', '#14b8a6', '#ef4444', '#84cc16', '#06b6d4'];
   var group = document.querySelector(OPT.group || '#group-jitsumu');
@@ -3343,6 +3348,7 @@ try { if (typeof localStorage !== 'undefined' && typeof document !== 'undefined'
 
 
 
+
 function renderPcStatus_(base, staff, dev) {
   try {
     return renderPcStatusPage_(
@@ -3843,6 +3849,7 @@ var HOMECSS_ =
 '  .tile.linereply::before { background:#06c755; }' +   
 '  .tile.browlash::before { background:#a855f7; }' +   
 '  .tile.hanbai::before { background:#0e7490; }' +
+'  .tile.gumicha::before { background:#65a30d; }' +
 '  .tile:active { transform:translateY(2px); box-shadow:0 3px 10px rgba(0,0,0,.10); }' +
 '  @media (hover:hover){ .tile:hover { transform:translateY(-2px); box-shadow:0 12px 28px rgba(0,0,0,.12); } }' +
 '  .ticon { flex:none; width:36px; height:36px; border-radius:9px; font-size:21px;' +
@@ -3876,6 +3883,7 @@ var HOMECSS_ =
 '  .tile.linereply .ticon { background:rgba(6,199,85,.16); }' +
 '  .tile.browlash .ticon { background:rgba(168,85,247,.16); }' +
 '  .tile.hanbai .ticon { background:rgba(14,116,144,.16); }' +
+'  .tile.gumicha .ticon { background:rgba(101,163,13,.16); }' +
 '  .lt2 { display:flex; flex-direction:column; align-items:center; justify-content:center;' +
 '    gap:1px; width:100%; height:100%; }' +
 '  .lt2 svg { height:16px; width:16px; flex:none; }' +
