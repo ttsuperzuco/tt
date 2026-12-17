@@ -12741,6 +12741,9 @@ var UBCSS_ =
   '.ubpay button.on{background:#f59e0b;border-color:#b45309;color:#0f172a;box-shadow:0 0 0 2px #fff inset;}' +
   '.ubpay button.on::before{content:"✓ ";}' +
   '.ubpay.ubpay2{grid-template-columns:repeat(2,1fr);}' +
+  '.ubquick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 8px;}' +
+  '.ubquick button{border:2px solid #cbd5e1;background:#f8fafc;color:#0f172a;border-radius:10px;padding:8px 2px;font:inherit;font-size:14px;font-weight:900;cursor:pointer;line-height:1.25;word-break:keep-all;}' +
+  '.ubquick button small{display:block;font-size:12px;font-weight:700;color:#475569;}' +
   '.ubtrf{display:inline-block;margin-right:6px;padding:1px 6px;border-radius:6px;background:#dbeafe;color:#1d4ed8;font-size:12px;font-weight:900;vertical-align:1px;}' +
   '.ubtrnote{font-size:12px;font-weight:700;color:#1d4ed8;white-space:nowrap;}' +
   '.ubdel{display:block;margin:8px 0 0 auto;background:none;border:0;color:#b91c1c;font:inherit;font-size:14px;font-weight:800;cursor:pointer;text-decoration:underline;}' +
@@ -13741,6 +13744,22 @@ function uriageBookScript_(C) {
     ask({ action: 'other', label: who ? who + '　' + what : what, amount: parseInt(amt, 10), pay: othPay }, 'その他を追加しています', function () { show('ubNoInv'); });
   });
   $('ubOthBack').addEventListener('click', function (e) { e.preventDefault(); show('ubNoInv'); });
+  // ★2026-12-18 まるちゃん「推奨どおりで作って」＝よく使う項目のボタン（9〜12月の発票なし165行の多い順）。
+  //   金額は帳簿で実際に入力されてきた金額（料金表に無い物もあるため）。金額が毎回違う物は空にして数字ボタンを開く。
+  //   書き方をそろえる＝グミ茶・ホホバの自動記録が名前で読むため（過去の帳簿は書き換えない）。
+  var OTH_QUICK = [['新規剃毛代', '500'], ['既存剃毛代', '300'], ['ホホバ', '1980'], ['グミ茶', '390'],
+    ['プロセルアフターセラム', '500'], ['デザイン眉', ''], ['経費', '-500'], ['経費', '-1000'], ['経費', '-']];
+  $('ubOthQuick').innerHTML = OTH_QUICK.map(function (q, i) {
+    var a = q[1] === '-' ? '（金額入力）' : q[1] ? (q[1].charAt(0) === '-' ? '−' + comma_(q[1].slice(1)) : comma_(q[1])) + '元' : '（金額入力）';
+    return '<button type="button" data-i="' + i + '">' + esc(q[0]) + '<small>' + a + '</small></button>';
+  }).join('');
+  $('ubOthQuick').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var q = OTH_QUICK[+b.getAttribute('data-i')];
+    $('ubOthLabel').value = q[0];
+    OK2.set('amt', q[1]);
+    if (q[1] === '' || q[1] === '-') OK2.open('amt'); else OK2.close();
+  });
 
   // ── 小銭とお札（数字ボタンで入れる） ──
   var CK = ['c100', 'c50', 'c10', 'c5', 'c1', 'bills'];
@@ -14771,7 +14790,8 @@ function renderUriageBookPage_(base, staff, dev) {
             '<button type="button" data-pok="num" class="ubok" style="display:none">入力OK</button></div></div>' +
           '<label>氏名（未記入可）</label><div class="ubnamerow"><input id="ubOthName"><span class="ubu">様</span></div>' +
             '<div class="ubnf" id="ubOthNameMsg" style="display:none">該当する顧客が存在しません</div>' +
-          '<label>内容（例 プロセルアフターセラム）</label><input id="ubOthLabel">' +
+          // ★2026-12-18 まるちゃん「よく使う項目は選択できるようにしたら？」＝押すと内容と金額が入る（手入力もそのまま使える）。
+          '<label>内容（よく使う物は下のボタン・ほかは手入力）</label><div class="ubquick" id="ubOthQuick"></div><input id="ubOthLabel">' +
           '<label>金額（売上は＋　経費は－　例：ティッシュ補充　-300元）</label><div class="ubrow"><div class="ubnumrow"><div class="ubbox" data-pk="amt" data-ph="押して入力"></div>' +
             '<button type="button" data-pok="amt" class="ubok" style="display:none">入力OK</button></div></div>' +
           '<label>支払方法（振込は現金の合計に含めません）</label><div class="ubpay ubpay2" id="ubOthPay"></div>' +
