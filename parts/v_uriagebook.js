@@ -94,7 +94,8 @@ var UBCSS_ =
   '.ubpick .x{display:block;width:100%;margin-top:12px;background:#f1f5f9;border:0;border-radius:10px;padding:12px;font:inherit;font-size:16px;font-weight:800;color:#0f172a;cursor:pointer;}' +
   '.ubpay{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}' +
   '.ubpay button{border:2px solid #cbd5e1;background:#f8fafc;color:#0f172a;border-radius:10px;padding:10px 2px;font:inherit;font-size:14px;font-weight:900;cursor:pointer;}' +
-  '.ubpay button.on{background:#2C7A99;border-color:#2C7A99;color:#fff;}' +
+  '.ubpay button.on{background:#f59e0b;border-color:#b45309;color:#0f172a;box-shadow:0 0 0 2px #fff inset;}' +
+  '.ubpay button.on::before{content:"✓ ";}' +
   '.ubpay.ubpay2{grid-template-columns:repeat(2,1fr);}' +
   '.ubtrf{display:inline-block;margin-right:6px;padding:1px 6px;border-radius:6px;background:#dbeafe;color:#1d4ed8;font-size:12px;font-weight:900;vertical-align:1px;}' +
   '.ubtrnote{font-size:12px;font-weight:700;color:#1d4ed8;white-space:nowrap;}' +
