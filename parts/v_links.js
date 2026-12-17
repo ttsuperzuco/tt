@@ -96,10 +96,14 @@ function lkImgScript_(base) {
     '[].slice.call(document.querySelectorAll(".lkgotopics")).forEach(function(b){b.addEventListener("click",function(){var k=b.getAttribute("data-k");showUrl();showTopics(k);' +
       'var only=tbtns.filter(function(x){return x.getAttribute("data-k")===k;});oneDirect=only.length===1;if(oneDirect)openTopic(+only[0].getAttribute("data-t"));});});' +
     'if(goImg)goImg.addEventListener("click",openImg);' +
+    'var fromTopic=false;' +
+    '[].slice.call(document.querySelectorAll(".lkimgurl")).forEach(function(b){b.addEventListener("click",function(){' +
+      'fromTopic=true;showImg();renderImage({url:b.getAttribute("data-img"),label:b.getAttribute("data-label")});window.scrollTo(0,0);});});' +
     'loadImages();' +   
 
     'if(urlBack)urlBack.addEventListener("click",function(){if(curTopic>=0&&!oneDirect){showTopics();}else{oneDirect=false;showHub();}});' +
     'if(imgBack)imgBack.addEventListener("click",function(){' +
+      'if(fromTopic){fromTopic=false;level="cats";showUrl();window.scrollTo(0,0);return;}' +
       'if(level==="image"){renderItems(curCat);}else if(level==="items"){if(curCat&&curCat.group){renderGroup(curCat.group);}else{renderCats();}}' +
       'else if(level==="group"){renderCats();}else{showHub();}' +
     '});' +
@@ -148,9 +152,11 @@ function lkImgScript_(base) {
 }
 function lkTopicBlock_(topic) {
   var links = topic.links || [];
-  var btns = links.map(lkLinkBtn_).join('');
+  var btns = links.map(function (l) { return lkLinkBtn_(l, topic.name); }).join('');
   var nText = links.filter(function (l) { return lkHasText_(l.url); }).length;
-  var hint = nText === 0 ? '言語を選ぶとURLがコピーされます'
+  var nImg = links.filter(function (l) { return !!lkImageOnly_(l.url); }).length;
+  var hint = (nImg > 0 && nImg === links.length) ? '言語を選ぶと画像を送る画面が出ます'
+    : nText === 0 ? '言語を選ぶとURLがコピーされます'
     : nText === links.length ? '言語を選ぶと文章とURLがまとめてコピーされます'
     : '言語を選ぶとURL（または文章とURL）がコピーされます';
   return '<div class="lktopic" hidden>' +
@@ -162,8 +168,15 @@ function lkTopicBlock_(topic) {
 function lkHasText_(v) {
   return String(v == null ? '' : v).replace(/https?:\/\/[^\s"'<>]+/g, '').replace(/\s+/g, '') !== '';
 }
-function lkLinkBtn_(lk) {
+function lkImageOnly_(v) {
+  var raw = String(v == null ? '' : v);
+  if (lkHasText_(raw)) return '';
+  var urls = raw.match(/https?:\/\/[^\s"'<>]+/g) || [];
+  return (urls.length === 1 && /\.(jpe?g|png|webp|gif)(\?|$)/i.test(urls[0])) ? urls[0] : '';
+}
+function lkLinkBtn_(lk, topicName) {
   var raw = String(lk.url == null ? '' : lk.url);
+  var img = lkImageOnly_(raw);
   var data = esc_(raw).replace(/\r\n|\r|\n/g, '&#10;');
   var urls = raw.match(/https?:\/\/[^\s"'<>]+/g) || [];
   var hasText = lkHasText_(raw);
@@ -178,8 +191,11 @@ function lkLinkBtn_(lk) {
   var langHtml = lm
     ? '<span class="lklang">' + esc_(lm[1].replace(/\s+$/, '')) + '</span><span class="lklangsub">' + esc_(lm[2]) + '</span>'
     : '<span class="lklang">' + esc_(lk.lang || '') + '</span>';
+  var imgAttr = img
+    ? ' lkimgurl" data-img="' + esc_(img) + '" data-label="' + esc_((topicName || '') + '　' + (lk.lang || '')) + '"'
+    : '"';
   return '<div class="lkcell">' +
-    '<button type="button" class="lkbtn" data-url="' + data + '">' +
+    '<button type="button" class="lkbtn' + imgAttr + ' data-url="' + data + '">' +
       langHtml +
       '<span class="lkcopy"></span>' +
     '</button>' +
@@ -201,6 +217,7 @@ var LKSCRIPT_ =
 '  } else { done(fallbackCopy_(text)); }' +
 '}' +
 '[].slice.call(document.querySelectorAll(".lkbtn")).forEach(function(btn){' +
+'  if(btn.classList.contains("lkimgurl")) return;' +   
 '  btn.addEventListener("click", function(){' +
 '    var url=btn.getAttribute("data-url")||"";' +
 '    var label=btn.querySelector(".lkcopy");' +

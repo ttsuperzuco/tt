@@ -26728,10 +26728,15 @@ function lkImgScript_(base) {
     '[].slice.call(document.querySelectorAll(".lkgotopics")).forEach(function(b){b.addEventListener("click",function(){var k=b.getAttribute("data-k");showUrl();showTopics(k);' +
       'var only=tbtns.filter(function(x){return x.getAttribute("data-k")===k;});oneDirect=only.length===1;if(oneDirect)openTopic(+only[0].getAttribute("data-t"));});});' +
     'if(goImg)goImg.addEventListener("click",openImg);' +
+    // ★2026-12-17：案内の中の「画像1枚だけ」の言語ボタン＝画像の画面（コピー／保存／共有）を出す。戻るは元の案内へ。
+    'var fromTopic=false;' +
+    '[].slice.call(document.querySelectorAll(".lkimgurl")).forEach(function(b){b.addEventListener("click",function(){' +
+      'fromTopic=true;showImg();renderImage({url:b.getAttribute("data-img"),label:b.getAttribute("data-label")});window.scrollTo(0,0);});});' +
     'loadImages();' +   // ★各種LINKを開いた瞬間に裏で先読み（押した時にはもう手元にある＝速い・失敗しにくい）
 
     'if(urlBack)urlBack.addEventListener("click",function(){if(curTopic>=0&&!oneDirect){showTopics();}else{oneDirect=false;showHub();}});' +
     'if(imgBack)imgBack.addEventListener("click",function(){' +
+      'if(fromTopic){fromTopic=false;level="cats";showUrl();window.scrollTo(0,0);return;}' +
       'if(level==="image"){renderItems(curCat);}else if(level==="items"){if(curCat&&curCat.group){renderGroup(curCat.group);}else{renderCats();}}' +
       'else if(level==="group"){renderCats();}else{showHub();}' +
     '});' +
@@ -26784,10 +26789,14 @@ function lkImgScript_(base) {
 // 案内1件＝白い見出し（案内名）＋その下に言語ボタンを横並び（押すとURLをコピー）。
 function lkTopicBlock_(topic) {
   var links = topic.links || [];
-  var btns = links.map(lkLinkBtn_).join('');
+  var btns = links.map(function (l) { return lkLinkBtn_(l, topic.name); }).join('');
   // ★2026-09-16まるちゃん：中身がURLだけの案内と、文章＋URLの案内とで説明を変える。
   var nText = links.filter(function (l) { return lkHasText_(l.url); }).length;
-  var hint = nText === 0 ? '言語を選ぶとURLがコピーされます'
+  // ★2026-12-17（スタッフ「URLになってしまうので、画像で表示されるように」）：画像1枚だけの枠は、
+  //   URLをコピーせず「施術前＆後の画像」と同じ画面（コピー／保存／共有）を出す。
+  var nImg = links.filter(function (l) { return !!lkImageOnly_(l.url); }).length;
+  var hint = (nImg > 0 && nImg === links.length) ? '言語を選ぶと画像を送る画面が出ます'
+    : nText === 0 ? '言語を選ぶとURLがコピーされます'
     : nText === links.length ? '言語を選ぶと文章とURLがまとめてコピーされます'
     : '言語を選ぶとURL（または文章とURL）がコピーされます';
   return '<div class="lktopic" hidden>' +
@@ -26813,8 +26822,16 @@ function lkTopicBlock_(topic) {
 function lkHasText_(v) {
   return String(v == null ? '' : v).replace(/https?:\/\/[^\s"'<>]+/g, '').replace(/\s+/g, '') !== '';
 }
-function lkLinkBtn_(lk) {
+// 枠の中身が「画像のURL1本だけ」ならそのURLを返す（それ以外は空）。
+function lkImageOnly_(v) {
+  var raw = String(v == null ? '' : v);
+  if (lkHasText_(raw)) return '';
+  var urls = raw.match(/https?:\/\/[^\s"'<>]+/g) || [];
+  return (urls.length === 1 && /\.(jpe?g|png|webp|gif)(\?|$)/i.test(urls[0])) ? urls[0] : '';
+}
+function lkLinkBtn_(lk, topicName) {
   var raw = String(lk.url == null ? '' : lk.url);
+  var img = lkImageOnly_(raw);
   var data = esc_(raw).replace(/\r\n|\r|\n/g, '&#10;');
   var urls = raw.match(/https?:\/\/[^\s"'<>]+/g) || [];
   var hasText = lkHasText_(raw);
@@ -26831,8 +26848,11 @@ function lkLinkBtn_(lk) {
   var langHtml = lm
     ? '<span class="lklang">' + esc_(lm[1].replace(/\s+$/, '')) + '</span><span class="lklangsub">' + esc_(lm[2]) + '</span>'
     : '<span class="lklang">' + esc_(lk.lang || '') + '</span>';
+  var imgAttr = img
+    ? ' lkimgurl" data-img="' + esc_(img) + '" data-label="' + esc_((topicName || '') + '　' + (lk.lang || '')) + '"'
+    : '"';
   return '<div class="lkcell">' +
-    '<button type="button" class="lkbtn" data-url="' + data + '">' +
+    '<button type="button" class="lkbtn' + imgAttr + ' data-url="' + data + '">' +
       langHtml +
       '<span class="lkcopy"></span>' +
     '</button>' +
@@ -26857,6 +26877,7 @@ var LKSCRIPT_ =
 '  } else { done(fallbackCopy_(text)); }' +
 '}' +
 '[].slice.call(document.querySelectorAll(".lkbtn")).forEach(function(btn){' +
+'  if(btn.classList.contains("lkimgurl")) return;' +   // 画像だけの枠＝コピーしない（画像の画面を開く＝lkImgScript_）
 '  btn.addEventListener("click", function(){' +
 '    var url=btn.getAttribute("data-url")||"";' +
 '    var label=btn.querySelector(".lkcopy");' +
