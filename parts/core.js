@@ -1672,7 +1672,7 @@ var TILE_DEFS_ = [
     icon: '<span class="ticon">🛒</span>',
     iconDev: '<span class="ticon"><img alt="" src="https://ttsuperzuco.github.io/tt/icons/hanbai-192.png"></span>', label: 'No31\n販売管理' },
   { id: 'gumicha', cls: 'gumicha', view: 'gumicha', icon: '<span class="ticon">🍵</span>',
-    iconDev: '<span class="ticon"><img alt="" src="https://ttsuperzuco.github.io/tt/icons/gumicha-192.png"></span>', label: 'グミ茶\n販売管理' },
+    iconDev: '<span class="ticon"><img alt="" src="https://ttsuperzuco.github.io/tt/icons/gumicha-192.png?v=2"></span>', label: 'グミ茶\n販売管理' },
   { id: 'hachimitsu', cls: 'hachimitsu', view: 'hachimitsu',
     icon: '<span class="ticon"><img alt="" src="https://ttsuperzuco.github.io/tt/icons/hachimitsu-192.png?v=2"></span>',
     iconDev: '<span class="ticon"><img alt="" src="https://ttsuperzuco.github.io/tt/icons/hachimitsu-kuro-192.png?v=2"></span>', label: 'ハチミツ\nちゃん' },

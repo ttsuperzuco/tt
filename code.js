@@ -2293,11 +2293,11 @@ var TILE_DEFS_ = [
     iconDev: '<span class="ticon"><img alt="" src="https://ttsuperzuco.github.io/tt/icons/hanbai-192.png"></span>', label: 'No31\n販売管理' },
   // ★グミ茶 販売管理（2026-12-17 まるちゃん「グミ茶販売管理をつくりたい」・全部推奨でOK）＝No31 販売管理と同じ画面を品物グミ茶で開く
   //   （台湾販売入力・お店在庫入力・販売管理表の3つ。日本販売・蝦皮は無し）。記録は同じ hanbai.py（品物の印 product=gumicha）。
-  //   ★2026-12-17 まるちゃん「グミ茶のアイコンは、グミ茶の袋」＝お店で撮った外袋の写真（デスクトップ\グミ茶外袋お店で実物撮影）を
-  //   No31 販売管理と同じ形（こげ茶の地・細い白枠）にした絵。開発版の絵は iconDev（ほかのボタンと同じ＝全部そろってから公開）。
+  //   ★2026-12-17 まるちゃん「アイコン写真じゃなくて、これつかって」＝まるちゃんが渡した外袋の絵（台灣果蜜茶の丸い紋とGUMICHAの柄）を
+  //   正方形に切り出した物。開発版の絵は iconDev（ほかのボタンと同じ＝全部そろってから公開）。
   //   元絵＝PC版スーパーズコ\icons\グミ茶販売管理_アイコンの元絵.png。パソコン版の同じ絵＝PC版スーパーズコ\icons\gumicha-zuko-96.png。
   { id: 'gumicha', cls: 'gumicha', view: 'gumicha', icon: '<span class="ticon">🍵</span>',
-    iconDev: '<span class="ticon"><img alt="" src="https://ttsuperzuco.github.io/tt/icons/gumicha-192.png"></span>', label: 'グミ茶\n販売管理' },
+    iconDev: '<span class="ticon"><img alt="" src="https://ttsuperzuco.github.io/tt/icons/gumicha-192.png?v=2"></span>', label: 'グミ茶\n販売管理' },
   // ★🍯ハチミツちゃん（2026-11-11 まるちゃん決定）＝トマトさんの相談と画像作り（op=hachimitsu）。既定は開発者だけ（共通ルール16）。
   { id: 'hachimitsu', cls: 'hachimitsu', view: 'hachimitsu',
     // ★2026-11-12 まるちゃん選択＝黄色と黒のしまの角のあるタニシ（ぷっくり立体・icons/hachimitsu-192.png・パソコン版も同じ）。絵を替えたら ?v= の数字を上げる（スマホが前の絵を覚えているため）。
