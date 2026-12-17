@@ -4977,15 +4977,17 @@ function _kkNow_(n) {
       esc_(n.errors.join('／')) + '<wbr>（前に読めた分を出しています）</div>' : '') +
     '</div>';
   var pre = (n.prepaid || []).map(function (p) {
-    var warn = (p.days != null && p.days <= 3);
+    // ★2026-12-17 まるちゃん「エラーじゃないんだから知らせないで」＝なくなるとカードから自動で補充する口座（p.auto）は、日数も赤も出さない
+    var warn = (!p.auto && p.days != null && p.days <= 3);
     return '<tr><th>' + esc_(p.name) + '</th><td>' + num(p.balance) + '</td><td>' + num(p.day_budget) + '</td>' +
-      '<td' + (warn ? ' class="kkwarn"' : '') + '>' + (p.days != null ? 'あと約' + esc_(p.days) + '日' + (warn ? ' ⚠' : '') : '—') + '</td></tr>';
+      '<td' + (warn ? ' class="kkwarn"' : '') + '>' + (p.auto ? '<span class="kknw">自動で補充</span>' :
+        p.days != null ? 'あと約' + esc_(p.days) + '日' + (warn ? ' ⚠' : '') : '—') + '</td></tr>';
   }).join('');
   var prepaid = pre ? '<div class="kkcard">' +
     '<div class="kkmh">前払いの残り</div>' +
     '<table class="kkmt kknow"><thead><tr><th>口座</th><th>残り</th><th>予算/日</th><th>もつ日数</th></tr></thead>' +
     '<tbody>' + pre + '</tbody></table>' +
-    '<div class="kkleg kknb" style="text-align:left;">※残りが3日分を切ると<wbr>赤で出ます。<wbr>止まる前に<wbr>入金してください😊</div>' +
+    '<div class="kkleg kknb" style="text-align:left;">※残りが3日分を切ると<wbr>赤で出ます。<wbr>止まる前に<wbr>入金してください😊<br>※「自動で補充」の口座は、<wbr>残高がなくなると<wbr>カードから自動で<wbr>入金されます</div>' +
     '</div>' : '';
   return _kkGroups_(n) + places + prepaid;
 }
