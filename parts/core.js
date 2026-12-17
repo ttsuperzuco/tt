@@ -1671,7 +1671,8 @@ var TILE_DEFS_ = [
   { id: 'hanbai', cls: 'hanbai', view: 'hanbai',
     icon: '<span class="ticon">🛒</span>',
     iconDev: '<span class="ticon"><img alt="" src="https://ttsuperzuco.github.io/tt/icons/hanbai-192.png"></span>', label: 'No31\n販売管理' },
-  { id: 'gumicha', cls: 'gumicha', view: 'gumicha', icon: '<span class="ticon">🍵</span>', label: 'グミ茶\n販売管理' },
+  { id: 'gumicha', cls: 'gumicha', view: 'gumicha', icon: '<span class="ticon">🍵</span>',
+    iconDev: '<span class="ticon"><img alt="" src="https://ttsuperzuco.github.io/tt/icons/gumicha-192.png"></span>', label: 'グミ茶\n販売管理' },
   { id: 'hachimitsu', cls: 'hachimitsu', view: 'hachimitsu',
     icon: '<span class="ticon"><img alt="" src="https://ttsuperzuco.github.io/tt/icons/hachimitsu-192.png?v=2"></span>',
     iconDev: '<span class="ticon"><img alt="" src="https://ttsuperzuco.github.io/tt/icons/hachimitsu-kuro-192.png?v=2"></span>', label: 'ハチミツ\nちゃん' },
@@ -2010,7 +2011,7 @@ function homeFolderBoot_(OPT) {
     { k: 'd1', d: true, f: '施術直後', items: ['sejutsugo', 'sgline', 'shomeisho'] },
     { k: 'd2', d: true, f: 'SNS', items: ['insta', 'threads', 'hachimitsu', 'facebook', 'timetree'] },
     { k: 'd3', d: true, f: '予約系', items: ['yoyaku', 'akijikan', 'ttapp', 'lt', 'conflict'] },
-    { k: 'd4', d: true, f: '在庫売上\n管理', items: ['procstock', 'hanbai', 'gumicha', 'no31review', 'uriage', 'uriagebook'] },   
+    { k: 'd4', d: true, f: '在庫売上\n管理', items: ['gumicha', 'hanbai', 'procstock', 'no31review', 'uriage', 'uriagebook'] },   
     { k: 'd6', d: true, f: 'お客様系', items: ['rireki', 'links', 'unanswered', 'telsearch'] },
     { k: 'd8', d: true, f: 'スタッフ系', items: ['manual'] },
     { k: 'd5', d: true, f: 'お知らせ\n＆配信', items: ['zenjitsu', 'mita', 'bcast'] },
@@ -2144,6 +2145,13 @@ function homeFolderBoot_(OPT) {
       if (F.items.indexOf(L.id) < 0) F.items.push(L.id);
       seenDef[L.id] = 1;
     });
+    (function () {
+      var F4 = fold('d4'), mk = 'swap:d4:gumicha<procstock';
+      if (!F4 || F4.m.indexOf(mk) >= 0) return;
+      F4.m.push(mk);
+      var ip = F4.items.indexOf('procstock'), ig = F4.items.indexOf('gumicha');
+      if (ip >= 0 && ig >= 0 && ip < ig) { F4.items[ip] = 'gumicha'; F4.items[ig] = 'procstock'; }
+    })();
     (function () {
       var F6 = fold('d6'), F5 = fold('d5'), mk = 'swap:d6<d5';
       if (!F6 || !F5 || F6.m.indexOf(mk) >= 0) return;

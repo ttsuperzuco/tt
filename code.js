@@ -2293,8 +2293,11 @@ var TILE_DEFS_ = [
     iconDev: '<span class="ticon"><img alt="" src="https://ttsuperzuco.github.io/tt/icons/hanbai-192.png"></span>', label: 'No31\n販売管理' },
   // ★グミ茶 販売管理（2026-12-17 まるちゃん「グミ茶販売管理をつくりたい」・全部推奨でOK）＝No31 販売管理と同じ画面を品物グミ茶で開く
   //   （台湾販売入力・お店在庫入力・販売管理表の3つ。日本販売・蝦皮は無し）。記録は同じ hanbai.py（品物の印 product=gumicha）。
-  //   アイコンは仮に🍵（外袋の絵を使ったアイコンは後で作る）。
-  { id: 'gumicha', cls: 'gumicha', view: 'gumicha', icon: '<span class="ticon">🍵</span>', label: 'グミ茶\n販売管理' },
+  //   ★2026-12-17 まるちゃん「グミ茶のアイコンは、グミ茶の袋」＝お店で撮った外袋の写真（デスクトップ\グミ茶外袋お店で実物撮影）を
+  //   No31 販売管理と同じ形（こげ茶の地・細い白枠）にした絵。開発版の絵は iconDev（ほかのボタンと同じ＝全部そろってから公開）。
+  //   元絵＝PC版スーパーズコ\icons\グミ茶販売管理_アイコンの元絵.png。パソコン版の同じ絵＝PC版スーパーズコ\icons\gumicha-zuko-96.png。
+  { id: 'gumicha', cls: 'gumicha', view: 'gumicha', icon: '<span class="ticon">🍵</span>',
+    iconDev: '<span class="ticon"><img alt="" src="https://ttsuperzuco.github.io/tt/icons/gumicha-192.png"></span>', label: 'グミ茶\n販売管理' },
   // ★🍯ハチミツちゃん（2026-11-11 まるちゃん決定）＝トマトさんの相談と画像作り（op=hachimitsu）。既定は開発者だけ（共通ルール16）。
   { id: 'hachimitsu', cls: 'hachimitsu', view: 'hachimitsu',
     // ★2026-11-12 まるちゃん選択＝黄色と黒のしまの角のあるタニシ（ぷっくり立体・icons/hachimitsu-192.png・パソコン版も同じ）。絵を替えたら ?v= の数字を上げる（スマホが前の絵を覚えているため）。
@@ -2818,7 +2821,7 @@ function homeFolderBoot_(OPT) {
     //   「顧客履歴検索は新しくお客様系というフォルダを作ってそこに。予約系に今入っているリンクもお客様系に」「LINE未回答・返信待ちもお客様系に」
     { k: 'd2', d: true, f: 'SNS', items: ['insta', 'threads', 'hachimitsu', 'facebook', 'timetree'] },
     { k: 'd3', d: true, f: '予約系', items: ['yoyaku', 'akijikan', 'ttapp', 'lt', 'conflict'] },
-    { k: 'd4', d: true, f: '在庫売上\n管理', items: ['procstock', 'hanbai', 'gumicha', 'no31review', 'uriage', 'uriagebook'] },   // ★2026-12-10 No31 評價確認（開発者だけ）・★2026-12-17 🍵グミ茶 販売管理（全員）
+    { k: 'd4', d: true, f: '在庫売上\n管理', items: ['gumicha', 'hanbai', 'procstock', 'no31review', 'uriage', 'uriagebook'] },   // ★2026-12-10 No31 評價確認（開発者だけ）・★2026-12-17 🍵グミ茶 販売管理（全員・まるちゃん「プロセル在庫と入れ替える」で先頭）
     // ★2026-11-14 まるちゃん「お客様系とお知らせ＆配信のフォルダを入れ替えて。これは全員」＝お客様系を先に。
     // ★2026-11-19 まるちゃん「ここに マニュアル ボタンつくって これいれて」＝📖マニュアル（manual）もお客様系に（中のボタンは開発者だけ＝共通ルール16）。
     // ★2026-12-12 まるちゃん「電話番号検索ボタンを作って」＝📞電話番号検索（telsearch・開発者だけ＝共通ルール16）もお客様系に。
@@ -2977,6 +2980,15 @@ function homeFolderBoot_(OPT) {
       //   （前はトップから外していたので、まるちゃんがトップにコピーしたボタンまで消えた）。最初からあるフォルダは
       //   コピーの決まり（トップと両方にあってよい）なので、フォルダに入れるだけにする。
     });
+    // ★2026-12-17 まるちゃん「グミ茶のボタンの位置と、プロセル在庫をいれかえる」＝並びを覚えている端末にも1回だけ当てる
+    //   （在庫売上管理の中で、プロセル在庫がグミ茶より前にあれば2つの場所を入れ替える）。当てた印は d4 の m に残す＝2回目からは触らない。
+    (function () {
+      var F4 = fold('d4'), mk = 'swap:d4:gumicha<procstock';
+      if (!F4 || F4.m.indexOf(mk) >= 0) return;
+      F4.m.push(mk);
+      var ip = F4.items.indexOf('procstock'), ig = F4.items.indexOf('gumicha');
+      if (ip >= 0 && ig >= 0 && ip < ig) { F4.items[ip] = 'gumicha'; F4.items[ig] = 'procstock'; }
+    })();
     // ★2026-11-14 まるちゃん「お客様系とお知らせ＆配信のフォルダを入れ替えて。これは全員」＝並びを覚えている端末にも1回だけ当てる
     //   （お知らせ＆配信がお客様系より前にあれば、2つの場所を入れ替える）。当てた印はお客様系のフォルダの m に残す＝2回目からは触らない。
     (function () {
