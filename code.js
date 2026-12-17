@@ -12738,7 +12738,7 @@ var UBCSS_ =
   '.ubpay button.on{background:#2C7A99;border-color:#2C7A99;color:#fff;}' +
   '.ubpay.ubpay2{grid-template-columns:repeat(2,1fr);}' +
   '.ubtrf{display:inline-block;margin-right:6px;padding:1px 6px;border-radius:6px;background:#dbeafe;color:#1d4ed8;font-size:12px;font-weight:900;vertical-align:1px;}' +
-  '.ubtbl tr.ubtrsum td{font-size:13px;color:#1d4ed8;}' +
+  '.ubtrnote{font-size:12px;font-weight:700;color:#1d4ed8;white-space:nowrap;}' +
   '.ubdel{display:block;margin:8px 0 0 auto;background:none;border:0;color:#b91c1c;font:inherit;font-size:14px;font-weight:800;cursor:pointer;text-decoration:underline;}' +
   '.ubnone{color:#eaf6fb;font-weight:800;font-size:17px;text-align:center;margin:14px 0;}' +
   '.ubmenu{display:grid;grid-template-columns:1fr;gap:10px;margin:14px 0;}' +
@@ -13107,8 +13107,11 @@ function uriageBookScript_(C) {
           '<td class="xc"><button type="button" class="ubx" data-a="del" aria-label="削除">×</button></td></tr>';
       }
       var tsum9 = 0; for (var t9 = 0; t9 < O.length; t9++) if (!O[t9]._del && O[t9].amount == null && O[t9].transfer != null) tsum9 += Number(O[t9].transfer);
-      o += '</tbody><tfoot>' + (tsum9 ? '<tr class="ubtrsum"><td colspan="2">うち振込（合計に含めない）</td><td class="n">' + tsum9.toLocaleString('ja-JP') + '</td><td></td></tr>' : '') +
-        '<tr><td colspan="2">合計（' + on + '件）</td><td class="n">' + (D.other_total == null ? '' : Number(D.other_total).toLocaleString('ja-JP')) + '</td><td></td></tr></tfoot></table></div>';
+      // ★2026-12-17 まるちゃん「合計６件　51560（うち振込50000）とかにすれば？」＝合計は現金＋振込、下に「うち振込」を添える。
+      //   売上帳簿の合計の欄（現金の分だけ）はそのまま＝画面で足して見せるだけ。
+      o += '</tbody><tfoot><tr><td colspan="2">合計（' + on + '件）</td><td class="n">' +
+        (D.other_total == null && !tsum9 ? '' : (Number(D.other_total || 0) + tsum9).toLocaleString('ja-JP')) +
+        (tsum9 ? '<div class="ubtrnote">（うち振込 ' + tsum9.toLocaleString('ja-JP') + '）</div>' : '') + '</td><td></td></tr></tfoot></table></div>';
       $('ubOthers').innerHTML = o;
     }
     // ★2026-11-14 發票の作廢＝今日打った發票の記録（取り込みが残した物）から選ぶ。番号を打たせない（打ち間違い・書き忘れを無くす）。
