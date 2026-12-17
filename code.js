@@ -1104,8 +1104,9 @@ var DEFAULT_TILE_SETTINGS_ = {
   //   ★2026-10-17 まるちゃん「このボタン、スタッフ全員にだして」＝全員ON（人ごとの表示で入切できる）。
   hanbai:     { exec: true, staff: true },
   // ★グミ茶 販売管理（2026-12-17 まるちゃん「グミ茶販売管理をつくりたい」）＝No31 販売管理と同じ画面・品物だけ台灣果蜜茶。
-  //   既定は開発者だけ（共通ルール16）。tile_settings.py の STAFF_ASSIGNABLE に入れてある＝試し終わったら人ごとの表示でスタッフにON。
-  gumicha:    { exec: false, staff: false },
+  //   tile_settings.py の STAFF_ASSIGNABLE に入れてある。
+  //   ★2026-12-17 まるちゃん「全員にだして」＝No31 販売管理が出ている人全員にON（人ごとの表示で入切できる）。
+  gumicha:    { exec: true, staff: true },
   hachimitsu: { exec: false, staff: false },
   threads:    { exec: false, staff: false },
   // ★📸インスタ（2026-11-08 まるちゃん決定）＝お店のインスタを本物そっくりに見せる。既定は開発者だけ（共通ルール16）。
@@ -2817,7 +2818,7 @@ function homeFolderBoot_(OPT) {
     //   「顧客履歴検索は新しくお客様系というフォルダを作ってそこに。予約系に今入っているリンクもお客様系に」「LINE未回答・返信待ちもお客様系に」
     { k: 'd2', d: true, f: 'SNS', items: ['insta', 'threads', 'hachimitsu', 'facebook', 'timetree'] },
     { k: 'd3', d: true, f: '予約系', items: ['yoyaku', 'akijikan', 'ttapp', 'lt', 'conflict'] },
-    { k: 'd4', d: true, f: '在庫売上\n管理', items: ['procstock', 'hanbai', 'gumicha', 'no31review', 'uriage', 'uriagebook'] },   // ★2026-12-10 No31 評價確認・★2026-12-17 🍵グミ茶 販売管理（どちらも開発者だけ）
+    { k: 'd4', d: true, f: '在庫売上\n管理', items: ['procstock', 'hanbai', 'gumicha', 'no31review', 'uriage', 'uriagebook'] },   // ★2026-12-10 No31 評價確認（開発者だけ）・★2026-12-17 🍵グミ茶 販売管理（全員）
     // ★2026-11-14 まるちゃん「お客様系とお知らせ＆配信のフォルダを入れ替えて。これは全員」＝お客様系を先に。
     // ★2026-11-19 まるちゃん「ここに マニュアル ボタンつくって これいれて」＝📖マニュアル（manual）もお客様系に（中のボタンは開発者だけ＝共通ルール16）。
     // ★2026-12-12 まるちゃん「電話番号検索ボタンを作って」＝📞電話番号検索（telsearch・開発者だけ＝共通ルール16）もお客様系に。

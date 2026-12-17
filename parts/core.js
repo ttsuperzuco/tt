@@ -858,7 +858,7 @@ var DEFAULT_TILE_SETTINGS_ = {
   procstock:  { exec: false, staff: false },
   uriagebook: { exec: false, staff: false },
   hanbai:     { exec: true, staff: true },
-  gumicha:    { exec: false, staff: false },
+  gumicha:    { exec: true, staff: true },
   hachimitsu: { exec: false, staff: false },
   threads:    { exec: false, staff: false },
   insta:      { exec: false, staff: false },
