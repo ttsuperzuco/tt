@@ -22,7 +22,22 @@ function hanbaiScript_(C) {
     for (var i = 0; i < SECS.length; i++) $(SECS[i]).style.display = (SECS[i] === id) ? '' : 'none';
     var sm = document.querySelectorAll('.hbsum');
     for (var j = 0; j < sm.length; j++) sm[j].innerHTML = summary(id);
+    if (id === 'hbMenu') menuStock();
     window.scrollTo(0, 0);
+  }
+  var MSTK_BUSY = false;
+  function menuStock() {
+    if (MSTK_BUSY) return; MSTK_BUSY = true;
+    ask({ kind: 'stocknow', product: P.id }, null, function (err, d) {
+      MSTK_BUSY = false;
+      var el = $('hbMenuStock'); if (!el) return;
+      if (err || !d) { el.style.display = 'none'; return; }
+      var sh = d.shop, hm = d.home;
+      if (!sh && !hm) { el.style.display = 'none'; return; }
+      el.innerHTML = (sh ? '🏪 お店の在庫　<b>' + sh.left + '</b>' + U : '🏪 お店の在庫は、まだ数えていません') +
+        (hm ? '<small>🍅 自宅の在庫　' + hm.left + U + '</small>' : '');
+      el.style.display = '';
+    });
   }
   function back() {
     if (sending) return;
@@ -110,8 +125,9 @@ function hanbaiScript_(C) {
     s.onerror = function () { cb({ ok: false, error: '通信エラーです' }); }; document.body.appendChild(s);
   }
   function ask(fields, busy, done, sub) {
-    if (typeof szOvShow_ === 'function') szOvShow_(szBusyHtml_(busy, sub || false), '#2C7A99');
-    var end = function (err, d) { if (typeof szOvHide_ === 'function') szOvHide_(); done(err, d); };
+    var ov = busy !== null;     
+    if (ov && typeof szOvShow_ === 'function') szOvShow_(szBusyHtml_(busy, sub || false), '#2C7A99');
+    var end = function (err, d) { if (ov && typeof szOvHide_ === 'function') szOvHide_(); done(err, d); };
     jsonp({ action: 'submit', key: C.key, op: 'hanbai',
             who: window.__SZ_WHO_ || '', role: window.__SZ_ROLE_ || '', device: window.__SZ_DEVICE_ || '',
             fields: JSON.stringify(fields) },
@@ -807,7 +823,7 @@ function hanbaiScript_(C) {
   $('hbMonPrev').addEventListener('click', function () { LM = shiftMonth(LM, -1); drawList(); });
   $('hbMonNext').addEventListener('click', function () { if (LM < thisMonth()) { LM = shiftMonth(LM, 1); drawList(); } });
   prefetch(thisMonth());
-  if (needPick()) { drawWho(); hist = []; show('hbWho', true); }
+  if (needPick()) { drawWho(); hist = []; show('hbWho', true); } else menuStock();
 }
 function renderHanbaiPage_(base, staff, dev, product) {
   var P = HANBAI_PRODUCTS_[product] || HANBAI_PRODUCTS_.no31;
@@ -845,6 +861,7 @@ function renderHanbaiPage_(base, staff, dev, product) {
         '<div class="pspeople" id="hbWhoBtns"></div>' +
       '</div>' +
       '<div id="hbMenu">' + head(P.icon, P.name + ' 販売管理') +
+        '<div class="hbleft" id="hbMenuStock" style="display:none"></div>' +
         '<div class="hbwho" id="hbWhoLine" style="display:none">販売した人：<b id="hbWhoName"></b>' +
           '<button type="button" id="hbWhoChange">変更</button></div>' +
         '<div class="hbok" id="hbMenuMsg" style="display:none"></div>' +
