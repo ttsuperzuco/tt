@@ -14,7 +14,7 @@ function hanbaiScript_(C) {
   var U = P.unit, UN = P.unitName;
   function $on(id, ev, fn) { var el = $(id); if (el) el.addEventListener(ev, fn); }
   var SECS = ['hbMenu', 'hbDate', 'hbJKind', 'hbJNew', 'hbKana', 'hbCands', 'hbTKind', 'hbToday', 'hbNum', 'hbShop', 'hbOut', 'hbEdit',
-    'hbQty', 'hbGift', 'hbPay', 'hbAmt', 'hbNote', 'hbConf', 'hbList', 'hbWho', 'hbStPlace', 'hbStock', 'hbStockConf'];
+    'hbQty', 'hbGift', 'hbPay', 'hbAmt', 'hbNote', 'hbConf', 'hbList', 'hbWho', 'hbStPlace', 'hbStDiff', 'hbStock', 'hbStockConf'];
   var hist = [], cur = 'hbMenu';
   function show(id, noPush) {
     if (!noPush && cur && cur !== id) hist.push(cur);
@@ -154,15 +154,35 @@ function hanbaiScript_(C) {
     if (needPick() && !PICKED) { drawWho(); show('hbWho'); return; }   
     show('hbStPlace');
   });
-  var ST_PLACE = 'shop';
+  var ST_PLACE = 'shop', ST_MODE = 'count', ST_ADJ = '', ST_DIFF = 0, ST_CALC = null;
   function stPlaceWord() { return ST_PLACE === 'home' ? '🍅の家' : 'お店'; }
-  function openStock(place) {
-    ST_PLACE = place;
-    $('hbStHead').textContent = '今' + stPlaceWord() + 'にある';
+  function stHeadWord() {
+    if (ST_MODE === 'arrive') return stPlaceWord() + 'に届いた';
+    if (ST_MODE === 'move') return '🍅の家からお店へ移した';
+    return '今' + stPlaceWord() + 'にある';
+  }
+  function openStock(place, mode) {
+    ST_PLACE = place; ST_MODE = mode || 'count'; ST_ADJ = ''; ST_DIFF = 0; ST_CALC = null;
+    $('hbStHead').textContent = stHeadWord();
     stDigits = ''; stDraw(); $('hbStWho').textContent = '入力する人：' + who(); show('hbStock');
   }
-  $('hbStShop').addEventListener('click', function () { openStock('shop'); });
-  $('hbStHome').addEventListener('click', function () { openStock('home'); });
+  $('hbStShop').addEventListener('click', function () { openStock('shop', 'count'); });
+  $('hbStHome').addEventListener('click', function () { openStock('home', 'count'); });
+  $('hbStArrShop').addEventListener('click', function () { openStock('shop', 'arrive'); });
+  $('hbStArrHome').addEventListener('click', function () { openStock('home', 'arrive'); });
+  $('hbStMove').addEventListener('click', function () { openStock('shop', 'move'); });
+  function stConf() {
+    var n = parseInt(stDigits, 10);
+    var rows = [['品物', P.stockItem], [stHeadWord() + UN, n + ' ' + U]];
+    if (ST_ADJ === 'loss') rows.push(['在庫紛失', ST_DIFF + ' ' + U + '（' + ($('hbStReason').value.trim() || '理由は不明') + '）']);
+    if (ST_ADJ === 'arrive') rows.push(['入荷', ST_DIFF + ' ' + U]);
+    rows.push(['入力する人', who()]);
+    var h = '';
+    for (var i = 0; i < rows.length; i++) h += '<div><b>' + esc(rows[i][0]) + '</b><span>' + esc(rows[i][1]) + '</span></div>';
+    $('hbStRows').innerHTML = h; $('hbStSt').textContent = ''; $('hbStSend').disabled = false;
+    $('hbStSend').textContent = ST_MODE === 'count' ? 'これで在庫を登録' : 'これで登録';
+    show('hbStockConf');
+  }
   $('hbStPad').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     var k = b.getAttribute('data-k') || b.textContent;
@@ -173,20 +193,44 @@ function hanbaiScript_(C) {
   });
   $('hbStOk').addEventListener('click', function () {
     if (stDigits === '') { popup(UN + 'を入力してください😊 （無い時は 0）'); return; }
-    var rows = [['品物', P.stockItem], ['今' + stPlaceWord() + 'にある' + UN, parseInt(stDigits, 10) + ' ' + U], ['入力する人', who()]];
-    var h = '';
-    for (var i = 0; i < rows.length; i++) h += '<div><b>' + esc(rows[i][0]) + '</b><span>' + esc(rows[i][1]) + '</span></div>';
-    $('hbStRows').innerHTML = h; $('hbStSt').textContent = ''; $('hbStSend').disabled = false;
-    show('hbStockConf');
+    var n = parseInt(stDigits, 10);
+    if (ST_MODE !== 'count') {
+      if (!n) { popup('1以上の数を入力してください😊'); return; }
+      stConf(); return;
+    }
+    ST_ADJ = ''; ST_DIFF = 0;
+    ask({ kind: 'stocknow', product: P.id }, '計算上の在庫を確認しています', function (err, d) {
+      if (err || !d || !d.ok) { popup('計算上の在庫を確認できませんでした：' + (err || (d && d.reason) || '不明')); return; }
+      var c = d[ST_PLACE]; ST_CALC = c ? c.left : null;
+      if (ST_CALC === null || ST_CALC === n) { stConf(); return; }
+      var lack = ST_CALC > n;
+      ST_DIFF = Math.abs(ST_CALC - n);
+      $('hbStDiffMsg').innerHTML = '計算上の在庫と入力した在庫の数が合いません<div class="hbstcmp">計算上の在庫 <b>' + ST_CALC + U + '</b> ' +
+        (lack ? '＞' : '＜') + ' 入力した在庫 <b>' + n + U + '</b></div>' +
+        (lack ? '足りない' + ST_DIFF + U + 'を、在庫紛失として管理表に記録しますか？😊' : '多い' + ST_DIFF + U + 'は入荷ですか？入荷として記録しますか？😊');
+      $('hbStReasonW').style.display = lack ? '' : 'none';
+      $('hbStReason').value = '';
+      $('hbStDiffYes').textContent = lack ? '在庫紛失として記録する' : '入荷として記録する';
+      $('hbStDiffYes').setAttribute('data-a', lack ? 'loss' : 'arrive');
+      show('hbStDiff');
+    });
   });
+  $('hbStDiffYes').addEventListener('click', function () { ST_ADJ = this.getAttribute('data-a'); stConf(); });
+  $('hbStDiffNo').addEventListener('click', function () { ST_ADJ = ''; stConf(); });
   $('hbStSend').addEventListener('click', function () {
     if (stSending) return;
     stSending = true; $('hbStSend').disabled = true; $('hbStSt').textContent = '登録しています…';
     var n = parseInt(stDigits, 10);
-    ask({ kind: 'stock', product: P.id, place: ST_PLACE, qty: n, staff: who(), at: stamp(new Date()) }, '登録しています', function (err, d) {
+    var f = ST_MODE === 'count'
+      ? { kind: 'stock', product: P.id, place: ST_PLACE, qty: n, adjust: ST_ADJ, diff: ST_ADJ ? ST_DIFF : 0,
+          reason: ST_ADJ === 'loss' ? ($('hbStReason').value.trim() || '理由は不明') : '', staff: who(), at: stamp(new Date()) }
+      : { kind: 'move', product: P.id, mkind: ST_MODE, place: ST_PLACE, qty: n, staff: who(), at: stamp(new Date()) };
+    ask(f, '登録しています', function (err, d) {
       stSending = false; $('hbStSend').disabled = false; $('hbStSt').textContent = '';
       if (err || !d || !d.ok) { popup('登録できませんでした：' + (err || (d && d.reason) || '不明')); return; }
-      $('hbMenuMsg').innerHTML = '✅ ' + stPlaceWord() + 'の在庫を登録しました　' + esc(P.name) + '　' + n + U;
+      $('hbMenuMsg').innerHTML = '✅ ' + (ST_MODE === 'count' ? stPlaceWord() + 'の在庫を登録しました' :
+        ST_MODE === 'arrive' ? stPlaceWord() + 'への入荷を登録しました' : '🍅の家からお店への移動を登録しました') +
+        '　' + esc(P.name) + '　' + n + U + (ST_ADJ === 'loss' ? '（在庫紛失 ' + ST_DIFF + U + '）' : ST_ADJ === 'arrive' ? '（入荷 ' + ST_DIFF + U + '）' : '');
       for (var m in LCACHE) delete LCACHE[m];   
       $('hbMenuMsg').style.display = '';
       hist = []; show('hbMenu', true);
@@ -688,9 +732,13 @@ function hanbaiScript_(C) {
     var one = LC === 'TW' && SRC.shop !== SRC.shopee;
     var tt = (one && d.by) ? d.by[SRC.shop ? 'shop' : 'shopee'] : d;
     var lf = all.left, hm = all.home;
-    var hmTx = hm ? '<small>🍅の家在庫 ' + hm.qty + U + '（' + (+hm.at.slice(5, 7)) + '/' + (+hm.at.slice(8, 10)) + '入力）</small>' : '';
+    var hmTx = hm ? '<small>🍅の家在庫 ' + hm.left + U + '</small>' : '';
+    var lfParts = lf ? ['在庫' + lf.base + U, '− 売上' + lf.sold + U, '− 🎁' + lf.gift + U] : [];
+    if (lf && lf.arrive) lfParts.push('＋ 入荷' + lf.arrive + U);
+    if (lf && lf.move) lfParts.push('＋ 🍅の家から' + lf.move + U);
+    if (lf && lf.loss) lfParts.push('− 紛失' + lf.loss + U);
     var h = (LC === 'TW' && lf) ? '<div class="hbleft">お店の在庫　残り<b>' + lf.left + '</b>' + U +
-      '<small>（在庫' + lf.base + U + ' − 売上' + lf.sold + U + ' − 🎁' + lf.gift + U + '）</small>' + hmTx + '</div>' :
+      '<small>（' + lfParts.join(' ') + '）</small>' + hmTx + '</div>' :
       (LC === 'TW' && hm) ? '<div class="hbleft">' + hmTx + '</div>' : '';
     h += '<div class="hbtot"><span>' + tt.count + '件</span><span>販売' + tt.total_qty + U +
       (tt.total_gift ? '（🎁' + tt.total_gift + U + '）' : '') + '</span><span>' + yen(tt.total_amount) + u + '</span></div>';
@@ -699,13 +747,24 @@ function hanbaiScript_(C) {
       var sp = d.rows[j0][11] === 'shopee';
       if (!one || (sp ? SRC.shopee : SRC.shop)) shown.push(j0);
     }
-    if (!shown.length) h += '<div class="hbempty">' + (isAll ? 'まだ記録はありません' : 'この月の記録はありません') + '</div>';
+    var losses = (LC === 'TW' && (!one || SRC.shop)) ? (all.losses || []) : [];
+    if (!shown.length && !losses.length) h += '<div class="hbempty">' + (isAll ? 'まだ記録はありません' : 'この月の記録はありません') + '</div>';
     else {
+      var li = 0;
+      var lossRow = function (x, idx) {
+        var lp = String(x[0]).split('-');
+        var lt = !isAll ? (+lp[2]) + '日' : (lp[0] !== thisY ? lp[0].slice(2) + '/' : '') + (+lp[1]) + '/' + (+lp[2]);
+        return '<tr data-l="' + idx + '" class="ls"><td class="l d">' + lt + '</td><td class="l one"><span class="nm">⚠️ 在庫紛失' +
+          (x[1] === 'home' ? '（🍅の家）' : '') + '</span>' + (markOf(x[4]) ? ' ' + markOf(x[4]) : '') +
+          ' <span class="nt">📝' + esc(x[3] || '') + '</span></td><td class="r lsq">−' + x[2] + '</td><td class="r">－</td>' +
+          '<td class="c"><span class="hbbtns"><button type="button" class="hbdel">削</button></span></td></tr>';
+      };
       var thisY = thisMonth().slice(0, 4);
       h += '<div class="hbtbl' + (isAll ? ' all' : '') + '"><table><colgroup><col class="c1"><col><col class="c4"><col class="c5"><col class="c6"></colgroup>' +
         '<thead><tr><th class="l">日</th><th class="l">お客様・担当</th><th class="r">' + UN + '</th><th class="r">金額' + u + '</th><th></th></tr></thead><tbody>';
       for (var k = 0; k < shown.length; k++) {
         var j = shown[k], r = d.rows[j], dp = String(r[0]).split('-');
+        while (li < losses.length && String(losses[li][0]) >= String(r[0])) { h += lossRow(losses[li], li); li++; }
         var dTxt = !isAll ? (+dp[2]) + '日' : (dp[0] !== thisY ? dp[0].slice(2) + '/' : '') + (+dp[1]) + '/' + (+dp[2]);
         h += '<tr data-i="' + j + '"' + (r[11] === 'shopee' ? ' class="sp"' : ' class="sh"') + '><td class="l d">' + dTxt + '</td><td class="l one"><span class="nm">' + esc(r[2] || '') + '</span>' +
           (r[1] ? ' <small class="nm">' + esc(r[1]) + '</small>' : (r[11] === 'shopee' ? ' <small class="sp nm">蝦皮</small>' : (r[11] === 'outside' ? ' <small class="ot nm">当店客以外</small>' : ''))) + (markOf(r[6]) ? ' ' + markOf(r[6]) : '') +
@@ -715,12 +774,26 @@ function hanbaiScript_(C) {
           (r[10] ? '<div class="py">' + esc(r[10]) + '</div>' : '') + '</td>' +
           '<td class="c"><span class="hbbtns"><button type="button" class="hbedit">修</button><button type="button" class="hbdel">削</button></span></td></tr>';
       }
+      while (li < losses.length) { h += lossRow(losses[li], li); li++; }
       h += '</tbody></table></div>';
       if (d.cut) h += '<div class="hbempty" style="font-size:14px">※件数が多いため、新しい順に表示できる分だけ表示しています（合計は全件分です）</div>';
     }
     $('hbListBody').innerHTML = h;
   }
   $('hbListBody').addEventListener('click', function (e) {
+    var lt = e.target.closest('tr[data-l]');
+    if (lt && e.target.closest('.hbdel')) {
+      var la = LCACHE[LM], lx = la && la.losses && la.losses[parseInt(lt.getAttribute('data-l'), 10)]; if (!lx) return;
+      szPopup_('この在庫紛失の記録を削除しますか？😊\n' + (+lx[0].slice(5, 7)) + '/' + (+lx[0].slice(8, 10)) + '　−' + lx[2] + U + '　' + (lx[3] || ''),
+        { cancel: true, icon: '🗑️', yesLabel: '削除する', onYes: function () {
+          ask({ kind: 'move_cancel', product: P.id, rid: lx[5], staff: who() }, '削除しています', function (err, d) {
+            if (err || !d || !d.ok) { popup('削除できませんでした：' + (err || (d && d.reason) || '不明')); return; }
+            for (var m in LCACHE) delete LCACHE[m];
+            openList(LC, LM); popup('✅ 削除しました');
+          });
+        } });
+      return;
+    }
     var tr = e.target.closest('tr[data-i]'); if (!tr) return;
     var all = LCACHE[LM], d = all && all[LC], r = d && d.rows[parseInt(tr.getAttribute('data-i'), 10)]; if (!r) return;
     if (e.target.closest('.hbedit')) { startEdit(r); return; }
@@ -791,7 +864,7 @@ function renderHanbaiPage_(base, staff, dev, product) {
         '<div class="hbok" id="hbMenuMsg" style="display:none"></div>' +
         '<button type="button" class="hbbig" id="hbGoTW"><span class="i">🇹🇼</span>台湾販売入力</button>' +
         (P.jp ? '<button type="button" class="hbbig" id="hbGoJP"><span class="i">🇯🇵</span>日本販売入力</button>' : '') +
-        '<button type="button" class="hbbig" id="hbGoStock"><span class="i">📦</span>' + P.name + ' 在庫入力</button>' +
+        '<button type="button" class="hbbig" id="hbGoStock"><span class="i">📦</span>' + P.name + ' 在庫入力・調整</button>' +
         '<button type="button" class="hbbig" id="hbGoList"><span class="i">📋</span>販売管理表</button>' +
       '</div>' +
       '<div id="hbDate" style="display:none">' + inBack + head('📅', '', 'hbDateHead') +
@@ -870,9 +943,18 @@ function renderHanbaiPage_(base, staff, dev, product) {
         '<button type="button" class="exgo" id="hbSend">登録する</button>' +
         '<div class="hbst" id="hbSt"></div>' +
       '</div>' +
-      '<div id="hbStPlace" style="display:none">' + inBack + head('📦', P.name + ' 在庫入力') +
+      '<div id="hbStPlace" style="display:none">' + inBack + head('📦', P.name + ' 在庫入力・調整') +
         '<button type="button" class="hbbig" id="hbStShop"><span class="i">🏪</span>お店の在庫入力</button>' +
         '<button type="button" class="hbbig" id="hbStHome"><span class="i">🍅</span>Tomato自宅在庫入力</button>' +
+        '<button type="button" class="hbbig" id="hbStArrShop"><span class="i">📥</span>お店に入荷</button>' +
+        '<button type="button" class="hbbig" id="hbStArrHome"><span class="i">📥</span>🍅の家に入荷</button>' +
+        '<button type="button" class="hbbig" id="hbStMove"><span class="i">🚚</span><span>🍅の家からお店へ移動</span></button>' +
+      '</div>' +
+      '<div id="hbStDiff" style="display:none">' + inBack + head('⚠️', '在庫の数が合いません') +
+        '<div class="hbstdiff" id="hbStDiffMsg"></div>' +
+        '<div id="hbStReasonW"><div class="hblb">足りない理由</div><input class="hbin" id="hbStReason" autocomplete="off" placeholder="例：理由は不明"></div>' +
+        '<button type="button" class="exgo" id="hbStDiffYes">在庫紛失として記録する</button>' +
+        '<button type="button" class="hbcancelrec" id="hbStDiffNo">記録しないで在庫を登録する</button>' +
       '</div>' +
       '<div id="hbStock" style="display:none">' + inBack +
         '<div class="psname hbstname"><span id="hbStHead">今お店にある</span><br>' + P.item + 'の' + P.unitName + '</div>' +
