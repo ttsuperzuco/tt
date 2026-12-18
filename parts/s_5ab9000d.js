@@ -446,7 +446,7 @@ function hanbaiScript_(C) {
   $('hbNoteGo').addEventListener('click', function () {
     S.note = $('hbNoteIn').value.trim();
     var rows = [['販売', S.country === 'JP' ? '🇯🇵 日本' : '🇹🇼 台湾'], ['販売日', jpDate(S.date)],
-      ['お客様', (S.country === 'JP' ? (S.kind === 'new' ? '【新規】' : '【🔁' + ((S.prevN || 0) + 1) + '回 計' + ((S.prevQ || 0) + S.qty) + U + '】') : '') + custText()],
+      ['お客様', (S.country === 'JP' && !S.editId ? (S.kind === 'new' ? '【新規】' : '【🔁' + ((S.prevN || 0) + 1) + '回 計' + ((S.prevQ || 0) + S.qty) + U + '】') : '') + custText()],
       ['販売' + UN, S.qty + ' ' + U], ['プレゼント', S.gift ? S.gift + ' ' + U : 'なし']];
     if (S.qty === 0) rows.push(['お支払い', 'なし（プレゼントだけ）']);
     else rows.push(['販売金額', yen(S.amount) + ' ' + unit()], ['支払方法', S.pay]);
@@ -454,12 +454,43 @@ function hanbaiScript_(C) {
     var h = '';
     for (var i = 0; i < rows.length; i++) h += '<div><b>' + esc(rows[i][0]) + '</b><span>' + esc(rows[i][1]) + '</span></div>';
     $('hbConfRows').innerHTML = h; $('hbSt').textContent = ''; $('hbSend').disabled = false;
+    $('hbConfQ').textContent = S.editId ? '以上の内容で修正しますか？😊' : '以上の内容で登録しますか？😊';
+    $('hbSend').textContent = S.editId ? '修正する' : '登録する';
+    $('hbCancelRec').style.display = S.editId ? '' : 'none';
     show('hbConf');
   });
 
   var sending = false;
+  function editDone(msg) {
+    var m = S.editMonth || thisMonth();
+    delete LCACHE[m]; delete LCACHE[S.date.slice(0, 7)]; delete LCACHE.ALL;
+    openList(LC, m); hist = ['hbMenu'];   
+    popup(msg);
+  }
+  $('hbCancelRec').addEventListener('click', function () {
+    if (sending || !S.editId) return;
+    szPopup_('この記録を取り消しますか？\n' + custText() + '　' + S.qty + U + (S.gift ? '（🎁' + S.gift + U + '）' : ''),
+      { cancel: true, icon: '🗑️', yesLabel: '取り消す', onYes: function () {
+        sending = true;
+        ask({ kind: 'cancel', product: P.id, rid: S.editId, staff: who() }, '取り消しています', function (err, d) {
+          sending = false;
+          if (err || !d || !d.ok) { popup('取り消しできませんでした：' + (err || (d && d.reason) || '不明')); return; }
+          editDone('✅ 取り消しました');
+        });
+      } });
+  });
   $('hbSend').addEventListener('click', function () {
     if (sending) return;
+    if (S.editId) {
+      sending = true; $('hbSend').disabled = true; $('hbSt').textContent = '修正しています…';
+      ask({ kind: 'edit', product: P.id, rid: S.editId, qty: S.qty, gift: S.gift, amount: S.qty ? S.amount : 0, pay: S.pay, note: S.note, staff: who() },
+        '修正しています', function (err, d) {
+          sending = false; $('hbSend').disabled = false; $('hbSt').textContent = '';
+          if (err || !d || !d.ok) { popup('修正できませんでした：' + (err || (d && d.reason) || '不明')); return; }
+          editDone('✅ 修正しました');
+        });
+      return;
+    }
     sending = true; $('hbSend').disabled = true; $('hbSt').textContent = '登録しています…';
     ask({ kind: 'save', product: P.id, country: S.country, date: S.date, cust_kind: S.kind, sei: S.sei, mei: S.mei, yomi: S.yomi,
           fnum: S.fnum, name: S.name, qty: S.qty, gift: S.gift, pay: S.pay, amount: S.amount, note: S.note, staff: who(), at: stamp(new Date()) },
@@ -506,6 +537,16 @@ function hanbaiScript_(C) {
         setTimeout(poll, 900);
       });
   }
+  function startEdit(r) {
+    if (r[13] === 'book') { popup('売上帳簿から自動で記録した行です。修正は売上帳簿で行ってください😊'); return; }
+    if (r[13] === 'shopee') { popup('蝦皮から自動で取り込んだ行です。ここでは修正できません。'); return; }
+    if (!r[12]) { popup('画面が古いため修正できません。販売管理表を開き直してください😊'); return; }
+    reset(LC);
+    S.editId = r[12]; S.editMonth = LM; S.date = r[0]; S.kind = r[11]; S.fnum = r[1] || ''; S.name = r[2] || '';
+    if (LC === 'JP') { S.sei = r[2] || ''; S.mei = ''; }
+    S.qty = r[3]; S.qtySet = true; S.gift = r[7]; S.giftSet = true; S.amount = r[3] ? r[4] : ''; S.pay = r[10] || ''; S.note = r[5] || '';
+    openQty();
+  }
   function openList(country, month) {
     LC = country; LM = month || thisMonth();
     if (cur !== 'hbList') show('hbList');
@@ -550,8 +591,8 @@ function hanbaiScript_(C) {
     if (!shown.length) h += '<div class="hbempty">' + (isAll ? 'まだ記録はありません' : 'この月の記録はありません') + '</div>';
     else {
       var thisY = thisMonth().slice(0, 4);
-      h += '<div class="hbtbl' + (isAll ? ' all' : '') + '"><table><colgroup><col class="c1"><col><col class="c4"><col class="c5"></colgroup>' +
-        '<thead><tr><th class="l">日</th><th class="l">お客様・担当</th><th class="r">' + UN + '</th><th class="r">金額' + u + '</th></tr></thead><tbody>';
+      h += '<div class="hbtbl' + (isAll ? ' all' : '') + '"><table><colgroup><col class="c1"><col><col class="c4"><col class="c5"><col class="c6"></colgroup>' +
+        '<thead><tr><th class="l">日</th><th class="l">お客様・担当</th><th class="r">' + UN + '</th><th class="r">金額' + u + '</th><th></th></tr></thead><tbody>';
       for (var k = 0; k < shown.length; k++) {
         var j = shown[k], r = d.rows[j], dp = String(r[0]).split('-');
         var dTxt = !isAll ? (+dp[2]) + '日' : (dp[0] !== thisY ? dp[0].slice(2) + '/' : '') + (+dp[1]) + '/' + (+dp[2]);
@@ -560,7 +601,8 @@ function hanbaiScript_(C) {
           (r[8] > 1 ? ' <span class="rp">🔁' + r[8] + '回計' + r[9] + U + '</span>' : '') +
           (r[5] ? ' <span class="nt">📝' + esc(r[5]) + '</span>' : '') + '</td>' +
           '<td class="r">' + r[3] + (r[7] ? '<span class="gf">🎁' + r[7] + '</span>' : '') + '</td><td class="r">' + yen(r[4]) +
-          (r[10] ? '<div class="py">' + esc(r[10]) + '</div>' : '') + '</td></tr>';
+          (r[10] ? '<div class="py">' + esc(r[10]) + '</div>' : '') + '</td>' +
+          '<td class="c"><button type="button" class="hbedit">修正</button></td></tr>';
       }
       h += '</tbody></table></div>';
       if (d.cut) h += '<div class="hbempty" style="font-size:14px">※件数が多いため、新しい順に表示できる分だけ表示しています（合計は全件分です）</div>';
@@ -570,6 +612,7 @@ function hanbaiScript_(C) {
   $('hbListBody').addEventListener('click', function (e) {
     var tr = e.target.closest('tr[data-i]'); if (!tr) return;
     var all = LCACHE[LM], d = all && all[LC], r = d && d.rows[parseInt(tr.getAttribute('data-i'), 10)]; if (!r) return;
+    if (e.target.closest('.hbedit')) { startEdit(r); return; }
     var dp = String(r[0]).split('-'), u = LC === 'JP' ? '円' : '元';
     popup((+dp[1]) + '/' + (+dp[2]) + '　' + (r[2] || '') + (r[1] ? '（' + r[1] + '）' : (r[11] === 'shopee' ? '（蝦皮）' : (r[11] === 'outside' ? '（当店客以外）' : ''))) +
       (r[8] > 1 ? '\n🔁' + r[8] + '回 計' + r[9] + U : '') +
@@ -706,8 +749,9 @@ function renderHanbaiPage_(base, staff, dev, product) {
       '</div>' +
       '<div id="hbConf" style="display:none">' + inBack + head('✅', '確認') +
         '<div class="hbconf" id="hbConfRows"></div>' +
-        '<div class="hbq">以上の内容で登録しますか？😊</div>' +
+        '<div class="hbq" id="hbConfQ">以上の内容で登録しますか？😊</div>' +
         '<button type="button" class="exgo" id="hbSend">登録する</button>' +
+        '<button type="button" class="hbcancelrec" id="hbCancelRec" style="display:none">この記録を取り消す</button>' +
         '<div class="hbst" id="hbSt"></div>' +
       '</div>' +
       '<div id="hbStock" style="display:none">' + inBack + head('📦', P.name + ' お店在庫入力') +
