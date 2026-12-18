@@ -1827,7 +1827,7 @@ function renderUriageBookPage_(base, staff, dev) {
           '<label>氏名（未記入可）</label><div class="ubnamerow"><input id="ubOthName"><span class="ubu">様</span></div>' +
             '<div class="ubnf" id="ubOthNameMsg" style="display:none">該当する顧客が存在しません</div>' +
           '<label>内容（よく使う物は下のボタン・ほかは手入力）</label><div class="ubquick" id="ubOthQuick"></div><input id="ubOthLabel">' +
-            '<div class="ubothhint" id="ubOthLabelHint" style="display:none">本数などは、そのまま後ろに追加してください😊（例：ホホバNo.31(40ml)3本）</div>' +
+            '<div class="ubothhint" id="ubOthLabelHint" style="display:none">本数などは、そのまま後ろに追加してください😊<br>（例：ホホバNo.31(40ml)3本）</div>' +
           '<label>金額（売上は＋　経費は－　例：ティッシュ補充　-300元）</label><div class="ubrow"><div class="ubnumrow"><div class="ubbox" data-pk="amt" data-ph="押して入力"></div>' +
             '<button type="button" data-pok="amt" class="ubok" style="display:none">入力OK</button></div></div>' +
           '<label>支払方法（振込は現金の合計に含めません）</label><div class="ubpay ubpay2" id="ubOthPay"></div>' +
