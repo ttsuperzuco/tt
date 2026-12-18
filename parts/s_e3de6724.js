@@ -68,9 +68,10 @@ var HANBAICSS_ =
   '.hbmon button{background:#fff;color:#0f172a;border:0;border-radius:12px;padding:10px 14px;font:inherit;font-size:18px;font-weight:900;cursor:pointer;}' +
   '.hbmon button:disabled{opacity:.35;}' +
   '.hbmon div{color:#fff;text-align:center;font-weight:900;font-size:22px;}' +
-  '.hbstdiff{background:#fff;color:#0f172a;border-radius:14px;padding:14px 16px;margin:6px 0 12px;font-size:17px;font-weight:800;line-height:1.6;}' +
+  '.hbstdiff{background:#fff;color:#0f172a;border-radius:14px;padding:14px 16px;margin:6px 0 12px;font-size:17px;font-weight:800;line-height:1.6;word-break:keep-all;}' +
   '.hbstcmp{margin:8px 0;padding:8px 10px;border-radius:10px;background:#fef3c7;color:#92400e;font-size:18px;text-align:center;word-break:keep-all;}' +
   '.hbstcmp b{font-size:22px;}' +
+  '.hbstlk{margin-top:4px;padding-top:4px;border-top:1px dashed #d97706;color:#b91c1c;}' +
   '.hbtbl tbody tr.ls.ls td{background:#fef3c7;color:#92400e;}' +
   '.hbtbl tbody tr.ls.ls td.d{box-shadow:inset 4px 0 0 #d97706;}' +
   '.hbtbl tbody tr.ls.ls td.lsq{color:#b91c1c;font-weight:900;}' +

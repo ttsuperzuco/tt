@@ -205,9 +205,10 @@ function hanbaiScript_(C) {
       if (ST_CALC === null || ST_CALC === n) { stConf(); return; }
       var lack = ST_CALC > n;
       ST_DIFF = Math.abs(ST_CALC - n);
-      $('hbStDiffMsg').innerHTML = '計算上の在庫と入力した在庫の数が合いません<div class="hbstcmp">計算上の在庫 <b>' + ST_CALC + U + '</b> ' +
-        (lack ? '＞' : '＜') + ' 入力した在庫 <b>' + n + U + '</b></div>' +
-        (lack ? '足りない' + ST_DIFF + U + 'を、在庫紛失として管理表に記録しますか？😊' : '多い' + ST_DIFF + U + 'は入荷ですか？入荷として記録しますか？😊');
+      $('hbStDiffMsg').innerHTML = '計算上の在庫と入力した在庫の数が合いません' +
+        '<div class="hbstcmp"><div>計算上の在庫 <b>' + ST_CALC + U + '</b></div><div>入力した在庫 <b>' + n + U + '</b></div>' +
+        '<div class="hbstlk">' + (lack ? '足りない ' : '多い ') + '<b>' + ST_DIFF + U + '</b></div></div>' +
+        (lack ? '足りない分を在庫紛失として<br>管理表に記録しますか？😊' : '多い分は入荷ですか？<br>入荷として記録しますか？😊');
       $('hbStReasonW').style.display = lack ? '' : 'none';
       $('hbStReason').value = '';
       $('hbStDiffYes').textContent = lack ? '在庫紛失として記録する' : '入荷として記録する';
