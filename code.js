@@ -16338,7 +16338,6 @@ function hanbaiScript_(C) {
       var el = $('hbMenuStock'); if (!el) return;
       if (err || !d) { el.style.display = 'none'; return; }
       var sh = d.shop, hm = d.home;
-      if (!sh && !hm) { el.style.display = 'none'; return; }
       el.innerHTML = (sh ? '🏪 お店の在庫　<b>' + sh.left + '</b>' + U : '🏪 お店の在庫は、まだ数えていません') +
         (hm ? '<small>🍅 自宅の在庫　' + hm.left + U + '</small>' : '');
       el.style.display = '';
