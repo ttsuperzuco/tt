@@ -924,13 +924,13 @@ function uriageBookScript_(C) {
     $('ubOthLabelHint').style.display = '';
     try { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } catch (e2) {}
   });
-  var CNT_Q = null, CNT_V = { sell: 1, gift: 0 };
+  var CNT_Q = null, CNT_V = { sell: 0, gift: 0 };
   function drawCnt() {
     $('ubCntSell').textContent = CNT_V.sell + ' ' + CNT_Q[2];
     $('ubCntGift').textContent = CNT_V.gift + ' ' + CNT_Q[2];
   }
   function openCnt(q) {
-    CNT_Q = q; CNT_V = { sell: 1, gift: 0 };
+    CNT_Q = q; CNT_V = { sell: 0, gift: 0 };
     $('ubCntTtl').textContent = q[0];
     $('ubCntLbS').textContent = '販売した' + (q[2] === '本' ? '本数' : '袋数');
     $('ubCntLbG').textContent = 'プレゼントした' + (q[2] === '本' ? '本数' : '袋数');

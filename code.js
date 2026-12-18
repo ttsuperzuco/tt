@@ -13761,7 +13761,7 @@ function uriageBookScript_(C) {
   //   ★同日まるちゃん（使った回数の表を見て）「ホホバNo.31・グミ茶・剃毛代・プロセルアフターセラム・経費・デザイン眉・マツエク にして」
   //   ＝新規剃毛代・既存剃毛代は「剃毛代」1つにまとめ、マツエクを足した（並びもこの順）。
   //   ★同日まるちゃん「ホホバとグミ茶を選んだ場合は、小窓で販売本数・個数とプレゼント本数を入力させる」
-  //   ＝3つ目＝数え方。決めた数は内容の後ろに「3本(送1)」の形で付ける（販売管理の自動記録がこの形を読む）。
+  //   ＝3つ目＝数え方（はじめは販売0・プレゼント0）。決めた数は内容の後ろに「3本(送1)」の形で付ける（販売管理の自動記録がこの形を読む）。
   var OTH_QUICK = [['ホホバNo.31(40ml)', '', '本'], ['グミ茶', '', '袋'], ['剃毛代', ''], ['プロセルアフターセラム', ''],
     ['経費', '-'], ['デザイン眉', ''], ['マツエク', '']];
   $('ubOthQuick').innerHTML = OTH_QUICK.map(function (q, i) {
@@ -13782,13 +13782,14 @@ function uriageBookScript_(C) {
     try { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } catch (e2) {}
   });
   // 販売数とプレゼント数の小窓（−・＋のボタンで入れる＝キーボードを出さない）
-  var CNT_Q = null, CNT_V = { sell: 1, gift: 0 };
+  var CNT_Q = null, CNT_V = { sell: 0, gift: 0 };
   function drawCnt() {
     $('ubCntSell').textContent = CNT_V.sell + ' ' + CNT_Q[2];
     $('ubCntGift').textContent = CNT_V.gift + ' ' + CNT_Q[2];
   }
   function openCnt(q) {
-    CNT_Q = q; CNT_V = { sell: 1, gift: 0 };
+    // ★同日まるちゃん「販売がデフォルトで1とは限らないから0本にして」
+    CNT_Q = q; CNT_V = { sell: 0, gift: 0 };
     $('ubCntTtl').textContent = q[0];
     $('ubCntLbS').textContent = '販売した' + (q[2] === '本' ? '本数' : '袋数');
     $('ubCntLbG').textContent = 'プレゼントした' + (q[2] === '本' ? '本数' : '袋数');
