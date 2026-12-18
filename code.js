@@ -13816,7 +13816,7 @@ function uriageBookScript_(C) {
     var k = b.getAttribute('data-k');
     if (k === 'cancel') { $('ubFw').style.display = 'none'; return; }
     if (k === 'back') {
-      var prev = { txt: FW.q[2] ? 'cnt' : '', amt: FW.q[2] ? 'cnt' : 'txt', pay: 'amt', conf: (FW.q[2] && !FW.sell) ? 'cnt' : 'pay' }[FW.step];
+      var prev = { txt: FW.q[2] ? 'cnt' : '', amt: 'txt', pay: 'amt', conf: (FW.q[2] && !FW.sell) ? 'txt' : 'pay' }[FW.step];
       if (prev) fwStep(prev); else $('ubFw').style.display = 'none';
       return;
     }
@@ -13828,14 +13828,16 @@ function uriageBookScript_(C) {
         // ★同日まるちゃん「販売1本🎁1本」の形で書く（0の方は書かない＝「販売2本」「🎁1本」）
         var u = FW.q[2];
         FW.what = FW.q[0] + (FW.sell ? '販売' + FW.sell + u : '') + (FW.gift ? '🎁' + FW.gift + u : '');
-        // プレゼントだけ＝0元（金額と支払方法は聞かずに確認へ）
-        if (!FW.sell) { FW.amt = ''; FW.neg = false; FW.pay = '現金'; fwStep('conf'); } else fwStep('amt');
+        // ★同日まるちゃん「金額の前に内容修正欄がないよ」＝ホホバ・グミ茶も、数のあとに内容の確認（直せる）を出す
+        fwStep('txt');
       }
       return;
     }
     if (FW.step === 'txt' && k === 'ok') {
       FW.what = $('ubFwLabel').value.trim();
       if (!FW.what) { popup('内容を入力してください😊'); return; }
+      // プレゼントだけ＝0元（金額と支払方法は聞かずに確認へ）
+      if (FW.q[2] && !FW.sell) { FW.amt = ''; FW.neg = false; FW.pay = '現金'; fwStep('conf'); return; }
       fwStep('amt'); return;
     }
     if (FW.step === 'amt') {
