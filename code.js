@@ -16145,6 +16145,7 @@ var HANBAICSS_ =
   '.hbseg.sm button{padding:10px 4px;font-size:16px;}' +
   '.hbtbl .py{font-size:11px;font-weight:700;color:#64748b;line-height:1.1;}' +
   '.hbtbl small.sp{color:#ea580c;font-weight:900;}' +
+  '.hbtbl small.ot{color:#7c3aed;font-weight:900;}' +
   '.hbtbl.all col.c1{width:3.4em;}' +
   '.hbtbl col.c1{width:2.6em;}.hbtbl col.c3{width:2.2em;}.hbtbl col.c4{width:3.6em;}.hbtbl col.c5{width:4.6em;}' +
   '.hbtbl th{background:#2C7A99;color:#fff;font-weight:800;font-size:13px;line-height:1.25;padding:8px 4px;vertical-align:middle;white-space:nowrap;}' +
@@ -16171,7 +16172,7 @@ function hanbaiScript_(C) {
   var P = C.P || { id: 'no31', name: 'No31', unit: '本', unitName: '本数', stockItem: 'ホホバエッセンスNo31（50ml）', jp: true, shopee: true };
   var U = P.unit, UN = P.unitName;
   function $on(id, ev, fn) { var el = $(id); if (el) el.addEventListener(ev, fn); }
-  var SECS = ['hbMenu', 'hbDate', 'hbJKind', 'hbJNew', 'hbKana', 'hbCands', 'hbTKind', 'hbToday', 'hbNum', 'hbShop',
+  var SECS = ['hbMenu', 'hbDate', 'hbJKind', 'hbJNew', 'hbKana', 'hbCands', 'hbTKind', 'hbToday', 'hbNum', 'hbShop', 'hbOut',
     'hbQty', 'hbGift', 'hbPay', 'hbAmt', 'hbNote', 'hbConf', 'hbList', 'hbWho', 'hbStock', 'hbStockConf'];
   var hist = [], cur = 'hbMenu';
   function show(id, noPush) {
@@ -16213,6 +16214,7 @@ function hanbaiScript_(C) {
   function custText() {
     if (S.country === 'JP') return (S.sei || S.mei) ? (S.sei + ' ' + S.mei).trim() + ' 様' : '';
     if (S.kind === 'shopee') return S.name ? S.name + '（蝦皮）' : '';
+    if (S.kind === 'outside') return S.name ? S.name + '（当店客以外）' : '';
     return S.fnum ? (S.name || '') + '（' + S.fnum + '）' : '';
   }
   // 各画面の上に、ここまでに決めた事を小さく出す（どの日・どの方の入力中か分かるように）。
@@ -16221,9 +16223,10 @@ function hanbaiScript_(C) {
     var h = (S.country === 'JP' ? '🇯🇵 日本販売' : '🇹🇼 台湾販売') + '　' + esc(jpDate(S.date));
     // ★2026-10-17 まるちゃん「お客様番号と氏名は大きく目立つように」＝お客様は1行で大きな黄色の字。
     var c = '';
-    if (id !== 'hbJNew' && id !== 'hbShop') {
+    if (id !== 'hbJNew' && id !== 'hbShop' && id !== 'hbOut') {
       if (S.country === 'JP' && (S.sei || S.mei)) c = esc((S.sei + ' ' + S.mei).trim()) + ' 様';
       if (S.country === 'TW' && S.kind === 'shopee' && S.name) c = '<span class="no">蝦皮</span>' + esc(S.name);
+      else if (S.country === 'TW' && S.kind === 'outside' && S.name) c = '<span class="no">当店客以外</span>' + esc(S.name);
       else if (S.country === 'TW' && S.fnum) c = '<span class="no">' + esc(S.fnum) + '</span>' + esc(S.name || '');
     }
     if (c) h += '<div class="hbcust">' + c + '</div>';
@@ -16512,6 +16515,16 @@ function hanbaiScript_(C) {
     if (!S.name) { popup('お名前を入力してください😊'); return; }
     S.fnum = ''; S.pay = '蝦皮'; openQty();
   });
+  // ★2026-12-18 まるちゃん「当店客以外（外部販売・スタッフ・知人等）」＝お客様番号は無く、お名前だけ入れる。
+  //   そのあとは台湾のお店と同じ（本数→プレゼント→金額→支払方法→備考）。お店の在庫から出るので「残り〇袋」から引く。
+  $('hbOutBtn').addEventListener('click', function () {
+    S.kind = 'outside'; S.fnum = ''; S.name = ''; S.pay = ''; $('hbOutName').value = ''; show('hbOut');
+  });
+  $('hbOutGo').addEventListener('click', function () {
+    S.name = $('hbOutName').value.replace(/\s+/g, ' ').trim();
+    if (!S.name) { popup('お名前を入力してください😊'); return; }
+    S.fnum = ''; openQty();
+  });
   var segs = $('hbNumSeg').querySelectorAll('button');
   for (var s0 = 0; s0 < segs.length; s0++) segs[s0].addEventListener('click', function () {
     NPRE = this.getAttribute('data-v'); numDraw();
@@ -16770,7 +16783,7 @@ function hanbaiScript_(C) {
         //   全期間の時は月が上に無いので「10/20」（去年より前は「25/10/20」）。
         var dTxt = !isAll ? (+dp[2]) + '日' : (dp[0] !== thisY ? dp[0].slice(2) + '/' : '') + (+dp[1]) + '/' + (+dp[2]);
         h += '<tr data-i="' + j + '"' + (r[11] === 'shopee' ? ' class="sp"' : ' class="sh"') + '><td class="l d">' + dTxt + '</td><td class="l one">' + esc(r[2] || '') +
-          (r[1] ? ' <small>' + esc(r[1]) + '</small>' : (r[11] === 'shopee' ? ' <small class="sp">蝦皮</small>' : '')) + (markOf(r[6]) ? ' ' + markOf(r[6]) : '') +
+          (r[1] ? ' <small>' + esc(r[1]) + '</small>' : (r[11] === 'shopee' ? ' <small class="sp">蝦皮</small>' : (r[11] === 'outside' ? ' <small class="ot">当店客以外</small>' : ''))) + (markOf(r[6]) ? ' ' + markOf(r[6]) : '') +
           (r[8] > 1 ? ' <span class="rp">🔁' + r[8] + '回計' + r[9] + U + '</span>' : '') +
           (r[5] ? ' <span class="nt">📝' + esc(r[5]) + '</span>' : '') + '</td>' +
           '<td class="r">' + r[3] + (r[7] ? '<span class="gf">🎁' + r[7] + '</span>' : '') + '</td><td class="r">' + yen(r[4]) +
@@ -16786,7 +16799,7 @@ function hanbaiScript_(C) {
     var tr = e.target.closest('tr[data-i]'); if (!tr) return;
     var all = LCACHE[LM], d = all && all[LC], r = d && d.rows[parseInt(tr.getAttribute('data-i'), 10)]; if (!r) return;
     var dp = String(r[0]).split('-'), u = LC === 'JP' ? '円' : '元';
-    popup((+dp[1]) + '/' + (+dp[2]) + '　' + (r[2] || '') + (r[1] ? '（' + r[1] + '）' : (r[11] === 'shopee' ? '（蝦皮）' : '')) +
+    popup((+dp[1]) + '/' + (+dp[2]) + '　' + (r[2] || '') + (r[1] ? '（' + r[1] + '）' : (r[11] === 'shopee' ? '（蝦皮）' : (r[11] === 'outside' ? '（当店客以外）' : ''))) +
       (r[8] > 1 ? '\n🔁' + r[8] + '回 計' + r[9] + U : '') +
       '\n' + r[3] + U + (r[7] ? '（🎁' + r[7] + U + '）' : '') + '　' + yen(r[4]) + u + (r[10] ? '（' + r[10] + '）' : '') +
       '\n担当：' + (r[6] || '－') + (r[5] ? '\n備考：' + r[5] : ''));
@@ -16887,6 +16900,11 @@ function renderHanbaiPage_(base, staff, dev, product) {
         '<button type="button" class="hbbig" id="hbTodayBtn"><span class="i">📅</span><span id="hbTodayBtnTx">本日予約のお客様</span></button>' +
         '<button type="button" class="hbbig" id="hbNumBtn"><span class="i">🔢</span>お客様番号検索</button>' +
         (P.shopee ? '<button type="button" class="hbbig" id="hbShopBtn"><span class="i">🛍️</span>蝦皮で販売</button>' : '') +
+        '<button type="button" class="hbbig" id="hbOutBtn"><span class="i">🤝</span>当店客以外（外部販売・スタッフ・知人等）</button>' +
+      '</div>' +
+      '<div id="hbOut" style="display:none">' + inBack + head('🤝', '当店客以外') + sum +
+        '<div class="hblb">お名前</div><input class="hbin" id="hbOutName" autocomplete="off" placeholder="例：王小明">' +
+        '<button type="button" class="exgo" id="hbOutGo">次へ</button>' +
       '</div>' +
       '<div id="hbShop" style="display:none">' + inBack + head('🛍️', '蝦皮のお客様') + sum +
         '<div class="hblb">お名前</div><input class="hbin" id="hbShopName" autocomplete="off" placeholder="例：王小明">' +
