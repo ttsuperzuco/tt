@@ -604,7 +604,7 @@ function hanbaiScript_(C) {
   });
   $('hbEditSave').addEventListener('click', function () {
     if (sending) return;
-    if (!editChanged()) { popup('まだ何も変更していません。直したい所の「変更」を押してください😊'); return; }
+    if (!editChanged()) { popup('まだ何も変更していません。修正したい所の「変更」を押してください😊'); return; }
     if (S.qty === 0 && S.gift === 0) { popup('販売もプレゼントも0です。記録を取り消す時は「この記録を取り消す」を押してください😊'); return; }
     if (S.qty > 0 && S.amount === '') { popup('販売金額を入力してください😊'); openAmt(); return; }
     if (S.qty > 0 && S.kind !== 'shopee' && !S.pay) { popup('支払方法を選択してください😊'); openPay(); return; }
@@ -819,7 +819,7 @@ function renderHanbaiPage_(base, staff, dev, product) {
         '<button type="button" class="exgo" id="hbNoteGo">次へ</button>' +
       '</div>' +
       '<div id="hbEdit" style="display:none">' + inBack + head('✏️', '記録の修正') +
-        '<div class="hbhint">直したい所の「変更」を押してください😊</div>' +
+        '<div class="hbhint">修正したい所の「変更」を押してください😊</div>' +
         '<div class="hbedit2" id="hbEditRows"></div>' +
         '<div class="hbednote">お客様を間違えた時は、この記録を取り消して入力し直してください😊</div>' +
         '<button type="button" class="exgo" id="hbEditSave">修正を保存する</button>' +
