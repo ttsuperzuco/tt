@@ -16,7 +16,8 @@ var HANBAICSS_ =
   '.hbwho button{margin-left:auto;background:#fff;color:#0f172a;border:0;border-radius:10px;padding:8px 14px;font:inherit;font-size:15px;font-weight:800;cursor:pointer;}' +
   '.hbtbl td.wm{font-size:20px;color:#94a3b8;}' +
   '.hbtbl .rp{font-size:12px;font-weight:800;color:#0e7490;}' +
-  '.hbtbl td.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;word-break:normal;}' +
+  '.hbtbl td.one{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.3;}' +
+  '.hbtbl td.one .nm{white-space:nowrap;}' +
   '.hbtbl .gf{font-size:12px;margin-left:2px;}' +
   '.hbtbl tbody tr{cursor:pointer;}' +
   '.hbcust{color:#fde047;font-size:28px;font-weight:900;line-height:1.3;margin:4px 0 2px;word-break:break-all;text-shadow:0 2px 6px rgba(0,0,0,.3);}' +
@@ -78,10 +79,10 @@ var HANBAICSS_ =
   '.hbtbl small.sp{color:#ea580c;font-weight:900;}' +
   '.hbtbl small.ot{color:#7c3aed;font-weight:900;}' +
   '.hbtbl.all col.c1{width:3.4em;}' +
-  '.hbtbl col.c1{width:2.6em;}.hbtbl col.c3{width:2.2em;}.hbtbl col.c4{width:3.6em;}.hbtbl col.c5{width:4.6em;}.hbtbl col.c6{width:4.6em;}' +
-  '.hbtbl .hbbtns{display:flex;gap:4px;}' +
-  '.hbtbl .hbdel{border:2px solid #fca5a5;background:#fff;color:#b91c1c;border-radius:8px;padding:6px 2px;width:100%;font:inherit;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap;}' +
-  '.hbtbl .hbedit{border:2px solid #2C7A99;background:#fff;color:#2C7A99;border-radius:8px;padding:6px 2px;width:100%;font:inherit;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap;}' +
+  '.hbtbl col.c1{width:2.6em;}.hbtbl col.c3{width:2.2em;}.hbtbl col.c4{width:3.6em;}.hbtbl col.c5{width:4.6em;}.hbtbl col.c6{width:2.8em;}' +
+  '.hbtbl .hbbtns{display:flex;flex-direction:column;gap:4px;}' +
+  '.hbtbl .hbdel{border:2px solid #fca5a5;background:#fff;color:#b91c1c;border-radius:8px;padding:4px 0;width:100%;font:inherit;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap;}' +
+  '.hbtbl .hbedit{border:2px solid #2C7A99;background:#fff;color:#2C7A99;border-radius:8px;padding:4px 0;width:100%;font:inherit;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap;}' +
   '.hbedit2{background:#fff;color:#0f172a;border-radius:14px;overflow:hidden;margin:6px 0;box-shadow:0 4px 14px rgba(0,0,0,.15);}' +
   '.hbedrow{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 14px;border-top:1px solid #e2e8f0;font-size:19px;font-weight:900;}' +
   '.hbedrow:first-child{border-top:0;}' +

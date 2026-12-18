@@ -16086,7 +16086,10 @@ var HANBAICSS_ =
   '.hbwho button{margin-left:auto;background:#fff;color:#0f172a;border:0;border-radius:10px;padding:8px 14px;font:inherit;font-size:15px;font-weight:800;cursor:pointer;}' +
   '.hbtbl td.wm{font-size:20px;color:#94a3b8;}' +
   '.hbtbl .rp{font-size:12px;font-weight:800;color:#0e7490;}' +
-  '.hbtbl td.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;word-break:normal;}' +
+  // ★2026-12-18 まるちゃん「上手く全部表示しないと」＝「修」「削」を縦に積んで行が2段の高さになったので、
+  //   お客様の欄も「…」で切らずに折り返して全部出す（お名前・番号・🔁は途中で切らない）。
+  '.hbtbl td.one{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.3;}' +
+  '.hbtbl td.one .nm{white-space:nowrap;}' +
   '.hbtbl .gf{font-size:12px;margin-left:2px;}' +
   '.hbtbl tbody tr{cursor:pointer;}' +
   '.hbcust{color:#fde047;font-size:28px;font-weight:900;line-height:1.3;margin:4px 0 2px;word-break:break-all;text-shadow:0 2px 6px rgba(0,0,0,.3);}' +
@@ -16149,10 +16152,10 @@ var HANBAICSS_ =
   '.hbtbl small.sp{color:#ea580c;font-weight:900;}' +
   '.hbtbl small.ot{color:#7c3aed;font-weight:900;}' +
   '.hbtbl.all col.c1{width:3.4em;}' +
-  '.hbtbl col.c1{width:2.6em;}.hbtbl col.c3{width:2.2em;}.hbtbl col.c4{width:3.6em;}.hbtbl col.c5{width:4.6em;}.hbtbl col.c6{width:4.6em;}' +
-  '.hbtbl .hbbtns{display:flex;gap:4px;}' +
-  '.hbtbl .hbdel{border:2px solid #fca5a5;background:#fff;color:#b91c1c;border-radius:8px;padding:6px 2px;width:100%;font:inherit;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap;}' +
-  '.hbtbl .hbedit{border:2px solid #2C7A99;background:#fff;color:#2C7A99;border-radius:8px;padding:6px 2px;width:100%;font:inherit;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap;}' +
+  '.hbtbl col.c1{width:2.6em;}.hbtbl col.c3{width:2.2em;}.hbtbl col.c4{width:3.6em;}.hbtbl col.c5{width:4.6em;}.hbtbl col.c6{width:2.8em;}' +
+  '.hbtbl .hbbtns{display:flex;flex-direction:column;gap:4px;}' +
+  '.hbtbl .hbdel{border:2px solid #fca5a5;background:#fff;color:#b91c1c;border-radius:8px;padding:4px 0;width:100%;font:inherit;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap;}' +
+  '.hbtbl .hbedit{border:2px solid #2C7A99;background:#fff;color:#2C7A99;border-radius:8px;padding:4px 0;width:100%;font:inherit;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap;}' +
   '.hbedit2{background:#fff;color:#0f172a;border-radius:14px;overflow:hidden;margin:6px 0;box-shadow:0 4px 14px rgba(0,0,0,.15);}' +
   '.hbedrow{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 14px;border-top:1px solid #e2e8f0;font-size:19px;font-weight:900;}' +
   '.hbedrow:first-child{border-top:0;}' +
@@ -16945,13 +16948,14 @@ function hanbaiScript_(C) {
         var j = shown[k], r = d.rows[j], dp = String(r[0]).split('-');
         // ★2026-10-17 まるちゃん「入力：パソコン版はいらない。氏名の右にスタッフのマーク（二行はスペースがもったいない）」
         // ★2026-10-17 まるちゃん「複数行にしないで」＝1件は必ず1行。お客様の欄は横に並べ、入りきらない分は「…」。
+        //   ★2026-12-18 まるちゃん「上手く全部表示しないと」で変更＝「修」「削」の分だけ行が高くなったので、お客様の欄は折り返して全部出す。
         //   行を押すと、その行の中身（備考の全文など）を小窓で出す。
         //   ★日は「20日」だけ（月は上に出ている）。担当のマークは氏名のすぐ右（まるちゃんの最初の指定）＝列を減らして幅をあける。
         //   全期間の時は月が上に無いので「10/20」（去年より前は「25/10/20」）。
         var dTxt = !isAll ? (+dp[2]) + '日' : (dp[0] !== thisY ? dp[0].slice(2) + '/' : '') + (+dp[1]) + '/' + (+dp[2]);
-        h += '<tr data-i="' + j + '"' + (r[11] === 'shopee' ? ' class="sp"' : ' class="sh"') + '><td class="l d">' + dTxt + '</td><td class="l one">' + esc(r[2] || '') +
-          (r[1] ? ' <small>' + esc(r[1]) + '</small>' : (r[11] === 'shopee' ? ' <small class="sp">蝦皮</small>' : (r[11] === 'outside' ? ' <small class="ot">当店客以外</small>' : ''))) + (markOf(r[6]) ? ' ' + markOf(r[6]) : '') +
-          (r[8] > 1 ? ' <span class="rp">🔁' + r[8] + '回計' + r[9] + U + '</span>' : '') +
+        h += '<tr data-i="' + j + '"' + (r[11] === 'shopee' ? ' class="sp"' : ' class="sh"') + '><td class="l d">' + dTxt + '</td><td class="l one"><span class="nm">' + esc(r[2] || '') + '</span>' +
+          (r[1] ? ' <small class="nm">' + esc(r[1]) + '</small>' : (r[11] === 'shopee' ? ' <small class="sp nm">蝦皮</small>' : (r[11] === 'outside' ? ' <small class="ot nm">当店客以外</small>' : ''))) + (markOf(r[6]) ? ' ' + markOf(r[6]) : '') +
+          (r[8] > 1 ? ' <span class="rp nm">🔁' + r[8] + '回計' + r[9] + U + '</span>' : '') +
           (r[5] ? ' <span class="nt">📝' + esc(r[5]) + '</span>' : '') + '</td>' +
           '<td class="r">' + r[3] + (r[7] ? '<span class="gf">🎁' + r[7] + '</span>' : '') + '</td><td class="r">' + yen(r[4]) +
           // ★2026-10-20 まるちゃん「支払方法を表に出す」＝金額の下に小さく（1件1行のまま）
