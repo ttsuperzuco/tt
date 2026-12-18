@@ -8036,6 +8036,14 @@ function renderAfterTreatmentPage_(base, staff, dev, who, mode) {
       '<button type="button" class="sgrbig sgjj" data-k="yes"><span class="sgrbi">🧴</span><span>YES（送る）</span></button>' +
       '<button type="button" class="sgrbig sgjj" data-k="no"><span class="sgrbi">🙅</span><span>NO（送らない）</span></button>' +
     '</div>' +
+    /* 18枚目＝グミ茶（2026-12-18 まるちゃん決定「ホホバもグミ茶も聞く」）。ホホバの次・最後の質問。聞き方・ボタンはホホバと同じ形。
+       ★同日まるちゃん：グミ茶・ホホバの使い方は施術後のLINEには入れず、發票なしに入力されたら別の1通で送る（施術後のLINEのあと）。
+       ここの答えは「YESなのに發票なしに入っていない」を21:30にまるちゃんへ知らせるのに使う。 */
+    '<div class="sg" id="sgGM" style="display:none">' +
+      '<div class="sgwho" style="font-size:min(30px,7vw)"><span style="white-space:nowrap">グミ茶の<span class="sgem" style="font-size:1.3em">作り方</span>を</span><br><span style="white-space:nowrap">LINEで送りましょうか？</span></div>' +
+      '<button type="button" class="sgrbig sggm" data-k="yes"><span class="sgrbi">🍵</span><span>YES（送る）</span></button>' +
+      '<button type="button" class="sgrbig sggm" data-k="no"><span class="sgrbi">🙅</span><span>NO（送らない）</span></button>' +
+    '</div>' +
     /* 15枚目＝確認の一覧（2026-11-09 まるちゃん決定・受付の端末だけ・今は開発版だけ）。予約メモの確定のあとに出す。
        お客様が退店された後に、担当した施術者へ聞く物を全部並べる。「全て確認しました」で各確認の画面へ。文は共通の判断（SG.checkItems）。 */
     '<div class="sg" id="sgCheck" style="display:none">' +
@@ -8138,7 +8146,7 @@ function renderAfterTreatmentPage_(base, staff, dev, who, mode) {
     'var DT=false,FDANS=null,FDASK=null,FDMAP={},NXC={},FGN={},JJN={};' +
     /* ★2026-11-01：お客様を選んだあとに出す画面の並び（SEQ）＝イーライト(9)→はじめての脱毛(11)→パリジェンヌ(12)→当てはまる物(10)。
        出さない画面は並びに入れない。次へ・戻るはこの並びだけで決める。LASHANS＝パリジェンヌの答え（null／"yes"／"no"）。 */
-    'var SEQ=[],LASHANS=null,PFANS=null,PHANS=null,JJANS=null;' +
+    'var SEQ=[],LASHANS=null,PFANS=null,PHANS=null,JJANS=null,GMANS=null;' +
     /* ★2026-11-18：ホホバの質問（17枚目）を出すか。リピート入力では聞かない。今は開発版だけ（公開する時は DEVMODE を外す）。
        まるちゃん「外国人の客にはださない」＝英語で送るお客様（事務所側が予定表と一緒に渡す foreign の印）には出さない
        （使い方の案内に英語版が無いため）。 */
@@ -8233,10 +8241,10 @@ function renderAfterTreatmentPage_(base, staff, dev, who, mode) {
       '$("sgLash").style.display=step===12?"":"none";' +
       '$("sgPF").style.display=step===13?"":"none";' +
       '$("sgPH").style.display=step===14?"":"none";' +
-      '$("sgJJ").style.display=step===17?"":"none";' +
+      '$("sgJJ").style.display=step===17?"":"none";$("sgGM").style.display=step===18?"":"none";' +
       '$("sgCheck").style.display=step===15?"":"none";' +
       /* ★2026-11-13：昨日のお客様の質問は「本日〜」でなく「昨日〜」と聞く（施術後のLINE送信の「まだ送っていないお客様」から来た時だけ） */
-      'var wq=["sgElight","sgFirst","sgLash","sgPF","sgPH","sgJJ"];for(var wi=0;wi<wq.length;wi++){var we=$(wq[wi]);if(!we)continue;' +
+      'var wq=["sgElight","sgFirst","sgLash","sgPF","sgPH","sgJJ","sgGM"];for(var wi=0;wi<wq.length;wi++){var we=$(wq[wi]);if(!we)continue;' +
         /* 見出しと選ぶボタンの文（元の文を覚えておき、昨日の方の時だけ「本日／今日」→「昨日」。はじめての脱毛の見出しは goFirst が書く） */
         'var wh=we.querySelectorAll(".sgwho,.sgrbig");for(var wj=0;wj<wh.length;wj++){var wx=wh[wj];if(wx.id==="sgfdq")continue;' +
           'if(wx.getAttribute("data-o")===null)wx.setAttribute("data-o",wx.innerHTML);' +
@@ -8254,7 +8262,7 @@ function renderAfterTreatmentPage_(base, staff, dev, who, mode) {
       'if(rcp()&&step===8){var sv8=seqv();if(sv8.length){goStep(sv8[sv8.length-1]);}else{goCheck();}return;}' +
       'if(rcp()&&step===15){if(RB2){RB2=null;goPick();return;}step=7;show();growMemo();window.scrollTo(0,0);return;}' +
       'if(rcp()&&step===3){goList();return;}' +
-      'if(rcp()&&((step>=9&&step<=14)||step===17)){if(!prevOf(step))goCheck();return;}' +
+      'if(rcp()&&((step>=9&&step<=14)||step===17||step===18)){if(!prevOf(step))goCheck();return;}' +
       'if(step===8){step=7;show();growMemo();window.scrollTo(0,0);}' +
       'else if(step===7){step=6;show();drawTime();window.scrollTo(0,0);}' +
       'else if(step===6){goFree();}else if(step===5){goDay();}' +
@@ -8263,7 +8271,7 @@ function renderAfterTreatmentPage_(base, staff, dev, who, mode) {
       'else if(step===4){goMonth();}else if(step===3&&!REP&&!LN&&seqv().length){goStep(seqv()[seqv().length-1]);}' +
       'else if(step===3&&!REP&&!LN){goList();}' +
       'else if(SEQ.indexOf(step)>0&&prevOf(step)){}' +
-      'else if(step===3||(step>=9&&step<=14)||step===17){goList();}else{goPick();}}' +
+      'else if(step===3||(step>=9&&step<=14)||step===17||step===18){goList();}else{goPick();}}' +
     /* ── 1枚目：施術者をえらぶ ── */
     'function drawPick(){' +
       'var r=SG.staffOrder(BK,WHO,NOW());' +
@@ -8331,9 +8339,9 @@ function renderAfterTreatmentPage_(base, staff, dev, who, mode) {
         /* ★2026-11-01 まるちゃん「すぴーどがいのち」：記録の答えは今日の予定表と一緒に先に届いている＝選んだ瞬間に決まる。 */
         'else if(FDASK==null&&CUST&&FDMAP[CUST.id]){FIRSTDAT=FDMAP[CUST.id][0];FDASK=FDMAP[CUST.id][1];}' +
         'YNX=(LN&&TNX&&typeof codeOf==="function")?(TNX[codeOf((CUST&&CUST.title)||"")||""]||null):null;' +
-        'ELANS=null;LASHANS=null;PFANS=null;PHANS=null;JJANS=null;SEQ=[];if(ELJ.ask)SEQ.push(9);if(DT&&!(LN&&lnHasNext()&&!YNX))SEQ.push(11);' +
+        'ELANS=null;LASHANS=null;PFANS=null;PHANS=null;JJANS=null;GMANS=null;SEQ=[];if(ELJ.ask)SEQ.push(9);if(DT&&!(LN&&lnHasNext()&&!YNX))SEQ.push(11);' +
         'if(ACQ.indexOf("lash")>=0)SEQ.push(12);if(ACQ.indexOf("procell_face")>=0)SEQ.push(13);if(ACQ.indexOf("procell_scalp")>=0)SEQ.push(14);' +
-        'if(jjAsk())SEQ.push(17);' +
+        'if(jjAsk()){SEQ.push(17);SEQ.push(18);}' +
         /* ★受付の端末（開発版だけ）は、ここでは聞かずに日にちの選択へ（確認は予約メモの確定のあと）。 */
         'if(seqv().length&&!rcp()){goStep(seqv()[0]);}else if(LN){lnFinish();}else{goMonth();}};}}' +
     /* ★お名前が2行にならないように、入りきらないカードだけ字を小さくする。
@@ -8473,7 +8481,7 @@ function renderAfterTreatmentPage_(base, staff, dev, who, mode) {
     'function goStep(n){if(n===9)goElight();else if(n===11)goFirst();else if(n===12)goLash();' +
       'else if(n===13)goYN(13,"sgPF","sgpf",PFANS||"yes");else if(n===14)goYN(14,"sgPH","sgph",PHANS||"yes");' +
       /* ホホバは予約メモから分からないので、前もって印を付けない（押した答えだけ） */
-      'else if(n===17)goYN(17,"sgJJ","sgjj",JJANS||"");else goToday();}' +
+      'else if(n===17)goYN(17,"sgJJ","sgjj",JJANS||"");else if(n===18)goYN(18,"sgGM","sggm",GMANS||"");else goToday();}' +
     'function goYN(n,id,cls,ans){step=n;show();var bs=$(id).getElementsByClassName(cls);' +
       'for(var i=0;i<bs.length;i++)bs[i].classList.toggle("sel",bs[i].getAttribute("data-k")===ans);window.scrollTo(0,0);}' +
     /* ★2026-11-01 まるちゃん「かこのきろくみるっていったじゃん？」＝はじめての脱毛の画面(11)は、記録で聞く日だけ出す
@@ -8489,9 +8497,11 @@ function renderAfterTreatmentPage_(base, staff, dev, who, mode) {
       'o.push("顔プロセル："+(SEQ.indexOf(13)>=0?(YN[PFANS]||"-"):"（聞いていない）"));' +
       'o.push("頭皮プロセル："+(SEQ.indexOf(14)>=0?(YN[PHANS]||"-"):"（聞いていない）"));' +
       'o.push("ホホバ："+(SEQ.indexOf(17)>=0?(YN[JJANS]||"-"):"（聞いていない）"));' +
+      'o.push("グミ茶："+(SEQ.indexOf(18)>=0?(YN[GMANS]||"-"):"（聞いていない）"));' +
       'var adds=[];if(ELANS&&ELANS!=="no")adds.push("イーライト");if(LASHANS==="yes")adds.push("パリジェンヌ");' +
-      'if(PFANS==="yes")adds.push("顔プロセル");if(PHANS==="yes")adds.push("頭皮プロセル");if(JJANS==="yes")adds.push("ホホバの使い方");' +
+      'if(PFANS==="yes")adds.push("顔プロセル");if(PHANS==="yes")adds.push("頭皮プロセル");';' +
       'o.push("→ 送る文："+(FDANS==="yes"?"脱毛の長いお礼文（次回の日時入り）":"☆次回の短い文")+(adds.length?"＋"+adds.join("・")+"の注意事項":""));' +
+      'if(JJANS==="yes"||GMANS==="yes")o.push("→ ホホバ・グミ茶の使い方は、發票なしに入力されると別の1通で送られます");' +
       'return o.join("<br>");}' +
     /* ★2026-11-02 まるちゃん「予約メモには、顔のプロセルを施術する、と記入されています。今日本当に、顔のプロセルはやりませんでしたか？
        の文をだす。ほかもぜんぶ同様」＝予約メモに書いてあるのにNOを押した時は確かめる（施術後の予約・施術後のLINE送信の両方）。 */
@@ -8503,7 +8513,10 @@ function renderAfterTreatmentPage_(base, staff, dev, who, mode) {
       'return {el:el,el_parts:el==="vio"?"VIO":(el==="both"?"VIO,その他":(el==="other"?"その他":"")),' +
         'first:FDANS==="yes",' +
         'after:[LASHANS==="yes"?"lash":"",PFANS==="yes"?"procell_face":"",' +
-          'PHANS==="yes"?"procell_scalp":"",JJANS==="yes"?"jojoba":""].filter(function(x){return x;})};}' +
+          'PHANS==="yes"?"procell_scalp":"",JJANS==="yes"?"jojoba":"",GMANS==="yes"?"gumicha":""].filter(function(x){return x;})};}' +
+    /* ★2026-12-18 まるちゃん「ホホバもグミ茶も聞く・YESなのに發票なしに入っていなければ21:30に知らせる」＝
+       ホホバ・グミ茶の答え（YES／NO）は、施術後のLINEの文には入れず、この欄で事務所PCへ渡して記録する（聞いていない時は空）。 */
+    'function goodsAns(){if(SEQ.indexOf(17)<0)return "";return "jojoba:"+(JJANS||"")+",gumicha:"+(GMANS||"");}' +
     'function seqv(){return SEQ.filter(seqShown);}' +
     'function nextOf(n){var i=SEQ.indexOf(n);for(var j=i+1;i>=0&&j<SEQ.length;j++){if(seqShown(SEQ[j])){goStep(SEQ[j]);return;}}if(LN){lnFinish();return;}if(rcp()){rcpFinish();return;}goMonth();}' +
     /* ★2026-11-09 まるちゃん決定（受付の端末）：予約メモの確定のあとに確認する並び。★2026-11-23 まるちゃん「その流れを本番に出して」＝開発版だけの制限を外した。
@@ -8546,7 +8559,7 @@ function renderAfterTreatmentPage_(base, staff, dev, who, mode) {
       'if(RB2.dummy){rcpDone("",1);return;}' +
       'szOvShow_(szBusyHtml_("確認の内容を送っています"),"#2C7A99");' +
       'var a=sgAns(),f={event:RB2.event,title:RB2.title,date:RB2.date,start:RB2.start,memo:RB2.note||"",' +
-        'today_title:(CUST&&CUST.title)||"",ta:1,elight:a.el?1:0,el_parts:a.el_parts,first_dat:a.first?1:0,after_kinds:a.after.join(",")},n=0;' +
+        'today_title:(CUST&&CUST.title)||"",ta:1,elight:a.el?1:0,el_parts:a.el_parts,first_dat:a.first?1:0,after_kinds:a.after.join(","),goods:goodsAns()},n=0;' +
       'jsonp({action:"submit",key:KEY,op:"sejutsugo_answers",who:idn.who,role:idn.role,device:idn.device,fields:JSON.stringify(f)},' +
       'function(r){if(!r||!r.ok||!r.id){memoFail("予約は登録しましたが、確認の内容を送れませんでした。もう一度押してください🙇");return;}' +
         'var poll=function(){n++;if(n>350){memoFail();return;}' +
@@ -8616,8 +8629,8 @@ function renderAfterTreatmentPage_(base, staff, dev, who, mode) {
       /* ★2026-10-31：9枚目「このお客様は以下に当てはまりますか？」の答えを全部渡す（ta=1＝この画面で選んだ印）。
          イーライト（VIO／VIO以外）・当店での脱毛が初めて・パリジェンヌ・顔プロセル・頭皮プロセル。 */
       'if(!REP&&!LN){f.ta=1;f.today_title=(CUST&&CUST.title)||"";' +
-        'var a=sgAns();f.elight=a.el?1:0;f.el_parts=a.el_parts;f.first_dat=a.first?1:0;f.after_kinds=a.after.join(",");}' +
-      'if(rcp()&&HOLD){f.hold_line=1;delete f.ta;delete f.elight;delete f.el_parts;delete f.first_dat;delete f.after_kinds;}' +
+        'var a=sgAns();f.elight=a.el?1:0;f.el_parts=a.el_parts;f.first_dat=a.first?1:0;f.after_kinds=a.after.join(",");f.goods=goodsAns();}' +
+      'if(rcp()&&HOLD){f.hold_line=1;delete f.ta;delete f.elight;delete f.el_parts;delete f.first_dat;delete f.after_kinds;delete f.goods;}' +
       'if(CUST&&CUST.dummy&&rcp()&&HOLD){HOLD=0;RB2={cal:"",event:"DUMMY",note:f.memo,title:ti,date:PICKDATE,start:m2hm(TS),dummy:1};rcpHoldDone("");return;}' +
       /* ★ダミーのお客様（開発者の試し）＝タイムツリーにもLINEにも何もしない。完了画面だけ出す（送る時刻は15分後の見込み）。 */
       'if(CUST&&CUST.dummy){var dn=new Date(Date.now()+15*60000),dla=dn.getHours()+":"+("0"+dn.getMinutes()).slice(-2);' +
@@ -8663,7 +8676,7 @@ function renderAfterTreatmentPage_(base, staff, dev, who, mode) {
     /* 1枚目＝施術者のボタンだけ（今日の予約を読まない＝番号検索では要らないため）。今日の日付はこの端末の日付。 */
     'var RLOADED=false;' +
     /* ── 施術後のLINE送信（31枚目）：送る物を選ぶ→確かめる→事務所PCが文を作って「いま送る」で積む ── */
-    'var LNNAME={new_nobook:"新規脱毛（次回予約なし）",elight_vio:"イーライト（VIOのみ）",elight_both:"イーライト（VIO＋髭等）",elight_other:"イーライト（髭等）",lash:"パリジェンヌ",procell_face:"プロセル顔",procell_scalp:"プロセル頭皮",jojoba:"ホホバエッセンス「No.31」の使い方"},lsending=false;' +
+    'var LNNAME={new_nobook:"新規脱毛（次回予約なし）",elight_vio:"イーライト（VIOのみ）",elight_both:"イーライト（VIO＋髭等）",elight_other:"イーライト（髭等）",lash:"パリジェンヌ",procell_face:"プロセル顔",procell_scalp:"プロセル頭皮",jojoba:"ホホバエッセンス「No.31」の使い方",gumicha:"グミ茶の作り方"},lsending=false;' +
     /* 今日より先に同じ番号の予約がある＝次回の予約がもう入っている（「はじめての脱毛」の質問を出さない＝予約なしの文は送らない）。 */
     /* ── ★2026-11-13 まるちゃん決定：施術後のLINE送信の「昨日のお客様で、施術後のLINEをまだ送っていない方がいます」（同日スタッフにも公開）──
        一覧は事務所の見回りが5分ごとに作って置く（aftercare_yesterday.json）＝まだ送っていない物の判断は送り忘れの知らせと同じ1本。
@@ -8709,22 +8722,24 @@ function renderAfterTreatmentPage_(base, staff, dev, who, mode) {
       'CUST={mark:mk,start:e.start_at_ms,end:e.end_at_ms,title:e.title||"",note:e.note||"",room:rn,' +
         'st:e.start_time||"",et:e.end_time||"",id:e.event_id||"",dname:x.name||""};' +
       'NEXTMEMO=null;NEXTCHG=null;NEXTFOR=null;PAID=null;ASK=false;AHEAD={};PAIDAUTO="";PAYREMOVED=[];TA={};' +
-      'FIRSTDAT=null;FDANS=null;FDASK=null;ELANS=null;LASHANS=null;PFANS=null;PHANS=null;JJANS=null;' +
+      'FIRSTDAT=null;FDANS=null;FDASK=null;ELANS=null;LASHANS=null;PFANS=null;PHANS=null;JJANS=null;GMANS=null;' +
       'if(x.first_dat){FIRSTDAT=x.first_dat[0];FDASK=x.first_dat[1];}if(x.foreign&&CUST.id)FGN[CUST.id]=1;if(x.jojoba_sent&&CUST.id)JJN[CUST.id]=x.jojoba_sent;' +
       'ACQ=["lash","procell_face","procell_scalp"].filter(function(k){return ks.indexOf(k)>=0;});' +
       'ELJ=(SG.elightAsk)?SG.elightAsk(CUST.title,CUST.note):{ask:false,parts:[]};' +
       'YNX=(ks.indexOf("next")>=0&&x.next)?x.next:null;' +
       'SEQ=[];if(ks.indexOf("elight")>=0)SEQ.push(9);if(ks.indexOf("first")>=0)SEQ.push(11);' +
       'if(ks.indexOf("lash")>=0)SEQ.push(12);if(ks.indexOf("procell_face")>=0)SEQ.push(13);if(ks.indexOf("procell_scalp")>=0)SEQ.push(14);' +
-      'if(jjAsk())SEQ.push(17);' +
+      'if(jjAsk()){SEQ.push(17);SEQ.push(18);}' +
       'if(seqv().length){goStep(seqv()[0]);}else{lnFinish();}}' +
     'function lnHasNext(){var c=(typeof codeOf==="function")?(codeOf((CUST&&CUST.title)||"")||""):"";return !!(c&&NXC[c]);}' +
     /* 質問の答えから送る物を決める（施術後の予約の☆次回の文に足す物と同じ決め方）。 */
     'function lnKinds(){var a=sgAns(),o=[];if(a.first&&!YNX)o.push("new_nobook");if(a.el)o.push("elight_"+a.el);return o.concat(a.after);}' +
     /* 最後の質問のあと＝送る物を確かめて送る。送る物が無ければそう伝えてお客様の選択へ戻る。 */
-    'function lnFinish(){var ks=lnKinds(),nx=YNX||null;' +
+    /* ★2026-12-18 まるちゃん決定：ホホバ・グミ茶は施術後のLINEの文に入れない（發票なしに入力されたら別の1通で送る）。
+       ほかに送る物が無い時は、答えだけ事務所PCへ記録して終わる（確かめの小窓は出さない）。 */
+    'function lnFinish(){var ks=lnKinds().filter(function(k){return k!=="jojoba"&&k!=="gumicha";}),nx=YNX||null;' +
       'var nm=CUST.dname||((typeof customerLine==="function")?(customerLine(CUST.note).name||""):"");' +
-      'if(!ks.length&&!nx){szPopup_((nm||"このお客様")+"に送る施術後のLINEはありません。",{icon:"",onYes:function(){goList();}});return;}' +
+      'if(!ks.length&&!nx){if(goodsAns()&&!(CUST&&CUST.dummy)){lnSend([],null);return;}szPopup_((nm||"このお客様")+"に送る施術後のLINEはありません。",{icon:"",onYes:function(){goList();}});return;}' +
       'var names=(nx?"「☆次回のご予約」":"")+ks.map(function(k){return "「"+LNNAME[k]+"」";}).join("");' +
       'szPopup_((nm||"このお客様")+"へ"+names+"の施術後フォローLINE文を送りますか？😊"+' +
         '(YDM?"\\n\\n昨日（"+ydMD(ydYesterday()).replace(/（.*$/,"")+"）のご来店として、「昨日は」の文で送ります。":""),' +
@@ -8734,7 +8749,7 @@ function renderAfterTreatmentPage_(base, staff, dev, who, mode) {
       /* ★2026-10-31 まるちゃん「タイムツリーへの書き込みになってる」＝予定表には書かないので、説明をLINE向けにする。 */
       'szOvShow_(szBusyHtml_("LINEを送る準備をしています","準備が終わったら自動で切り替わりますので、少し待っててくださいね🥺"),"#2C7A99");var n=0;' +
       'jsonp({action:"submit",key:KEY,op:"sgline_send",who:idn.who,role:idn.role,device:idn.device,' +
-        'fields:JSON.stringify({event:CUST.id||"",title:CUST.title||"",kinds:k.join(","),who:idn.who||WHO||"",' +
+        'fields:JSON.stringify({event:CUST.id||"",title:CUST.title||"",kinds:k.join(","),goods:goodsAns(),who:idn.who||WHO||"",' +
           /* ★2026-11-13：☆次回のご予約も送る時は次回の予約を添える（はじめての脱毛の答えも＝長いお礼文にするか） */
           'next:nx?{event_id:nx.event_id||"",title:nx.title||"",date:nx.date||"",start:nx.start||"",memo:nx.memo||"",' +
             'first_dat:(seqv().indexOf(11)>=0&&FDANS)?(FDANS==="yes"?1:0):""}:""})},' +
@@ -8751,6 +8766,9 @@ function renderAfterTreatmentPage_(base, staff, dev, who, mode) {
             'if(YDM&&YD&&YD.items){YD.items=YD.items.filter(function(x){return (x.event||{}).event_id!==CUST.id;});}' +
             /* ★2026-10-31 まるちゃん「１分じゃなく、１５分後ね」＝事務所PCが決めた送る時刻をそのまま出す。 */
             'var at=String(d.send_at||"").slice(11,16);' +
+            /* ★2026-12-18：送る施術後のLINEが無く、ホホバ・グミ茶の答えだけを記録した時 */
+            'if(d.count===0){szOvShow_(szDoneHtml_("記録しました😊<br>ホホバ・グミ茶の使い方は、發票なしに入力されると自動で送られます。","TOP画面に戻る"),"#16a34a");' +
+              'var b0=document.getElementById("szDoneBack");if(b0)b0.addEventListener("click",function(){szOvHide_();var ta=document.querySelector("#sgtopbar a");if(ta){ta.click();}else{goPick();}});return;}' +
             /* ★同日まるちゃん「自動送信をセットしました。10:58に送信されます。にかえて二行で表示」 */
             'szOvShow_(szDoneHtml_("自動送信をセットしました。"+(d.practice?"（練習）":"")+"<br>"+(at?at+"に送信されます。":"15分後に送信されます。"),"TOP画面に戻る"),"#16a34a");' +
             /* ★2026-10-31 まるちゃん「TOP画面に戻るでいい」＝1枚目の上の「← 戻る」と同じ行き先（スーパーズコのトップ）へ。
@@ -8982,13 +9000,14 @@ function renderAfterTreatmentPage_(base, staff, dev, who, mode) {
         /* ★17枚目：ホホバ＝押すとすぐ次へ（予約メモに書かない物なので、NOの確かめは出さない）。
            ★2026-11-19 まるちゃん「このお客様には過去に〇度使い方を送っていますが再送しますか？」＝YESの時、過去に使い方を
            送ったことがある方（JJN＝事務所側が予定表と一緒に渡す回数・LINEの会話で数えた日数）だけ確認を出す。再送しない＝NOと同じ。
-           ★同日 まるちゃん「再送しない　がデフォルト」＝「再送しない」を青い標準のボタン（右）に、「再送する」を左の枠だけのボタンにした。 */
+           ★同日 まるちゃん「再送しない　がデフォルト」＝「再送しない」を青い標準のボタン（右）に、「再送する」を左の枠だけのボタンにした。
+           ★2026-12-18 まるちゃん「2回目以降の方にも送る」（使い方は發票なしに入力されたら別の1通で毎回送る）＝再送の確かめは外した。 */
         'var jb=$("sgJJ").getElementsByClassName("sgjj");' +
         'for(var ji=0;ji<jb.length;ji++){jb[ji].onclick=function(){if(!tapOK())return;var k=this.getAttribute("data-k"),go=function(a){JJANS=a;nextOf(17);},' +
-          'jn=(CUST&&CUST.id&&JJN[CUST.id])||0;' +
-          'if(k==="yes"&&jn>0){szPopup_("このお客様には過去に"+jn+"度使い方を送っていますが再送しますか？😊",' +
-            '{cancel:true,noLabel:"再送する",yesLabel:"再送しない",onYes:function(){go("no");},onNo:function(){go("yes");}});return;}' +
-          'go(k);};}}' +
+          'go(k);};}' +
+        /* ★18枚目：グミ茶＝押すとすぐ次へ（ホホバと同じ）。 */
+        'var gb=$("sgGM").getElementsByClassName("sggm");' +
+        'for(var gi=0;gi<gb.length;gi++){gb[gi].onclick=function(){if(!tapOK())return;GMANS=this.getAttribute("data-k");nextOf(18);};}}' +
       'var yb=$("sgyb");if(yb)yb.onclick=function(){if(!tapOK())return;goYList();};' +
       '$("sgmgo").onclick=function(){if(!tapOK())return;memoNext();};' +
       '$("sgckgo").onclick=function(){if(!tapOK())return;var sv=seqv();if(sv.length){goStep(sv[0]);}else{rcpFinish();}};' +
