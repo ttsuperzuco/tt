@@ -426,7 +426,7 @@ function renderAfterTreatmentPage_(base, staff, dev, who, mode) {
       'var adds=[];if(ELANS&&ELANS!=="no")adds.push("イーライト");if(LASHANS==="yes")adds.push("パリジェンヌ");' +
       'if(PFANS==="yes")adds.push("顔プロセル");if(PHANS==="yes")adds.push("頭皮プロセル");' +
       'o.push("→ 送る文："+(FDANS==="yes"?"脱毛の長いお礼文（次回の日時入り）":"☆次回の短い文")+(adds.length?"＋"+adds.join("・")+"の注意事項":""));' +
-      'if(JJANS==="yes"||GMANS==="yes")o.push("→ ホホバ・グミ茶の使い方は、發票なしに入力されると別の1通で送られます");' +
+      'if(JJANS==="yes"||GMANS==="yes")o.push("→ ホホバ・グミ茶の使い方は、自動で別の1通で送られます");' +
       'return o.join("<br>");}' +
     'function noCheck(what,go){szPopup_("予約メモには、"+what+"を施術する、と記入されています。"+(YDM?"昨日":"今日")+"本当に、"+what+"はやりませんでしたか？",' +
       '{cancel:true,noLabel:"選び直す",yesLabel:"はい、やりませんでした",onYes:go});}' +
@@ -653,7 +653,7 @@ function renderAfterTreatmentPage_(base, staff, dev, who, mode) {
             'lsending=false;' +
             'if(YDM&&YD&&YD.items){YD.items=YD.items.filter(function(x){return (x.event||{}).event_id!==CUST.id;});}' +
             'var at=String(d.send_at||"").slice(11,16);' +
-            'if(d.count===0){szOvShow_(szDoneHtml_("記録しました😊<br>ホホバ・グミ茶の使い方は、發票なしに入力されると自動で送られます。","TOP画面に戻る"),"#16a34a");' +
+            'if(d.count===0){szOvShow_(szDoneHtml_("記録しました😊<br>ホホバ・グミ茶の使い方は、自動で別の1通で送られます。","TOP画面に戻る"),"#16a34a");' +
               'var b0=document.getElementById("szDoneBack");if(b0)b0.addEventListener("click",function(){szOvHide_();var ta=document.querySelector("#sgtopbar a");if(ta){ta.click();}else{goPick();}});return;}' +
             'szOvShow_(szDoneHtml_("自動送信をセットしました。"+(d.practice?"（練習）":"")+"<br>"+(at?at+"に送信されます。":"15分後に送信されます。"),"TOP画面に戻る"),"#16a34a");' +
             'var bb=document.getElementById("szDoneBack");' +
