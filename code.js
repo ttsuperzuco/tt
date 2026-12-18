@@ -13761,7 +13761,7 @@ function uriageBookScript_(C) {
   //   ★同日まるちゃん（使った回数の表を見て）「ホホバNo.31・グミ茶・剃毛代・プロセルアフターセラム・経費・デザイン眉・マツエク にして」
   //   ＝新規剃毛代・既存剃毛代は「剃毛代」1つにまとめ、マツエクを足した（並びもこの順）。
   //   ★同日まるちゃん「ホホバとグミ茶を選んだ場合は、小窓で販売本数・個数とプレゼント本数を入力させる」
-  //   ＝3つ目＝数え方（はじめは販売0・プレゼント0）。決めた数は内容の後ろに「3本(送1)」の形で付ける（販売管理の自動記録がこの形を読む）。
+  //   ＝3つ目＝数え方（はじめは販売0・プレゼント0）。決めた数は内容の後ろに「販売3本🎁1本」の形で付ける（販売管理の自動記録がこの形を読む）。
   var OTH_QUICK = [['ホホバNo.31(40ml)', '', '本'], ['グミ茶', '', '袋'], ['剃毛代', ''], ['プロセルアフターセラム', ''],
     ['経費', '-'], ['デザイン眉', ''], ['マツエク', '']];
   $('ubOthQuick').innerHTML = OTH_QUICK.map(function (q, i) {
@@ -13801,7 +13801,8 @@ function uriageBookScript_(C) {
     if (k === 'cancel') { $('ubCnt').style.display = 'none'; return; }
     if (k === 'ok') {
       if (!CNT_V.sell && !CNT_V.gift) { popup('販売かプレゼントのどちらかを1以上にしてください😊'); return; }
-      var u = CNT_Q[2], t = CNT_Q[0] + (CNT_V.sell ? CNT_V.sell + u : '') + (CNT_V.gift ? '(送' + CNT_V.gift + ')' : '');
+      // ★同日まるちゃん「販売1本🎁1本」の形で書く（0の方は書かない＝「販売2本」「🎁1本」）
+      var u = CNT_Q[2], t = CNT_Q[0] + (CNT_V.sell ? '販売' + CNT_V.sell + u : '') + (CNT_V.gift ? '🎁' + CNT_V.gift + u : '');
       $('ubCnt').style.display = 'none';
       var el = $('ubOthLabel'); el.value = t;
       OK2.set('amt', CNT_V.sell ? '' : '0');
@@ -14850,7 +14851,7 @@ function renderUriageBookPage_(base, staff, dev) {
               '<div class="ubcntlb" id="ubCntLbG"></div><div class="ubcntrow"><button type="button" data-f="gift" data-d="-1">−</button><b id="ubCntGift"></b><button type="button" data-f="gift" data-d="1">＋</button></div>' +
               '<button type="button" class="ubcntok" data-k="ok">OK</button><button type="button" class="ubcntno" data-k="cancel">キャンセル</button>' +
             '</div></div>' +
-            '<div class="ubothhint" id="ubOthLabelHint" style="display:none">本数などは、そのまま後ろに追加してください😊<br>（例：ホホバNo.31(40ml)3本）</div>' +
+            '<div class="ubothhint" id="ubOthLabelHint" style="display:none">本数などは、そのまま後ろに追加してください😊<br>（例：ホホバNo.31(40ml)販売3本🎁1本）</div>' +
           '<label>金額（売上は＋　経費は－　例：ティッシュ補充　-300元）</label><div class="ubrow"><div class="ubnumrow"><div class="ubbox" data-pk="amt" data-ph="押して入力"></div>' +
             '<button type="button" data-pok="amt" class="ubok" style="display:none">入力OK</button></div></div>' +
           '<label>支払方法（振込は現金の合計に含めません）</label><div class="ubpay ubpay2" id="ubOthPay"></div>' +
