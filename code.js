@@ -16066,7 +16066,7 @@ var HANBAI_PRODUCTS_ = {
   no31:    { id: 'no31', name: 'No31', icon: '🛒', qtyIcon: '🧴', unit: '本', unitName: '本数', item: 'ホホバエッセンスNo31',
              stockItem: 'ホホバエッセンスNo31（50ml）', jp: true, shopee: true },
   gumicha: { id: 'gumicha', name: 'グミ茶', icon: '🍵', qtyIcon: '🍵', unit: '袋', unitName: '袋数', item: '台灣果蜜茶',
-             stockItem: '台灣果蜜茶（20包入り）', jp: false, shopee: false }
+             stockItem: '台灣果蜜茶（20包入り）', jp: true, shopee: false }   // ★2026-12-18 まるちゃん「日本販売入力も」
 };
 var HANBAI_KANA_ = ['あいうえお', 'かきくけこ', 'さしすせそ', 'たちつてと', 'なにぬねの', 'はひふへほ',
   'まみむめも', 'や　ゆ　よ', 'らりるれろ', 'わ　　　他'];
