@@ -99,6 +99,15 @@ var UBCSS_ =
   '.ubpay.ubpay2{grid-template-columns:repeat(2,1fr);}' +
   '.ubquick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 8px;}' +
   '.ubquick button{border:2px solid #cbd5e1;background:#f8fafc;color:#0f172a;border-radius:10px;padding:12px 2px;font:inherit;font-size:14px;font-weight:900;cursor:pointer;line-height:1.25;word-break:keep-all;}' +
+  '.ubcnt{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9000;align-items:center;justify-content:center;padding:16px;}' +
+  '.ubcntbox{background:#fff;border-radius:16px;padding:18px 16px;width:100%;max-width:360px;color:#0f172a;}' +
+  '.ubcntttl{font-size:19px;font-weight:900;text-align:center;margin-bottom:10px;word-break:keep-all;}' +
+  '.ubcntlb{font-size:15px;font-weight:800;margin:10px 2px 6px;}' +
+  '.ubcntrow{display:flex;align-items:center;justify-content:space-between;gap:10px;}' +
+  '.ubcntrow button{width:64px;height:52px;border-radius:12px;border:2px solid #cbd5e1;background:#f8fafc;font:inherit;font-size:26px;font-weight:900;cursor:pointer;}' +
+  '.ubcntrow b{flex:1;text-align:center;font-size:26px;}' +
+  '.ubcntok{display:block;width:100%;margin-top:16px;padding:14px;border:0;border-radius:12px;background:#16a34a;color:#fff;font:inherit;font-size:18px;font-weight:900;cursor:pointer;}' +
+  '.ubcntno{display:block;width:100%;margin-top:8px;padding:10px;border:0;background:none;color:#475569;font:inherit;font-size:15px;font-weight:700;cursor:pointer;}' +
   '.ubothhint{color:#fff;font-size:13px;font-weight:700;margin:4px 2px 0;line-height:1.4;word-break:keep-all;}' +
   '.ubtrf{display:inline-block;margin-right:6px;padding:1px 6px;border-radius:6px;background:#dbeafe;color:#1d4ed8;font-size:12px;font-weight:900;vertical-align:1px;}' +
   '.ubtrnote{font-size:12px;font-weight:700;color:#1d4ed8;white-space:nowrap;}' +
@@ -899,7 +908,7 @@ function uriageBookScript_(C) {
     ask({ action: 'other', label: who ? who + '　' + what : what, amount: parseInt(amt, 10), pay: othPay }, 'その他を追加しています', function () { show('ubNoInv'); });
   });
   $('ubOthBack').addEventListener('click', function (e) { e.preventDefault(); show('ubNoInv'); });
-  var OTH_QUICK = [['ホホバNo.31(40ml)', ''], ['グミ茶', ''], ['剃毛代', ''], ['プロセルアフターセラム', ''],
+  var OTH_QUICK = [['ホホバNo.31(40ml)', '', '本'], ['グミ茶', '', '袋'], ['剃毛代', ''], ['プロセルアフターセラム', ''],
     ['経費', '-'], ['デザイン眉', ''], ['マツエク', '']];
   $('ubOthQuick').innerHTML = OTH_QUICK.map(function (q, i) {
     return '<button type="button" data-i="' + i + '">' + esc(q[0]) + '</button>';
@@ -909,10 +918,40 @@ function uriageBookScript_(C) {
     var q = OTH_QUICK[+b.getAttribute('data-i')];
     OK2.close();
     var el = $('ubOthLabel');
+    if (q[2]) { openCnt(q); return; }
     el.value = q[0];
     OK2.set('amt', q[1]);
     $('ubOthLabelHint').style.display = '';
     try { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } catch (e2) {}
+  });
+  var CNT_Q = null, CNT_V = { sell: 1, gift: 0 };
+  function drawCnt() {
+    $('ubCntSell').textContent = CNT_V.sell + ' ' + CNT_Q[2];
+    $('ubCntGift').textContent = CNT_V.gift + ' ' + CNT_Q[2];
+  }
+  function openCnt(q) {
+    CNT_Q = q; CNT_V = { sell: 1, gift: 0 };
+    $('ubCntTtl').textContent = q[0];
+    $('ubCntLbS').textContent = '販売した' + (q[2] === '本' ? '本数' : '袋数');
+    $('ubCntLbG').textContent = 'プレゼントした' + (q[2] === '本' ? '本数' : '袋数');
+    drawCnt(); $('ubCnt').style.display = 'flex';
+  }
+  $('ubCnt').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var k = b.getAttribute('data-k');
+    if (k === 'cancel') { $('ubCnt').style.display = 'none'; return; }
+    if (k === 'ok') {
+      if (!CNT_V.sell && !CNT_V.gift) { popup('販売かプレゼントのどちらかを1以上にしてください😊'); return; }
+      var u = CNT_Q[2], t = CNT_Q[0] + (CNT_V.sell ? CNT_V.sell + u : '') + (CNT_V.gift ? '(送' + CNT_V.gift + ')' : '');
+      $('ubCnt').style.display = 'none';
+      var el = $('ubOthLabel'); el.value = t;
+      OK2.set('amt', CNT_V.sell ? '' : '0');
+      $('ubOthLabelHint').style.display = '';
+      try { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } catch (e2) {}
+      return;
+    }
+    var f = b.getAttribute('data-f'), d = +b.getAttribute('data-d');
+    if (f) { CNT_V[f] = Math.max(0, Math.min(99, CNT_V[f] + d)); drawCnt(); }
   });
 
   var CK = ['c100', 'c50', 'c10', 'c5', 'c1', 'bills'];
@@ -1827,6 +1866,12 @@ function renderUriageBookPage_(base, staff, dev) {
           '<label>氏名（未記入可）</label><div class="ubnamerow"><input id="ubOthName"><span class="ubu">様</span></div>' +
             '<div class="ubnf" id="ubOthNameMsg" style="display:none">該当する顧客が存在しません</div>' +
           '<label>内容（よく使う物は下のボタン・ほかは手入力）</label><div class="ubquick" id="ubOthQuick"></div><input id="ubOthLabel">' +
+            '<div class="ubcnt" id="ubCnt" style="display:none"><div class="ubcntbox">' +
+              '<div class="ubcntttl" id="ubCntTtl"></div>' +
+              '<div class="ubcntlb" id="ubCntLbS"></div><div class="ubcntrow"><button type="button" data-f="sell" data-d="-1">−</button><b id="ubCntSell"></b><button type="button" data-f="sell" data-d="1">＋</button></div>' +
+              '<div class="ubcntlb" id="ubCntLbG"></div><div class="ubcntrow"><button type="button" data-f="gift" data-d="-1">−</button><b id="ubCntGift"></b><button type="button" data-f="gift" data-d="1">＋</button></div>' +
+              '<button type="button" class="ubcntok" data-k="ok">OK</button><button type="button" class="ubcntno" data-k="cancel">キャンセル</button>' +
+            '</div></div>' +
             '<div class="ubothhint" id="ubOthLabelHint" style="display:none">本数などは、そのまま後ろに追加してください😊<br>（例：ホホバNo.31(40ml)3本）</div>' +
           '<label>金額（売上は＋　経費は－　例：ティッシュ補充　-300元）</label><div class="ubrow"><div class="ubnumrow"><div class="ubbox" data-pk="amt" data-ph="押して入力"></div>' +
             '<button type="button" data-pok="amt" class="ubok" style="display:none">入力OK</button></div></div>' +
