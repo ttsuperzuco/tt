@@ -78,7 +78,9 @@ var HANBAICSS_ =
   '.hbtbl small.sp{color:#ea580c;font-weight:900;}' +
   '.hbtbl small.ot{color:#7c3aed;font-weight:900;}' +
   '.hbtbl.all col.c1{width:3.4em;}' +
-  '.hbtbl col.c1{width:2.6em;}.hbtbl col.c3{width:2.2em;}.hbtbl col.c4{width:3.6em;}.hbtbl col.c5{width:4.6em;}.hbtbl col.c6{width:3.4em;}' +
+  '.hbtbl col.c1{width:2.6em;}.hbtbl col.c3{width:2.2em;}.hbtbl col.c4{width:3.6em;}.hbtbl col.c5{width:4.6em;}.hbtbl col.c6{width:4.6em;}' +
+  '.hbtbl .hbbtns{display:flex;gap:4px;}' +
+  '.hbtbl .hbdel{border:2px solid #fca5a5;background:#fff;color:#b91c1c;border-radius:8px;padding:6px 2px;width:100%;font:inherit;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap;}' +
   '.hbtbl .hbedit{border:2px solid #2C7A99;background:#fff;color:#2C7A99;border-radius:8px;padding:6px 2px;width:100%;font:inherit;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap;}' +
   '.hbedit2{background:#fff;color:#0f172a;border-radius:14px;overflow:hidden;margin:6px 0;box-shadow:0 4px 14px rgba(0,0,0,.15);}' +
   '.hbedrow{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 14px;border-top:1px solid #e2e8f0;font-size:19px;font-weight:900;}' +

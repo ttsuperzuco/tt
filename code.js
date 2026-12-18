@@ -16149,7 +16149,9 @@ var HANBAICSS_ =
   '.hbtbl small.sp{color:#ea580c;font-weight:900;}' +
   '.hbtbl small.ot{color:#7c3aed;font-weight:900;}' +
   '.hbtbl.all col.c1{width:3.4em;}' +
-  '.hbtbl col.c1{width:2.6em;}.hbtbl col.c3{width:2.2em;}.hbtbl col.c4{width:3.6em;}.hbtbl col.c5{width:4.6em;}.hbtbl col.c6{width:3.4em;}' +
+  '.hbtbl col.c1{width:2.6em;}.hbtbl col.c3{width:2.2em;}.hbtbl col.c4{width:3.6em;}.hbtbl col.c5{width:4.6em;}.hbtbl col.c6{width:4.6em;}' +
+  '.hbtbl .hbbtns{display:flex;gap:4px;}' +
+  '.hbtbl .hbdel{border:2px solid #fca5a5;background:#fff;color:#b91c1c;border-radius:8px;padding:6px 2px;width:100%;font:inherit;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap;}' +
   '.hbtbl .hbedit{border:2px solid #2C7A99;background:#fff;color:#2C7A99;border-radius:8px;padding:6px 2px;width:100%;font:inherit;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap;}' +
   '.hbedit2{background:#fff;color:#0f172a;border-radius:14px;overflow:hidden;margin:6px 0;box-shadow:0 4px 14px rgba(0,0,0,.15);}' +
   '.hbedrow{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 14px;border-top:1px solid #e2e8f0;font-size:19px;font-weight:900;}' +
@@ -16691,7 +16693,6 @@ function hanbaiScript_(C) {
     $('hbConfRows').innerHTML = h; $('hbSt').textContent = ''; $('hbSend').disabled = false;
     $('hbConfQ').textContent = S.editId ? '以上の内容で修正しますか？😊' : '以上の内容で登録しますか？😊';
     $('hbSend').textContent = S.editId ? '修正する' : '登録する';
-    $('hbCancelRec').style.display = S.editId ? '' : 'none';
     show('hbConf');
   });
 
@@ -16704,16 +16705,17 @@ function hanbaiScript_(C) {
     openList(LC, m); hist = ['hbMenu'];   // 戻るで確認画面に戻らないように
     popup(msg);
   }
-  $('hbCancelRec').addEventListener('click', function () { cancelRecord(); });
   function cancelRecord() {
     if (sending || !S.editId) return;
-    szPopup_('この記録を取り消しますか？😊\n' + custText() + '　' + S.qty + U + (S.gift ? '（🎁' + S.gift + U + '）' : ''),
-      { cancel: true, icon: '🗑️', yesLabel: '取り消す', onYes: function () {
+    // ★同日 まるちゃん「取り消すは無しで、表のボタンを『修』と『削』の両方に」＝表の「削」から呼ぶ。
+    //   記録は消さずに取り消しの印を付ける（表・合計・残りから外れる。誰がいつ削除したかは残る）。
+    szPopup_('この記録を削除しますか？😊\n' + jpDate(S.date) + '　' + custText() + '　' + S.qty + U + (S.gift ? '（🎁' + S.gift + U + '）' : ''),
+      { cancel: true, icon: '🗑️', yesLabel: '削除する', onYes: function () {
         sending = true;
-        ask({ kind: 'cancel', product: P.id, rid: S.editId, staff: who() }, '取り消しています', function (err, d) {
+        ask({ kind: 'cancel', product: P.id, rid: S.editId, staff: who() }, '削除しています', function (err, d) {
           sending = false;
-          if (err || !d || !d.ok) { popup('取り消しできませんでした：' + (err || (d && d.reason) || '不明')); return; }
-          editDone('✅ 取り消しました');
+          if (err || !d || !d.ok) { S.editId = null; popup('削除できませんでした：' + (err || (d && d.reason) || '不明')); return; }
+          editDone('✅ 削除しました');
         });
       } });
   }
@@ -16789,10 +16791,22 @@ function hanbaiScript_(C) {
   // ★同日 まるちゃん「修正するスタッフの気持ちになって作ってない」＝押したら入力の画面へ順に飛ばすのではなく、
   //   記録の中身を1画面で全部見せ、直したい所の「変更」だけを押す。直した所は黄色＋修正前の値。最後に「修正を保存する」。
   var EH = [];
+  function editable(r) {
+    if (r[13] === 'book') { popup('売上帳簿から自動で記録した行です。修正・削除は売上帳簿で行ってください😊'); return false; }
+    if (r[13] === 'shopee') { popup('蝦皮から自動で取り込んだ行です。ここでは修正・削除できません。'); return false; }
+    if (!r[12]) { popup('画面が古いため修正できません。販売管理表を開き直してください😊'); return false; }
+    return true;
+  }
+  function startDel(r) {
+    if (!editable(r)) return;
+    reset(LC);
+    S.editId = r[12]; S.editMonth = LM; S.date = r[0]; S.kind = r[11]; S.fnum = r[1] || ''; S.name = r[2] || '';
+    if (LC === 'JP') { S.sei = r[2] || ''; S.mei = ''; }
+    S.qty = r[3]; S.gift = r[7]; S.orig = { date: S.date };
+    cancelRecord();
+  }
   function startEdit(r) {
-    if (r[13] === 'book') { popup('売上帳簿から自動で記録した行です。修正は売上帳簿で行ってください😊'); return; }
-    if (r[13] === 'shopee') { popup('蝦皮から自動で取り込んだ行です。ここでは修正できません。'); return; }
-    if (!r[12]) { popup('画面が古いため修正できません。販売管理表を開き直してください😊'); return; }
+    if (!editable(r)) return;
     reset(LC);
     S.editId = r[12]; S.editMonth = LM; S.date = r[0]; S.kind = r[11]; S.fnum = r[1] || ''; S.name = r[2] || '';
     if (LC === 'JP') { S.sei = r[2] || ''; S.mei = ''; }
@@ -16860,7 +16874,7 @@ function hanbaiScript_(C) {
   $('hbEditSave').addEventListener('click', function () {
     if (sending) return;
     if (!editChanged()) { popup('まだ何も変更していません。修正したい所の「変更」を押してください😊'); return; }
-    if (S.qty === 0 && S.gift === 0) { popup('販売もプレゼントも0です。記録を取り消す時は「この記録を取り消す」を押してください😊'); return; }
+    if (S.qty === 0 && S.gift === 0) { popup('販売もプレゼントも0です。記録を消す時は、販売管理表の「削」を押してください😊'); return; }
     if (S.qty > 0 && S.amount === '') { popup('販売金額を入力してください😊'); openAmt(); return; }
     if (S.qty > 0 && S.kind !== 'shopee' && !S.pay) { popup('支払方法を選択してください😊'); openPay(); return; }
     sending = true; $('hbEditSt').textContent = '修正しています…';
@@ -16874,7 +16888,6 @@ function hanbaiScript_(C) {
         editDone('✅ 修正しました');
       });
   });
-  $('hbEditCancel').addEventListener('click', function () { cancelRecord(); });
   function openList(country, month) {
     LC = country; LM = month || thisMonth();
     if (cur !== 'hbList') show('hbList');
@@ -16943,7 +16956,7 @@ function hanbaiScript_(C) {
           '<td class="r">' + r[3] + (r[7] ? '<span class="gf">🎁' + r[7] + '</span>' : '') + '</td><td class="r">' + yen(r[4]) +
           // ★2026-10-20 まるちゃん「支払方法を表に出す」＝金額の下に小さく（1件1行のまま）
           (r[10] ? '<div class="py">' + esc(r[10]) + '</div>' : '') + '</td>' +
-          '<td class="c"><button type="button" class="hbedit">修正</button></td></tr>';
+          '<td class="c"><span class="hbbtns"><button type="button" class="hbedit">修</button><button type="button" class="hbdel">削</button></span></td></tr>';
       }
       h += '</tbody></table></div>';
       if (d.cut) h += '<div class="hbempty" style="font-size:14px">※件数が多いため、新しい順に表示できる分だけ表示しています（合計は全件分です）</div>';
@@ -16954,6 +16967,7 @@ function hanbaiScript_(C) {
     var tr = e.target.closest('tr[data-i]'); if (!tr) return;
     var all = LCACHE[LM], d = all && all[LC], r = d && d.rows[parseInt(tr.getAttribute('data-i'), 10)]; if (!r) return;
     if (e.target.closest('.hbedit')) { startEdit(r); return; }
+    if (e.target.closest('.hbdel')) { startDel(r); return; }
     var dp = String(r[0]).split('-'), u = LC === 'JP' ? '円' : '元';
     popup((+dp[1]) + '/' + (+dp[2]) + '　' + (r[2] || '') + (r[1] ? '（' + r[1] + '）' : (r[11] === 'shopee' ? '（蝦皮）' : (r[11] === 'outside' ? '（当店客以外）' : ''))) +
       (r[8] > 1 ? '\n🔁' + r[8] + '回 計' + r[9] + U : '') +
@@ -17095,14 +17109,12 @@ function renderHanbaiPage_(base, staff, dev, product) {
         '<div class="hbhint">修正したい所の「変更」を押してください😊</div>' +
         '<div class="hbedit2" id="hbEditRows"></div>' +
         '<button type="button" class="exgo" id="hbEditSave">修正を保存する</button>' +
-        '<button type="button" class="hbcancelrec" id="hbEditCancel">この記録を取り消す</button>' +
         '<div class="hbst" id="hbEditSt"></div>' +
       '</div>' +
       '<div id="hbConf" style="display:none">' + inBack + head('✅', '確認') +
         '<div class="hbconf" id="hbConfRows"></div>' +
         '<div class="hbq" id="hbConfQ">以上の内容で登録しますか？😊</div>' +
         '<button type="button" class="exgo" id="hbSend">登録する</button>' +
-        '<button type="button" class="hbcancelrec" id="hbCancelRec" style="display:none">この記録を取り消す</button>' +
         '<div class="hbst" id="hbSt"></div>' +
       '</div>' +
       // ★2026-10-21 No31 お店在庫入力＝今お店にある本数を数字で入れて登録する（プロセル在庫と同じ形）
