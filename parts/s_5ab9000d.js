@@ -469,7 +469,7 @@ function hanbaiScript_(C) {
   }
   $('hbCancelRec').addEventListener('click', function () {
     if (sending || !S.editId) return;
-    szPopup_('この記録を取り消しますか？\n' + custText() + '　' + S.qty + U + (S.gift ? '（🎁' + S.gift + U + '）' : ''),
+    szPopup_('この記録を取り消しますか？😊\n' + custText() + '　' + S.qty + U + (S.gift ? '（🎁' + S.gift + U + '）' : ''),
       { cancel: true, icon: '🗑️', yesLabel: '取り消す', onYes: function () {
         sending = true;
         ask({ kind: 'cancel', product: P.id, rid: S.editId, staff: who() }, '取り消しています', function (err, d) {
