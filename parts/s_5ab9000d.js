@@ -14,7 +14,7 @@ function hanbaiScript_(C) {
   var U = P.unit, UN = P.unitName;
   function $on(id, ev, fn) { var el = $(id); if (el) el.addEventListener(ev, fn); }
   var SECS = ['hbMenu', 'hbDate', 'hbJKind', 'hbJNew', 'hbKana', 'hbCands', 'hbTKind', 'hbToday', 'hbNum', 'hbShop', 'hbOut', 'hbEdit',
-    'hbQty', 'hbGift', 'hbPay', 'hbAmt', 'hbNote', 'hbConf', 'hbList', 'hbWho', 'hbStock', 'hbStockConf'];
+    'hbQty', 'hbGift', 'hbPay', 'hbAmt', 'hbNote', 'hbConf', 'hbList', 'hbWho', 'hbStPlace', 'hbStock', 'hbStockConf'];
   var hist = [], cur = 'hbMenu';
   function show(id, noPush) {
     if (!noPush && cur && cur !== id) hist.push(cur);
@@ -152,8 +152,18 @@ function hanbaiScript_(C) {
   $('hbGoStock').addEventListener('click', function () {
     clearMsg();
     if (needPick() && !PICKED) { drawWho(); show('hbWho'); return; }   
-    stDigits = ''; stDraw(); $('hbStWho').textContent = '入力する人：' + who(); show('hbStock');
+    show('hbStPlace');
   });
+  var ST_PLACE = 'shop';
+  function stPlaceWord() { return ST_PLACE === 'home' ? '🍅の家' : 'お店'; }
+  function openStock(place) {
+    ST_PLACE = place;
+    $('hbStHead').textContent = '今' + stPlaceWord() + 'にある';
+    $('hbStockTitle').textContent = P.name + ' ' + (place === 'home' ? '🍅の家の在庫入力' : 'お店在庫入力');
+    stDigits = ''; stDraw(); $('hbStWho').textContent = '入力する人：' + who(); show('hbStock');
+  }
+  $('hbStShop').addEventListener('click', function () { openStock('shop'); });
+  $('hbStHome').addEventListener('click', function () { openStock('home'); });
   $('hbStPad').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     var k = b.getAttribute('data-k') || b.textContent;
@@ -164,7 +174,7 @@ function hanbaiScript_(C) {
   });
   $('hbStOk').addEventListener('click', function () {
     if (stDigits === '') { popup(UN + 'を入力してください😊 （無い時は 0）'); return; }
-    var rows = [['品物', P.stockItem], ['今お店にある' + UN, parseInt(stDigits, 10) + ' ' + U], ['入力する人', who()]];
+    var rows = [['品物', P.stockItem], ['今' + stPlaceWord() + 'にある' + UN, parseInt(stDigits, 10) + ' ' + U], ['入力する人', who()]];
     var h = '';
     for (var i = 0; i < rows.length; i++) h += '<div><b>' + esc(rows[i][0]) + '</b><span>' + esc(rows[i][1]) + '</span></div>';
     $('hbStRows').innerHTML = h; $('hbStSt').textContent = ''; $('hbStSend').disabled = false;
@@ -174,10 +184,11 @@ function hanbaiScript_(C) {
     if (stSending) return;
     stSending = true; $('hbStSend').disabled = true; $('hbStSt').textContent = '登録しています…';
     var n = parseInt(stDigits, 10);
-    ask({ kind: 'stock', product: P.id, qty: n, staff: who(), at: stamp(new Date()) }, '登録しています', function (err, d) {
+    ask({ kind: 'stock', product: P.id, place: ST_PLACE, qty: n, staff: who(), at: stamp(new Date()) }, '登録しています', function (err, d) {
       stSending = false; $('hbStSend').disabled = false; $('hbStSt').textContent = '';
       if (err || !d || !d.ok) { popup('登録できませんでした：' + (err || (d && d.reason) || '不明')); return; }
-      $('hbMenuMsg').innerHTML = '✅ お店の在庫を登録しました　' + esc(P.name) + '　' + n + U;
+      $('hbMenuMsg').innerHTML = '✅ ' + stPlaceWord() + 'の在庫を登録しました　' + esc(P.name) + '　' + n + U;
+      for (var m in LCACHE) delete LCACHE[m];   
       $('hbMenuMsg').style.display = '';
       hist = []; show('hbMenu', true);
     }, '登録が終わったら自動で画面が切り替わりますので、少し待っててくださいね🥺');
@@ -677,9 +688,11 @@ function hanbaiScript_(C) {
     $('hbSrcSeg').style.display = (LC === 'TW' && P.shopee) ? '' : 'none';   
     var one = LC === 'TW' && SRC.shop !== SRC.shopee;
     var tt = (one && d.by) ? d.by[SRC.shop ? 'shop' : 'shopee'] : d;
-    var lf = all.left;
+    var lf = all.left, hm = all.home;
+    var hmTx = hm ? '<small>🍅の家在庫 ' + hm.qty + U + '（' + (+hm.at.slice(5, 7)) + '/' + (+hm.at.slice(8, 10)) + '入力）</small>' : '';
     var h = (LC === 'TW' && lf) ? '<div class="hbleft">お店の在庫　残り<b>' + lf.left + '</b>' + U +
-      '<small>（在庫' + lf.base + U + ' − 売上' + lf.sold + U + ' − 🎁' + lf.gift + U + '）</small></div>' : '';
+      '<small>（在庫' + lf.base + U + ' − 売上' + lf.sold + U + ' − 🎁' + lf.gift + U + '）</small>' + hmTx + '</div>' :
+      (LC === 'TW' && hm) ? '<div class="hbleft">' + hmTx + '</div>' : '';
     h += '<div class="hbtot"><span>' + tt.count + '件</span><span>' + tt.total_qty + U +
       (tt.total_gift ? '（🎁' + tt.total_gift + U + '）' : '') + '</span><span>' + yen(tt.total_amount) + u + '</span></div>';
     var shown = [];
@@ -779,7 +792,7 @@ function renderHanbaiPage_(base, staff, dev, product) {
         '<div class="hbok" id="hbMenuMsg" style="display:none"></div>' +
         '<button type="button" class="hbbig" id="hbGoTW"><span class="i">🇹🇼</span>台湾販売入力</button>' +
         (P.jp ? '<button type="button" class="hbbig" id="hbGoJP"><span class="i">🇯🇵</span>日本販売入力</button>' : '') +
-        '<button type="button" class="hbbig" id="hbGoStock"><span class="i">📦</span>' + P.name + ' お店在庫入力</button>' +
+        '<button type="button" class="hbbig" id="hbGoStock"><span class="i">📦</span>' + P.name + ' 在庫入力</button>' +
         '<button type="button" class="hbbig" id="hbGoList"><span class="i">📋</span>販売管理表</button>' +
       '</div>' +
       '<div id="hbDate" style="display:none">' + inBack + head('📅', '', 'hbDateHead') +
@@ -859,8 +872,12 @@ function renderHanbaiPage_(base, staff, dev, product) {
         '<button type="button" class="exgo" id="hbSend">登録する</button>' +
         '<div class="hbst" id="hbSt"></div>' +
       '</div>' +
-      '<div id="hbStock" style="display:none">' + inBack + head('📦', P.name + ' お店在庫入力') +
-        '<div class="psname">今お店にある<br>' + P.item + '<br>の' + P.unitName + '</div>' +
+      '<div id="hbStPlace" style="display:none">' + inBack + head('📦', P.name + ' 在庫入力') +
+        '<button type="button" class="hbbig" id="hbStShop"><span class="i">🏪</span>お店の在庫入力</button>' +
+        '<button type="button" class="hbbig" id="hbStHome"><span class="i">🍅</span>Tomato自宅在庫入力</button>' +
+      '</div>' +
+      '<div id="hbStock" style="display:none">' + inBack + head('📦', P.name + ' お店在庫入力', 'hbStockTitle') +
+        '<div class="psname"><span id="hbStHead">今お店にある</span><br>' + P.item + '<br>の' + P.unitName + '</div>' +
         '<div class="exbox psbox" id="hbStBox"></div>' +
         '<div class="expad" id="hbStPad">' + EXPADHTML_ + '</div>' +
         '<button type="button" class="exgo" id="hbStOk">これでOK → 確認へ</button>' +
