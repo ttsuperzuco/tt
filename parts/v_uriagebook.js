@@ -109,6 +109,18 @@ var UBCSS_ =
   '.ubcntrow button{width:64px;height:52px;border-radius:12px;border:2px solid #cbd5e1;background:#f8fafc;font:inherit;font-size:26px;font-weight:900;cursor:pointer;}' +
   '.ubcntrow b{flex:1;text-align:center;font-size:26px;white-space:nowrap;}' +
   '.ubcntrow b.sl{color:#1d4ed8;}.ubcntrow b.gf{color:#be185d;}' +
+  '.ubfwnote{font-size:14px;font-weight:700;color:#475569;margin:2px 2px 8px;word-break:keep-all;}' +
+  '.ubfwin{width:100%;box-sizing:border-box;font:inherit;font-size:19px;font-weight:800;padding:12px;border:2px solid #94a3b8;border-radius:10px;}' +
+  '.ubfwsign{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;}' +
+  '.ubfwsign button,.ubfwpad button{border:2px solid #cbd5e1;background:#f8fafc;border-radius:10px;font:inherit;font-weight:900;cursor:pointer;color:#0f172a;}' +
+  '.ubfwsign button{padding:10px 2px;font-size:15px;}.ubfwsign button.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff;}' +
+  '.ubfwamt{text-align:center;font-size:30px;font-weight:900;padding:6px 0 10px;}' +
+  '.ubfwpad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}.ubfwpad button{padding:12px 0;font-size:22px;}' +
+  '.ubfwpad button[data-n="clr"]{font-size:15px;}' +
+  '.ubfwpaybtn{display:grid;grid-template-columns:1fr 1fr;gap:10px;}' +
+  '.ubfwpaybtn button{padding:22px 4px;border:2px solid #cbd5e1;background:#f8fafc;border-radius:12px;font:inherit;font-size:20px;font-weight:900;cursor:pointer;color:#0f172a;}' +
+  '.ubfwconf div{display:flex;gap:10px;padding:8px 2px;border-bottom:1px solid #e2e8f0;font-size:16px;}' +
+  '.ubfwconf span{flex:0 0 72px;color:#64748b;font-weight:700;}.ubfwconf b{flex:1;word-break:break-all;}' +
   '.ubcntok{display:block;width:100%;margin-top:16px;padding:14px;border:0;border-radius:12px;background:#16a34a;color:#fff;font:inherit;font-size:18px;font-weight:900;cursor:pointer;}' +
   '.ubcntno{display:block;width:100%;margin-top:8px;padding:10px;border:0;background:none;color:#475569;font:inherit;font-size:15px;font-weight:700;cursor:pointer;}' +
   '.ubothhint{color:#fff;font-size:13px;font-weight:700;margin:4px 2px 0;line-height:1.4;word-break:keep-all;}' +
@@ -889,72 +901,111 @@ function uriageBookScript_(C) {
   });
   $('ubAddBack').addEventListener('click', function (e) { e.preventDefault(); show('ubInv'); });
 
-  var OK2 = padKit($('ubOther'), { num: { kind: 'num', max: 4 }, amt: { kind: 'sint', max: 7, comma: true } },
+  var OK2 = padKit($('ubOther'), { num: { kind: 'num', max: 4 } },
     function (k) { if (k === 'num' && OW) OW.run(); });
   var OW = nameWatch(OK2, 'ubOthName', 'ubOthNameMsg');
-  $('ubOthLabel').addEventListener('focus', OK2.close);
   $('ubOthName').addEventListener('focus', OK2.close);
   $('ubGoOther').addEventListener('click', function () {
-    $('ubOthLabel').value = ''; $('ubOthLabelHint').style.display = 'none'; OW.reset(); OK2.set('num', ''); OK2.set('amt', ''); OK2.close(); othPay = '現金'; drawOthPay(); show('ubOther');
+    OW.reset(); OK2.set('num', ''); OK2.close(); $('ubFw').style.display = 'none'; show('ubOther');
   });
-  var othPay = '現金';
-  function drawOthPay() {
-    $('ubOthPay').innerHTML = ['現金', '振込'].map(function (v) { return '<button type="button" data-v="' + v + '" class="' + (othPay === v ? 'on' : '') + '">' + v + '</button>'; }).join('');
-  }
-  $('ubOthPay').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; OK2.close(); othPay = b.getAttribute('data-v'); drawOthPay(); });
-  $('ubOthGo').addEventListener('click', function () {
-    var amt = OK2.get('amt'); OK2.close();
-    var what = $('ubOthLabel').value.trim();
-    if (!what || !amt) { popup('内容と金額を入力してください😊 （経費などはマイナス）'); return; }
-    var who = (OK2.get('num') || '') + OW.send();
-    if (othPay === '振込' && parseInt(amt, 10) < 0) { popup('振込の金額はプラスで入力してください😊'); return; }
-    ask({ action: 'other', label: who ? who + '　' + what : what, amount: parseInt(amt, 10), pay: othPay }, 'その他を追加しています', function () { show('ubNoInv'); });
-  });
-  $('ubOthBack').addEventListener('click', function (e) { e.preventDefault(); show('ubNoInv'); });
+  $('ubOthBack').addEventListener('click', function (e) { e.preventDefault(); $('ubFw').style.display = 'none'; show('ubNoInv'); });
   var OTH_QUICK = [['ホホバNo.31(40ml)', '', '本'], ['グミ茶', '', '袋'], ['剃毛代', ''], ['プロセルアフターセラム', ''],
-    ['経費', '-'], ['デザイン眉', ''], ['マツエク', '']];
+    ['経費', '-'], ['デザイン眉', ''], ['マツエク', ''], ['その他', '']];
   $('ubOthQuick').innerHTML = OTH_QUICK.map(function (q, i) {
     return '<button type="button" data-i="' + i + '">' + esc(q[0]) + '</button>';
   }).join('');
+  var FW = { q: null, step: '', what: '', amt: '', neg: false, pay: '現金', sell: 0, gift: 0 };
+  function fwStep(st) {
+    FW.step = st;
+    var P = { cnt: 'ubFwCnt', txt: 'ubFwTxt', amt: 'ubFwAmt', pay: 'ubFwPay', conf: 'ubFwConf' };
+    for (var k in P) $(P[k]).style.display = k === st ? '' : 'none';
+    $('ubFwTtl').textContent = { cnt: FW.q[0], txt: '内容の確認', amt: '金額の入力', pay: '支払方法', conf: 'この内容で登録しますか？' }[st];
+    if (st === 'cnt') drawCnt();
+    if (st === 'txt') { var el = $('ubFwLabel'); el.value = FW.what; try { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } catch (e2) {} }
+    if (st === 'amt') drawAmt();
+    if (st === 'conf') drawConf();
+  }
   $('ubOthQuick').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     var q = OTH_QUICK[+b.getAttribute('data-i')];
     OK2.close();
-    var el = $('ubOthLabel');
-    if (q[2]) { openCnt(q); return; }
-    el.value = q[0];
-    OK2.set('amt', q[1]);
-    $('ubOthLabelHint').style.display = '';
-    try { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } catch (e2) {}
+    FW = { q: q, step: '', what: q[0] === 'その他' ? '' : q[0], amt: '', neg: q[1] === '-', pay: '現金', sell: 0, gift: 0 };
+    $('ubFw').style.display = 'flex';
+    fwStep(q[2] ? 'cnt' : 'txt');
   });
-  var CNT_Q = null, CNT_V = { sell: 0, gift: 0 };
   function drawCnt() {
-    $('ubCntSell').textContent = '🛒 ' + CNT_V.sell + ' ' + CNT_Q[2];
-    $('ubCntGift').textContent = '🎁 ' + CNT_V.gift + ' ' + CNT_Q[2];
+    var u = FW.q[2], n = u === '本' ? '本数' : '袋数';
+    $('ubCntLbS').textContent = '🛒 販売した' + n;
+    $('ubCntLbG').textContent = '🎁 プレゼントした' + n;
+    $('ubCntSell').textContent = '🛒 ' + FW.sell + ' ' + u;
+    $('ubCntGift').textContent = '🎁 ' + FW.gift + ' ' + u;
   }
-  function openCnt(q) {
-    CNT_Q = q; CNT_V = { sell: 0, gift: 0 };
-    $('ubCntTtl').textContent = q[0];
-    $('ubCntLbS').textContent = '🛒 販売した' + (q[2] === '本' ? '本数' : '袋数');
-    $('ubCntLbG').textContent = '🎁 プレゼントした' + (q[2] === '本' ? '本数' : '袋数');
-    drawCnt(); $('ubCnt').style.display = 'flex';
+  function drawAmt() {
+    $('ubFwAmtV').textContent = FW.amt ? (FW.neg ? '−' : '') + Number(FW.amt).toLocaleString() + ' 元' : '0 元';
+    var bs = $('ubFwSign').querySelectorAll('button');
+    for (var i = 0; i < bs.length; i++) bs[i].className = (bs[i].getAttribute('data-sg') === '-') === FW.neg ? 'on' : '';
   }
-  $('ubCnt').addEventListener('click', function (e) {
+  function fwAmount() { return FW.amt ? (FW.neg ? -1 : 1) * parseInt(FW.amt, 10) : 0; }
+  function fwWho() { return (OK2.get('num') || '') + OW.send(); }
+  function drawConf() {
+    var who = fwWho(), a = fwAmount();
+    $('ubFwConfBody').innerHTML =
+      (who ? '<div><span>お客様</span><b>' + esc(who) + '</b></div>' : '') +
+      '<div><span>内容</span><b>' + esc(FW.what) + '</b></div>' +
+      '<div><span>金額</span><b>' + (a < 0 ? '−' : '') + Math.abs(a).toLocaleString() + ' 元</b></div>' +
+      '<div><span>支払方法</span><b>' + esc(FW.pay) + '</b></div>';
+  }
+  $('ubFw').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     var k = b.getAttribute('data-k');
-    if (k === 'cancel') { $('ubCnt').style.display = 'none'; return; }
-    if (k === 'ok') {
-      if (!CNT_V.sell && !CNT_V.gift) { popup('販売かプレゼントのどちらかを1以上にしてください😊'); return; }
-      var u = CNT_Q[2], t = CNT_Q[0] + (CNT_V.sell ? '販売' + CNT_V.sell + u : '') + (CNT_V.gift ? '🎁' + CNT_V.gift + u : '');
-      $('ubCnt').style.display = 'none';
-      var el = $('ubOthLabel'); el.value = t;
-      OK2.set('amt', CNT_V.sell ? '' : '0');
-      $('ubOthLabelHint').style.display = '';
-      try { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } catch (e2) {}
+    if (k === 'cancel') { $('ubFw').style.display = 'none'; return; }
+    if (k === 'back') {
+      var prev = { txt: FW.q[2] ? 'cnt' : '', amt: FW.q[2] ? 'cnt' : 'txt', pay: 'amt', conf: (FW.q[2] && !FW.sell) ? 'cnt' : 'pay' }[FW.step];
+      if (prev) fwStep(prev); else $('ubFw').style.display = 'none';
       return;
     }
-    var f = b.getAttribute('data-f'), d = +b.getAttribute('data-d');
-    if (f) { CNT_V[f] = Math.max(0, Math.min(99, CNT_V[f] + d)); drawCnt(); }
+    if (FW.step === 'cnt') {
+      var f = b.getAttribute('data-f'), d = +b.getAttribute('data-d');
+      if (f) { FW[f] = Math.max(0, Math.min(99, FW[f] + d)); drawCnt(); return; }
+      if (k === 'ok') {
+        if (!FW.sell && !FW.gift) { popup('販売かプレゼントのどちらかを1以上にしてください😊'); return; }
+        var u = FW.q[2];
+        FW.what = FW.q[0] + (FW.sell ? '販売' + FW.sell + u : '') + (FW.gift ? '🎁' + FW.gift + u : '');
+        if (!FW.sell) { FW.amt = ''; FW.neg = false; FW.pay = '現金'; fwStep('conf'); } else fwStep('amt');
+      }
+      return;
+    }
+    if (FW.step === 'txt' && k === 'ok') {
+      FW.what = $('ubFwLabel').value.trim();
+      if (!FW.what) { popup('内容を入力してください😊'); return; }
+      fwStep('amt'); return;
+    }
+    if (FW.step === 'amt') {
+      var sg = b.getAttribute('data-sg');
+      if (sg != null) { FW.neg = sg === '-'; drawAmt(); return; }
+      var v = b.getAttribute('data-n');
+      if (v === 'del') { FW.amt = FW.amt.slice(0, -1); drawAmt(); return; }
+      if (v === 'clr') { FW.amt = ''; drawAmt(); return; }
+      if (v != null) { if (FW.amt.length < 7 && !(FW.amt === '' && v === '0')) FW.amt += v; drawAmt(); return; }
+      if (k === 'ok') {
+        if (!FW.amt) { popup('金額を入力してください😊'); return; }
+        fwStep('pay');
+      }
+      return;
+    }
+    if (FW.step === 'pay') {
+      var pv = b.getAttribute('data-pay');
+      if (pv) {
+        if (pv === '振込' && FW.neg) { popup('振込の金額はプラスで入力してください😊'); return; }
+        FW.pay = pv; fwStep('conf');
+      }
+      return;
+    }
+    if (FW.step === 'conf' && k === 'ok') {
+      var who = fwWho();
+      $('ubFw').style.display = 'none';
+      ask({ action: 'other', label: who ? who + '　' + FW.what : FW.what, amount: fwAmount(), pay: FW.pay }, 'その他を追加しています', function () { show('ubNoInv'); });
+    }
   });
 
   var CK = ['c100', 'c50', 'c10', 'c5', 'c1', 'bills'];
@@ -1868,19 +1919,24 @@ function renderUriageBookPage_(base, staff, dev) {
             '<button type="button" data-pok="num" class="ubok" style="display:none">入力OK</button></div></div>' +
           '<label>氏名（未記入可）</label><div class="ubnamerow"><input id="ubOthName"><span class="ubu">様</span></div>' +
             '<div class="ubnf" id="ubOthNameMsg" style="display:none">該当する顧客が存在しません</div>' +
-          '<label>内容（よく使う物は下のボタン・ほかは手入力）</label><div class="ubquick" id="ubOthQuick"></div><input id="ubOthLabel">' +
-            '<div class="ubcnt" id="ubCnt" style="display:none"><div class="ubcntbox">' +
-              '<div class="ubcntttl" id="ubCntTtl"></div>' +
-              '<div class="ubcntlb sl" id="ubCntLbS"></div><div class="ubcntrow"><button type="button" data-f="sell" data-d="-1">−</button><b class="sl" id="ubCntSell"></b><button type="button" data-f="sell" data-d="1">＋</button></div>' +
-              '<div class="ubcntlb gf" id="ubCntLbG"></div><div class="ubcntrow"><button type="button" data-f="gift" data-d="-1">−</button><b class="gf" id="ubCntGift"></b><button type="button" data-f="gift" data-d="1">＋</button></div>' +
-              '<button type="button" class="ubcntok" data-k="ok">OK</button><button type="button" class="ubcntno" data-k="cancel">キャンセル</button>' +
-            '</div></div>' +
-            '<div class="ubothhint" id="ubOthLabelHint" style="display:none">本数などは、そのまま後ろに追加してください😊<br>（例：ホホバNo.31(40ml)販売3本🎁1本）</div>' +
-          '<label>金額（売上は＋　経費は－　例：ティッシュ補充　-300元）</label><div class="ubrow"><div class="ubnumrow"><div class="ubbox" data-pk="amt" data-ph="押して入力"></div>' +
-            '<button type="button" data-pok="amt" class="ubok" style="display:none">入力OK</button></div></div>' +
-          '<label>支払方法（振込は現金の合計に含めません）</label><div class="ubpay ubpay2" id="ubOthPay"></div>' +
+          '<label>内容（ボタンを押してください😊）</label><div class="ubquick" id="ubOthQuick"></div>' +
         '</div>' +
-        '<button type="button" class="exgo" id="ubOthGo">以上の内容で追加</button>' +
+        '<div class="ubcnt" id="ubFw" style="display:none"><div class="ubcntbox">' +
+          '<div class="ubcntttl" id="ubFwTtl"></div>' +
+          '<div id="ubFwCnt">' +
+            '<div class="ubcntlb sl" id="ubCntLbS"></div><div class="ubcntrow"><button type="button" data-f="sell" data-d="-1">−</button><b class="sl" id="ubCntSell"></b><button type="button" data-f="sell" data-d="1">＋</button></div>' +
+            '<div class="ubcntlb gf" id="ubCntLbG"></div><div class="ubcntrow"><button type="button" data-f="gift" data-d="-1">−</button><b class="gf" id="ubCntGift"></b><button type="button" data-f="gift" data-d="1">＋</button></div>' +
+            '<button type="button" class="ubcntok" data-k="ok">OK</button>' +
+          '</div>' +
+          '<div id="ubFwTxt"><div class="ubfwnote">必要なら直してください😊（例：ホホバ3本）</div><input id="ubFwLabel" class="ubfwin">' +
+            '<button type="button" class="ubcntok" data-k="ok">この内容でOK</button></div>' +
+          '<div id="ubFwAmt"><div class="ubfwsign" id="ubFwSign"><button type="button" data-sg="">＋ 売上</button><button type="button" data-sg="-">− 経費など</button></div>' +
+            '<div class="ubfwamt" id="ubFwAmtV"></div><div class="ubfwpad"><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button><button type="button" data-n="5">5</button><button type="button" data-n="6">6</button><button type="button" data-n="7">7</button><button type="button" data-n="8">8</button><button type="button" data-n="9">9</button><button type="button" data-n="0">0</button><button type="button" data-n="clr">全消し</button><button type="button" data-n="del">⌫</button></div>' +
+            '<button type="button" class="ubcntok" data-k="ok">この金額でOK</button></div>' +
+          '<div id="ubFwPay"><div class="ubfwnote">振込は現金の合計に含めません</div><div class="ubfwpaybtn"><button type="button" data-pay="現金">💴 現金</button><button type="button" data-pay="振込">🏦 振込</button></div></div>' +
+          '<div id="ubFwConf"><div class="ubfwconf" id="ubFwConfBody"></div><button type="button" class="ubcntok" data-k="ok">これで登録</button></div>' +
+          '<button type="button" class="ubcntno" data-k="back">← 戻る</button><button type="button" class="ubcntno" data-k="cancel">キャンセル</button>' +
+        '</div></div>' +
       '</div>' +
       '<div id="ubCoins" style="display:none">' +
         '<div class="ubtop">' + inBack('ubCoinBack') + '<span class="bname ubttl">🪙 小銭とお札</span>' +
