@@ -9003,7 +9003,7 @@ function renderAfterTreatmentPage_(base, staff, dev, who, mode) {
            ★同日 まるちゃん「再送しない　がデフォルト」＝「再送しない」を青い標準のボタン（右）に、「再送する」を左の枠だけのボタンにした。
            ★2026-12-18 まるちゃん「2回目以降の方にも送る」（使い方は發票なしに入力されたら別の1通で毎回送る）＝再送の確かめは外した。 */
         'var jb=$("sgJJ").getElementsByClassName("sgjj");' +
-        'for(var ji=0;ji<jb.length;ji++){jb[ji].onclick=function(){if(!tapOK())return;var k=this.getAttribute("data-k"),go=function(a){JJANS=a;nextOf(17);},' +
+        'for(var ji=0;ji<jb.length;ji++){jb[ji].onclick=function(){if(!tapOK())return;var k=this.getAttribute("data-k"),go=function(a){JJANS=a;nextOf(17);};' +
           'go(k);};}' +
         /* ★18枚目：グミ茶＝押すとすぐ次へ（ホホバと同じ）。 */
         'var gb=$("sgGM").getElementsByClassName("sggm");' +

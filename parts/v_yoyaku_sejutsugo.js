@@ -852,7 +852,7 @@ function renderAfterTreatmentPage_(base, staff, dev, who, mode) {
         'for(var hi=0;hi<hb.length;hi++){hb[hi].onclick=function(){if(!tapOK())return;var k=this.getAttribute("data-k"),go=function(){PHANS=k;nextOf(14);};' +
           'if(k==="no"){noCheck("頭皮のプロセル",go);return;}go();};}' +
         'var jb=$("sgJJ").getElementsByClassName("sgjj");' +
-        'for(var ji=0;ji<jb.length;ji++){jb[ji].onclick=function(){if(!tapOK())return;var k=this.getAttribute("data-k"),go=function(a){JJANS=a;nextOf(17);},' +
+        'for(var ji=0;ji<jb.length;ji++){jb[ji].onclick=function(){if(!tapOK())return;var k=this.getAttribute("data-k"),go=function(a){JJANS=a;nextOf(17);};' +
           'go(k);};}' +
         'var gb=$("sgGM").getElementsByClassName("sggm");' +
         'for(var gi=0;gi<gb.length;gi++){gb[gi].onclick=function(){if(!tapOK())return;GMANS=this.getAttribute("data-k");nextOf(18);};}}' +
