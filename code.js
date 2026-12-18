@@ -16874,7 +16874,7 @@ function hanbaiScript_(C) {
   $('hbEditSave').addEventListener('click', function () {
     if (sending) return;
     if (!editChanged()) { popup('まだ何も変更していません。修正したい所の「変更」を押してください😊'); return; }
-    if (S.qty === 0 && S.gift === 0) { popup('販売もプレゼントも0です。記録を消す時は、販売管理表の「削」を押してください😊'); return; }
+    if (S.qty === 0 && S.gift === 0) { popup('販売もプレゼントも0です。記録を削除する時は、販売管理表の「削」を押してください😊'); return; }
     if (S.qty > 0 && S.amount === '') { popup('販売金額を入力してください😊'); openAmt(); return; }
     if (S.qty > 0 && S.kind !== 'shopee' && !S.pay) { popup('支払方法を選択してください😊'); openPay(); return; }
     sending = true; $('hbEditSt').textContent = '修正しています…';
