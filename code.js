@@ -16427,11 +16427,12 @@ function hanbaiScript_(C) {
   });
 
   // ── 日本：新規／🔁 ──
-  $('hbJNewBtn').addEventListener('click', function () { S.kind = 'new'; S.sei = ''; S.mei = ''; S.yomi = ''; $('hbSei').value = ''; $('hbMei').value = ''; show('hbJNew'); });
+  $('hbJNewBtn').addEventListener('click', function () { S.kind = 'new'; S.sei = ''; S.mei = ''; S.yomi = ''; $('hbSei').value = ''; show('hbJNew'); });
   $('hbJRepBtn').addEventListener('click', function () { S.kind = 'repeat'; show('hbKana'); });
   $('hbJNewGo').addEventListener('click', function () {
-    S.sei = $('hbSei').value.replace(/\s+/g, ' ').trim(); S.mei = $('hbMei').value.replace(/\s+/g, ' ').trim();
-    if (!S.sei) { popup('氏を入力してください😊'); return; }
+    // ★2026-12-18 まるちゃん「お名前でいい。台湾販売と一緒」＝氏・名に分けず、お名前の欄1つ（入れた全体を氏に入れる）
+    S.sei = $('hbSei').value.replace(/\s+/g, ' ').trim(); S.mei = '';
+    if (!S.sei) { popup('お名前を入力してください😊'); return; }
     // 苗字の最初のひらがな（🔁お客様で探す手がかり）は、事務所のパソコンが漢字から自動で付ける。
     S.yomi = ''; openQty();
   });
@@ -17070,9 +17071,8 @@ function renderHanbaiPage_(base, staff, dev, product) {
         '<button type="button" class="hbbig" id="hbJNewBtn"><span class="i">🆕️</span>新規お客様</button>' +
         '<button type="button" class="hbbig" id="hbJRepBtn"><span class="i">🔁</span>お客様</button>' +
       '</div>' +
-      '<div id="hbJNew" style="display:none">' + inBack + head('🆕️', 'お客様氏名入力') + sum +
-        '<div class="hblb">氏</div><input class="hbin" id="hbSei" autocomplete="off" placeholder="例：山田">' +
-        '<div class="hblb">名</div><input class="hbin" id="hbMei" autocomplete="off" placeholder="例：花子">' +
+      '<div id="hbJNew" style="display:none">' + inBack + head('🆕️', 'お名前入力') + sum +
+        '<div class="hblb">お名前</div><input class="hbin" id="hbSei" autocomplete="off" placeholder="例：山田花子">' +
         '<button type="button" class="exgo" id="hbJNewGo">次へ</button>' +
       '</div>' +
       '<div id="hbKana" style="display:none">' + inBack + head('🔁', 'お客様') + sum +

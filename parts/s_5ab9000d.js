@@ -224,11 +224,11 @@ function hanbaiScript_(C) {
     show(S.country === 'JP' ? 'hbJKind' : 'hbTKind');
   });
 
-  $('hbJNewBtn').addEventListener('click', function () { S.kind = 'new'; S.sei = ''; S.mei = ''; S.yomi = ''; $('hbSei').value = ''; $('hbMei').value = ''; show('hbJNew'); });
+  $('hbJNewBtn').addEventListener('click', function () { S.kind = 'new'; S.sei = ''; S.mei = ''; S.yomi = ''; $('hbSei').value = ''; show('hbJNew'); });
   $('hbJRepBtn').addEventListener('click', function () { S.kind = 'repeat'; show('hbKana'); });
   $('hbJNewGo').addEventListener('click', function () {
-    S.sei = $('hbSei').value.replace(/\s+/g, ' ').trim(); S.mei = $('hbMei').value.replace(/\s+/g, ' ').trim();
-    if (!S.sei) { popup('氏を入力してください😊'); return; }
+    S.sei = $('hbSei').value.replace(/\s+/g, ' ').trim(); S.mei = '';
+    if (!S.sei) { popup('お名前を入力してください😊'); return; }
     S.yomi = ''; openQty();
   });
 
@@ -806,9 +806,8 @@ function renderHanbaiPage_(base, staff, dev, product) {
         '<button type="button" class="hbbig" id="hbJNewBtn"><span class="i">🆕️</span>新規お客様</button>' +
         '<button type="button" class="hbbig" id="hbJRepBtn"><span class="i">🔁</span>お客様</button>' +
       '</div>' +
-      '<div id="hbJNew" style="display:none">' + inBack + head('🆕️', 'お客様氏名入力') + sum +
-        '<div class="hblb">氏</div><input class="hbin" id="hbSei" autocomplete="off" placeholder="例：山田">' +
-        '<div class="hblb">名</div><input class="hbin" id="hbMei" autocomplete="off" placeholder="例：花子">' +
+      '<div id="hbJNew" style="display:none">' + inBack + head('🆕️', 'お名前入力') + sum +
+        '<div class="hblb">お名前</div><input class="hbin" id="hbSei" autocomplete="off" placeholder="例：山田花子">' +
         '<button type="button" class="exgo" id="hbJNewGo">次へ</button>' +
       '</div>' +
       '<div id="hbKana" style="display:none">' + inBack + head('🔁', 'お客様') + sum +
