@@ -13243,10 +13243,18 @@ function uriageBookScript_(C) {
     for (var i = 0; i < V.length; i++) if (V[i].no.replace(/^0+/, '') === k && V[i].status === 2 && !V[i].memo) return V[i];
     return null;
   }
+  function staleWhen() {
+    if (loading && D && D.rows) setWhen(D.tab + '　' + String(D.at || '').slice(11, 16) + ' 時点・最新を読んでいます…');
+  }
   function fetchData(after) {
     jsonp({ action: 'data', name: 'uriagebook.json' }, function (p) {
       // ★2026-12-02 開いた直後の最新の読み直しが終わるまでは、控えを取っておくだけで画面には出さない
-      if (WAITFRESH) { if (p && p.rows) STALE = p; if (after) after(p); return; }
+      // ★2026-12-18 まるちゃん「読み込みが毎回遅い」→「そうする」＝前の控えを先に出し、時点の横に「最新を読んでいます…」。
+      //   最新を読み終わったら入れ替える（12/2の「古い物を最新のように見せない」は、時点と「読んでいます」の表示で守る）。
+      if (WAITFRESH) {
+        if (p && p.rows && !(D && D.rows)) { STALE = p; D = p; applyPend(); draw(); staleWhen(); if (typeof CP !== 'undefined' && !coinTouched) fillCoins(); else try { coinBtns(); } catch (e) {} }
+        if (after) after(p); return;
+      }
       // 先に頼んだ古い中身が後から届いても、新しい中身を上書きしない（同じ日の時刻で比べる）
       var older = p && D && p.tab === D.tab && String(p.at || '') < String(D.at || '');
       if (p && p.rows && !older) { D = p; applyPend(); draw(); if (typeof CP !== 'undefined' && !coinTouched) fillCoins(); else try { coinBtns(); } catch (e) {} }
@@ -13267,7 +13275,7 @@ function uriageBookScript_(C) {
     }
     if (lq) {
       if (loading) { if (fields.voids) VOIDS_INFLIGHT = false; return; }
-      loading = true; setWhen('最新の売上表を読んでいます…');
+      loading = true; setWhen('最新の売上表を読んでいます…'); staleWhen();
     } else if (!quiet) {
       PEND.push(fields); applyPend(); draw();
       popup('バックグラウンドで書き込みします。しばらく時間がかかります。', { icon: '📝' });

@@ -465,9 +465,15 @@ function uriageBookScript_(C) {
     for (var i = 0; i < V.length; i++) if (V[i].no.replace(/^0+/, '') === k && V[i].status === 2 && !V[i].memo) return V[i];
     return null;
   }
+  function staleWhen() {
+    if (loading && D && D.rows) setWhen(D.tab + '　' + String(D.at || '').slice(11, 16) + ' 時点・最新を読んでいます…');
+  }
   function fetchData(after) {
     jsonp({ action: 'data', name: 'uriagebook.json' }, function (p) {
-      if (WAITFRESH) { if (p && p.rows) STALE = p; if (after) after(p); return; }
+      if (WAITFRESH) {
+        if (p && p.rows && !(D && D.rows)) { STALE = p; D = p; applyPend(); draw(); staleWhen(); if (typeof CP !== 'undefined' && !coinTouched) fillCoins(); else try { coinBtns(); } catch (e) {} }
+        if (after) after(p); return;
+      }
       var older = p && D && p.tab === D.tab && String(p.at || '') < String(D.at || '');
       if (p && p.rows && !older) { D = p; applyPend(); draw(); if (typeof CP !== 'undefined' && !coinTouched) fillCoins(); else try { coinBtns(); } catch (e) {} }
       if (after) after(p);
@@ -482,7 +488,7 @@ function uriageBookScript_(C) {
     }
     if (lq) {
       if (loading) { if (fields.voids) VOIDS_INFLIGHT = false; return; }
-      loading = true; setWhen('最新の売上表を読んでいます…');
+      loading = true; setWhen('最新の売上表を読んでいます…'); staleWhen();
     } else if (!quiet) {
       PEND.push(fields); applyPend(); draw();
       popup('バックグラウンドで書き込みします。しばらく時間がかかります。', { icon: '📝' });
