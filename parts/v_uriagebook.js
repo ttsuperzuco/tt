@@ -899,8 +899,8 @@ function uriageBookScript_(C) {
     ask({ action: 'other', label: who ? who + '　' + what : what, amount: parseInt(amt, 10), pay: othPay }, 'その他を追加しています', function () { show('ubNoInv'); });
   });
   $('ubOthBack').addEventListener('click', function (e) { e.preventDefault(); show('ubNoInv'); });
-  var OTH_QUICK = [['新規剃毛代', ''], ['既存剃毛代', ''], ['ホホバNo.31(40ml)', ''], ['グミ茶', ''],
-    ['プロセルアフターセラム', ''], ['デザイン眉', ''], ['経費', '-']];
+  var OTH_QUICK = [['ホホバNo.31(40ml)', ''], ['グミ茶', ''], ['剃毛代', ''], ['プロセルアフターセラム', ''],
+    ['経費', '-'], ['デザイン眉', ''], ['マツエク', '']];
   $('ubOthQuick').innerHTML = OTH_QUICK.map(function (q, i) {
     return '<button type="button" data-i="' + i + '">' + esc(q[0]) + '</button>';
   }).join('');
