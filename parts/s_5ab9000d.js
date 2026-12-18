@@ -692,7 +692,7 @@ function hanbaiScript_(C) {
     var h = (LC === 'TW' && lf) ? '<div class="hbleft">お店の在庫　残り<b>' + lf.left + '</b>' + U +
       '<small>（在庫' + lf.base + U + ' − 売上' + lf.sold + U + ' − 🎁' + lf.gift + U + '）</small>' + hmTx + '</div>' :
       (LC === 'TW' && hm) ? '<div class="hbleft">' + hmTx + '</div>' : '';
-    h += '<div class="hbtot"><span>' + tt.count + '件</span><span>' + tt.total_qty + U +
+    h += '<div class="hbtot"><span>' + tt.count + '件</span><span>販売' + tt.total_qty + U +
       (tt.total_gift ? '（🎁' + tt.total_gift + U + '）' : '') + '</span><span>' + yen(tt.total_amount) + u + '</span></div>';
     var shown = [];
     for (var j0 = 0; j0 < (d.rows || []).length; j0++) {
