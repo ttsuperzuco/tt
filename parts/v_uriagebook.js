@@ -99,6 +99,7 @@ var UBCSS_ =
   '.ubpay.ubpay2{grid-template-columns:repeat(2,1fr);}' +
   '.ubquick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 8px;}' +
   '.ubquick button{border:2px solid #cbd5e1;background:#f8fafc;color:#0f172a;border-radius:10px;padding:12px 2px;font:inherit;font-size:14px;font-weight:900;cursor:pointer;line-height:1.25;word-break:keep-all;}' +
+  '.ubothhint{color:#fff;font-size:13px;font-weight:700;margin:4px 2px 0;line-height:1.4;word-break:keep-all;}' +
   '.ubtrf{display:inline-block;margin-right:6px;padding:1px 6px;border-radius:6px;background:#dbeafe;color:#1d4ed8;font-size:12px;font-weight:900;vertical-align:1px;}' +
   '.ubtrnote{font-size:12px;font-weight:700;color:#1d4ed8;white-space:nowrap;}' +
   '.ubdel{display:block;margin:8px 0 0 auto;background:none;border:0;color:#b91c1c;font:inherit;font-size:14px;font-weight:800;cursor:pointer;text-decoration:underline;}' +
@@ -882,7 +883,7 @@ function uriageBookScript_(C) {
   $('ubOthLabel').addEventListener('focus', OK2.close);
   $('ubOthName').addEventListener('focus', OK2.close);
   $('ubGoOther').addEventListener('click', function () {
-    $('ubOthLabel').value = ''; OW.reset(); OK2.set('num', ''); OK2.set('amt', ''); OK2.close(); othPay = '現金'; drawOthPay(); show('ubOther');
+    $('ubOthLabel').value = ''; $('ubOthLabelHint').style.display = 'none'; OW.reset(); OK2.set('num', ''); OK2.set('amt', ''); OK2.close(); othPay = '現金'; drawOthPay(); show('ubOther');
   });
   var othPay = '現金';
   function drawOthPay() {
@@ -898,7 +899,7 @@ function uriageBookScript_(C) {
     ask({ action: 'other', label: who ? who + '　' + what : what, amount: parseInt(amt, 10), pay: othPay }, 'その他を追加しています', function () { show('ubNoInv'); });
   });
   $('ubOthBack').addEventListener('click', function (e) { e.preventDefault(); show('ubNoInv'); });
-  var OTH_QUICK = [['新規剃毛代', ''], ['既存剃毛代', ''], ['ホホバ', ''], ['グミ茶', ''],
+  var OTH_QUICK = [['新規剃毛代', ''], ['既存剃毛代', ''], ['ホホバNo.31(40ml)', ''], ['グミ茶', ''],
     ['プロセルアフターセラム', ''], ['デザイン眉', ''], ['経費', '-']];
   $('ubOthQuick').innerHTML = OTH_QUICK.map(function (q, i) {
     return '<button type="button" data-i="' + i + '">' + esc(q[0]) + '</button>';
@@ -906,9 +907,12 @@ function uriageBookScript_(C) {
   $('ubOthQuick').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     var q = OTH_QUICK[+b.getAttribute('data-i')];
-    $('ubOthLabel').value = q[0];
+    OK2.close();
+    var el = $('ubOthLabel');
+    el.value = q[0];
     OK2.set('amt', q[1]);
-    OK2.open('amt');
+    $('ubOthLabelHint').style.display = '';
+    try { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } catch (e2) {}
   });
 
   var CK = ['c100', 'c50', 'c10', 'c5', 'c1', 'bills'];
@@ -1823,6 +1827,7 @@ function renderUriageBookPage_(base, staff, dev) {
           '<label>氏名（未記入可）</label><div class="ubnamerow"><input id="ubOthName"><span class="ubu">様</span></div>' +
             '<div class="ubnf" id="ubOthNameMsg" style="display:none">該当する顧客が存在しません</div>' +
           '<label>内容（よく使う物は下のボタン・ほかは手入力）</label><div class="ubquick" id="ubOthQuick"></div><input id="ubOthLabel">' +
+            '<div class="ubothhint" id="ubOthLabelHint" style="display:none">本数などは、そのまま後ろに追加してください😊（例：ホホバNo.31(40ml)3本）</div>' +
           '<label>金額（売上は＋　経費は－　例：ティッシュ補充　-300元）</label><div class="ubrow"><div class="ubnumrow"><div class="ubbox" data-pk="amt" data-ph="押して入力"></div>' +
             '<button type="button" data-pok="amt" class="ubok" style="display:none">入力OK</button></div></div>' +
           '<label>支払方法（振込は現金の合計に含めません）</label><div class="ubpay ubpay2" id="ubOthPay"></div>' +
