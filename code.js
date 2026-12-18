@@ -16202,7 +16202,11 @@ function hanbaiScript_(C) {
     if (sending) return;
     // 本数を数字で入れている時の「← 戻る」は、1〜10のボタンに戻すだけ（前の画面へは行かない）。
     if (CNT[cur] && CNT[cur].isMore()) { CNT[cur].closeMore(); window.scrollTo(0, 0); return; }
-    show(hist.pop() || 'hbMenu', true);
+    var to = hist.pop() || 'hbMenu';
+    if (cur === 'hbWho') $('hbWhoBack').style.display = 'none';
+    // 修正でお客様を選び直す途中で戻った時は、選ぶ前のお客様に戻す（途中で押したボタンで変わった分を残さない）
+    if (to === 'hbEdit' && S.custSnap) { for (var k in S.custSnap) S[k] = S.custSnap[k]; S.custSnap = null; drawEdit(); }
+    show(to, true);
   }
   var bb = document.querySelectorAll('.hbback');
   for (var b0 = 0; b0 < bb.length; b0++) bb[b0].addEventListener('click', function (e) { e.preventDefault(); back(); });
@@ -16318,6 +16322,7 @@ function hanbaiScript_(C) {
   function clearMsg() { $('hbMenuMsg').style.display = 'none'; }
   $('hbWhoBtns').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
+    if (S.editId && cur === 'hbWho') { S.seller = b.getAttribute('data-lb'); backToEdit(); return; }   // 修正で担当を選び直した
     PICKED = b.getAttribute('data-lb'); drawWhoLine(); hist = []; show('hbMenu', true);
   });
   $('hbWhoChange').addEventListener('click', function () { clearMsg(); show('hbWho'); });
@@ -16633,7 +16638,7 @@ function hanbaiScript_(C) {
     if (S.editId) { backToEdit(); return; }
     $('hbNoteIn').value = S.note || ''; show('hbNote');
   });
-  function openQty() { QTY.open(); }
+  function openQty() { if (S.editId) { backToEdit(); return; } QTY.open(); }   // 修正でお客様を選び直した時は一覧へ戻る
 
   // ── 販売金額 ──
   var ADIG = '';
@@ -16792,12 +16797,13 @@ function hanbaiScript_(C) {
     S.editId = r[12]; S.editMonth = LM; S.date = r[0]; S.kind = r[11]; S.fnum = r[1] || ''; S.name = r[2] || '';
     if (LC === 'JP') { S.sei = r[2] || ''; S.mei = ''; }
     S.qty = r[3]; S.qtySet = true; S.gift = r[7]; S.giftSet = true; S.amount = r[3] ? r[4] : ''; S.pay = r[10] || ''; S.note = r[5] || '';
-    S.staffWas = r[6] || '';
-    S.orig = { date: S.date, qty: S.qty, gift: S.gift, amount: S.amount, pay: S.pay, note: S.note };
+    S.staffWas = r[6] || ''; S.seller = S.staffWas;
+    S.orig = { date: S.date, qty: S.qty, gift: S.gift, amount: S.amount, pay: S.pay, note: S.note, seller: S.seller };
+    S.origCust = custText(); S.origKind = S.kind;
     EH = hist.concat([cur]);
     drawEdit(); show('hbEdit');
   }
-  function backToEdit() { drawEdit(); hist = EH.slice(); show('hbEdit', true); }
+  function backToEdit() { S.custSnap = null; $('hbWhoBack').style.display = 'none'; drawEdit(); hist = EH.slice(); show('hbEdit', true); }
   function editVal(k, v) {
     if (k === 'date') return jpDate(v);
     if (k === 'qty') return v + ' ' + U;
@@ -16807,22 +16813,28 @@ function hanbaiScript_(C) {
     return v || '';
   }
   function editChanged() {
-    var o = S.orig || {}, ks = ['date', 'qty', 'gift', 'amount', 'pay', 'note'];
+    var o = S.orig || {}, ks = ['date', 'qty', 'gift', 'amount', 'pay', 'note', 'seller'];
     for (var i = 0; i < ks.length; i++) if (String(S[ks[i]]) !== String(o[ks[i]])) return true;
-    return false;
+    return custChanged();
+  }
+  function custChanged() { return custText() !== S.origCust || S.kind !== S.origKind;
   }
   function drawEdit() {
     if (S.qty === 0) { S.amount = ''; S.pay = ''; }
-    var o = S.orig || {}, rows = [['お客様', custText(), ''], ['担当', S.staffWas || '－', ''], ['販売日', '', 'date'],
+    if (S.kind !== 'shopee' && S.pay === '蝦皮') S.pay = '';   // 蝦皮から別のお客様に変えた時は支払方法を選び直す
+    var o = S.orig || {}, rows = [['お客様', '', 'cust'], ['担当', '', 'seller'], ['販売日', '', 'date'],
       ['販売' + UN, '', 'qty'], ['プレゼント', '', 'gift']];
     if (S.qty > 0) { rows.push(['販売金額', '', 'amount']); if (S.kind !== 'shopee') rows.push(['支払方法', '', 'pay']); }
     rows.push(['備考', '', 'note']);
     var h = '';
     for (var i = 0; i < rows.length; i++) {
-      var k = rows[i][2], v = k ? editVal(k, S[k]) : rows[i][1], chg = k && String(S[k]) !== String(o[k]);
+      var k = rows[i][2], v = k === 'cust' ? custText() : k ? editVal(k, S[k]) : rows[i][1];
+      var chg = k === 'cust' ? custChanged() : k && String(S[k]) !== String(o[k]);
+      if (k === 'seller' && !v) v = '－';
       var empty = k && (k === 'amount' || k === 'pay') && (S[k] === '' || S[k] == null);
       h += '<div class="hbedrow' + (chg ? ' chg' : '') + (empty ? ' need' : '') + '"><b>' + esc(rows[i][0]) + '</b><span>' +
-        (empty ? '未入力' : esc(v)) + (chg && o[k] !== '' && o[k] != null ? '<small>修正前：' + esc(editVal(k, o[k])) + '</small>' : '') + '</span>' +
+        (empty ? '未入力' : esc(v)) + (chg && k === 'cust' ? '<small>修正前：' + esc(S.origCust) + '</small>' :
+          chg && o[k] !== '' && o[k] != null ? '<small>修正前：' + esc(editVal(k, o[k])) + '</small>' : '') + '</span>' +
         (k ? '<button type="button" data-f="' + k + '">変更</button>' : '') + '</div>';
     }
     $('hbEditRows').innerHTML = h;
@@ -16832,7 +16844,13 @@ function hanbaiScript_(C) {
   $('hbEditRows').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-f]'); if (!b) return;
     var f = b.getAttribute('data-f');
-    if (f === 'date') openDate();
+    if (f === 'cust') {
+      S.custSnap = { kind: S.kind, fnum: S.fnum, name: S.name, sei: S.sei, mei: S.mei, yomi: S.yomi, pay: S.pay };
+      $('hbTodayBtnTx').textContent = dayWord() + '予約のお客様';
+      show(S.country === 'JP' ? 'hbJKind' : 'hbTKind');
+    }
+    else if (f === 'seller') { drawWho(); $('hbWhoBack').style.display = ''; show('hbWho'); }
+    else if (f === 'date') openDate();
     else if (f === 'qty') QTY.open();
     else if (f === 'gift') GIFT.open();
     else if (f === 'amount') openAmt();
@@ -16846,8 +16864,10 @@ function hanbaiScript_(C) {
     if (S.qty > 0 && S.amount === '') { popup('販売金額を入力してください😊'); openAmt(); return; }
     if (S.qty > 0 && S.kind !== 'shopee' && !S.pay) { popup('支払方法を選択してください😊'); openPay(); return; }
     sending = true; $('hbEditSt').textContent = '修正しています…';
-    ask({ kind: 'edit', product: P.id, rid: S.editId, date: S.date, qty: S.qty, gift: S.gift, amount: S.qty ? S.amount : 0,
-          pay: S.pay, note: S.note, staff: who() },
+    var f = { kind: 'edit', product: P.id, rid: S.editId, date: S.date, qty: S.qty, gift: S.gift, amount: S.qty ? S.amount : 0,
+          pay: S.pay, note: S.note, staff: who(), seller: S.seller };
+    if (custChanged()) { f.cust_change = 1; f.cust_kind = S.kind; f.fnum = S.fnum; f.name = S.name; f.sei = S.sei; f.mei = S.mei; f.yomi = S.yomi; }
+    ask(f,
       '修正しています', function (err, d) {
         sending = false; $('hbEditSt').textContent = '';
         if (err || !d || !d.ok) { popup('修正できませんでした：' + (err || (d && d.reason) || '不明')); return; }
@@ -16992,7 +17012,7 @@ function renderHanbaiPage_(base, staff, dev, product) {
   return '<style>' + HOMECSS_ + EXPADCSS_ + PROCSTOCKCSS_ + HANBAICSS_ + '</style>' +
     '<div class="home">' + backBar_(base, staff, dev) +
     '<div class="hb">' +
-      '<div id="hbWho" style="display:none">' + head('🙋', P.name + ' 販売管理') +
+      '<div id="hbWho" style="display:none"><div id="hbWhoBack" style="display:none">' + inBack + '</div>' + head('🙋', P.name + ' 販売管理') +
         '<div class="hbbighint">販売した人の名前を<br>選択してください😊</div>' +
         '<div class="pspeople" id="hbWhoBtns"></div>' +
       '</div>' +
