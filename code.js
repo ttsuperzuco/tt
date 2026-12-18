@@ -16074,6 +16074,7 @@ var HANBAICSS_ =
   '.hb{width:100%;box-sizing:border-box;max-width:560px;margin:0 auto;padding:0 6px 60px;text-align:left;}' +
   '.hbbig{display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;margin:12px 0;padding:22px 18px;border:0;border-radius:18px;background:#fff;color:#0f172a;font:inherit;font-size:24px;font-weight:900;text-align:left;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.15);}' +
   '.hbbig .i{font-size:30px;}' +
+  '.hbnone2{display:block;font-size:15px;font-weight:700;color:#475569;margin-top:2px;word-break:keep-all;}' +
   '.hbbig .hbsub{display:block;font-size:15px;font-weight:700;color:#475569;margin-top:4px;word-break:keep-all;}' +
   '.hbhint{color:#eaf6fb;font-weight:800;font-size:17px;line-height:1.5;margin:6px 4px 10px;}' +
   '.hbsum{background:rgba(255,255,255,.16);color:#fff;border-radius:12px;padding:8px 12px;margin:2px 0 12px;font-weight:800;font-size:16px;line-height:1.5;}' +
@@ -16593,7 +16594,8 @@ function hanbaiScript_(C) {
     CNT[sec] = { open: open, isMore: isMore, closeMore: closeMore, pad: sec + 'Pad', go: sec + 'Go' };
     return CNT[sec];
   }
-  var QTY = counter('hbQty', 'qty', '0' + U + '（プレゼントだけ）', function () { GIFT.open(); });
+  // ★2026-12-18 まるちゃん「販売は０袋（プレゼントのみ場合はここを押す）」＝ボタンの文を変更（言葉の途中で改行しないよう2行に分ける）。
+  var QTY = counter('hbQty', 'qty', '販売は0' + U + '<small class="hbnone2">（プレゼントのみの場合はここを押す）</small>', function () { GIFT.open(); });
   // ★2026-10-17 まるちゃん「金額の後の画面にして」＝本数→プレゼント→金額→支払方法→備考。
   // ★2026-10-21 まるちゃん「無料0本の場合は、これおかしいだろ」＝売っていないのに金額を聞くのは変。
   //   販売本数が0本の時は、金額も支払方法も無いので、どちらの画面も飛ばして備考へ進む。

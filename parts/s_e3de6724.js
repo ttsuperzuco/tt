@@ -4,6 +4,7 @@ var HANBAICSS_ =
   '.hb{width:100%;box-sizing:border-box;max-width:560px;margin:0 auto;padding:0 6px 60px;text-align:left;}' +
   '.hbbig{display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;margin:12px 0;padding:22px 18px;border:0;border-radius:18px;background:#fff;color:#0f172a;font:inherit;font-size:24px;font-weight:900;text-align:left;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.15);}' +
   '.hbbig .i{font-size:30px;}' +
+  '.hbnone2{display:block;font-size:15px;font-weight:700;color:#475569;margin-top:2px;word-break:keep-all;}' +
   '.hbbig .hbsub{display:block;font-size:15px;font-weight:700;color:#475569;margin-top:4px;word-break:keep-all;}' +
   '.hbhint{color:#eaf6fb;font-weight:800;font-size:17px;line-height:1.5;margin:6px 4px 10px;}' +
   '.hbsum{background:rgba(255,255,255,.16);color:#fff;border-radius:12px;padding:8px 12px;margin:2px 0 12px;font-weight:800;font-size:16px;line-height:1.5;}' +

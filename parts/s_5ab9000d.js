@@ -395,7 +395,7 @@ function hanbaiScript_(C) {
     CNT[sec] = { open: open, isMore: isMore, closeMore: closeMore, pad: sec + 'Pad', go: sec + 'Go' };
     return CNT[sec];
   }
-  var QTY = counter('hbQty', 'qty', '0' + U + '（プレゼントだけ）', function () { GIFT.open(); });
+  var QTY = counter('hbQty', 'qty', '販売は0' + U + '<small class="hbnone2">（プレゼントのみの場合はここを押す）</small>', function () { GIFT.open(); });
   var GIFT = counter('hbGift', 'gift', 'なし', function () {
     if (S.qty === 0) { S.amount = 0; S.pay = ''; $('hbNoteIn').value = S.note || ''; show('hbNote'); return; }
     openAmt();
