@@ -669,7 +669,7 @@ function renderHanbaiPage_(base, staff, dev, product) {
         '<button type="button" class="hbbig" id="hbTodayBtn"><span class="i">📅</span><span id="hbTodayBtnTx">本日予約のお客様</span></button>' +
         '<button type="button" class="hbbig" id="hbNumBtn"><span class="i">🔢</span>お客様番号検索</button>' +
         (P.shopee ? '<button type="button" class="hbbig" id="hbShopBtn"><span class="i">🛍️</span>蝦皮で販売</button>' : '') +
-        '<button type="button" class="hbbig" id="hbOutBtn"><span class="i">🤝</span>当店客以外（外部販売・スタッフ・知人等）</button>' +
+        '<button type="button" class="hbbig" id="hbOutBtn"><span class="i">🤝</span><span>当店客以外<small class="hbsub">外部販売・スタッフ・知人等</small></span></button>' +
       '</div>' +
       '<div id="hbOut" style="display:none">' + inBack + head('🤝', '当店客以外') + sum +
         '<div class="hblb">お名前</div><input class="hbin" id="hbOutName" autocomplete="off" placeholder="例：王小明">' +

@@ -16074,6 +16074,7 @@ var HANBAICSS_ =
   '.hb{width:100%;box-sizing:border-box;max-width:560px;margin:0 auto;padding:0 6px 60px;text-align:left;}' +
   '.hbbig{display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;margin:12px 0;padding:22px 18px;border:0;border-radius:18px;background:#fff;color:#0f172a;font:inherit;font-size:24px;font-weight:900;text-align:left;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.15);}' +
   '.hbbig .i{font-size:30px;}' +
+  '.hbbig .hbsub{display:block;font-size:15px;font-weight:700;color:#475569;margin-top:4px;word-break:keep-all;}' +
   '.hbhint{color:#eaf6fb;font-weight:800;font-size:17px;line-height:1.5;margin:6px 4px 10px;}' +
   '.hbsum{background:rgba(255,255,255,.16);color:#fff;border-radius:12px;padding:8px 12px;margin:2px 0 12px;font-weight:800;font-size:16px;line-height:1.5;}' +
   '.hbsum:empty{display:none;}' +
@@ -16900,7 +16901,7 @@ function renderHanbaiPage_(base, staff, dev, product) {
         '<button type="button" class="hbbig" id="hbTodayBtn"><span class="i">📅</span><span id="hbTodayBtnTx">本日予約のお客様</span></button>' +
         '<button type="button" class="hbbig" id="hbNumBtn"><span class="i">🔢</span>お客様番号検索</button>' +
         (P.shopee ? '<button type="button" class="hbbig" id="hbShopBtn"><span class="i">🛍️</span>蝦皮で販売</button>' : '') +
-        '<button type="button" class="hbbig" id="hbOutBtn"><span class="i">🤝</span>当店客以外（外部販売・スタッフ・知人等）</button>' +
+        '<button type="button" class="hbbig" id="hbOutBtn"><span class="i">🤝</span><span>当店客以外<small class="hbsub">外部販売・スタッフ・知人等</small></span></button>' +
       '</div>' +
       '<div id="hbOut" style="display:none">' + inBack + head('🤝', '当店客以外') + sum +
         '<div class="hblb">お名前</div><input class="hbin" id="hbOutName" autocomplete="off" placeholder="例：王小明">' +
