@@ -12742,8 +12742,7 @@ var UBCSS_ =
   '.ubpay button.on::before{content:"✓ ";}' +
   '.ubpay.ubpay2{grid-template-columns:repeat(2,1fr);}' +
   '.ubquick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 8px;}' +
-  '.ubquick button{border:2px solid #cbd5e1;background:#f8fafc;color:#0f172a;border-radius:10px;padding:8px 2px;font:inherit;font-size:14px;font-weight:900;cursor:pointer;line-height:1.25;word-break:keep-all;}' +
-  '.ubquick button small{display:block;font-size:12px;font-weight:700;color:#475569;}' +
+  '.ubquick button{border:2px solid #cbd5e1;background:#f8fafc;color:#0f172a;border-radius:10px;padding:12px 2px;font:inherit;font-size:14px;font-weight:900;cursor:pointer;line-height:1.25;word-break:keep-all;}' +
   '.ubtrf{display:inline-block;margin-right:6px;padding:1px 6px;border-radius:6px;background:#dbeafe;color:#1d4ed8;font-size:12px;font-weight:900;vertical-align:1px;}' +
   '.ubtrnote{font-size:12px;font-weight:700;color:#1d4ed8;white-space:nowrap;}' +
   '.ubdel{display:block;margin:8px 0 0 auto;background:none;border:0;color:#b91c1c;font:inherit;font-size:14px;font-weight:800;cursor:pointer;text-decoration:underline;}' +
@@ -13745,20 +13744,20 @@ function uriageBookScript_(C) {
   });
   $('ubOthBack').addEventListener('click', function (e) { e.preventDefault(); show('ubNoInv'); });
   // ★2026-12-18 まるちゃん「推奨どおりで作って」＝よく使う項目のボタン（9〜12月の発票なし165行の多い順）。
-  //   金額は帳簿で実際に入力されてきた金額（料金表に無い物もあるため）。金額が毎回違う物は空にして数字ボタンを開く。
+  //   ★同日まるちゃん「値段をつけなきゃいいんだよ」＝ホホバ・グミ茶・デザイン眉は本数・回数で金額が変わるため、
+  //   ボタンは内容だけを入れ、金額は毎回数字ボタンで入力する（経費は先にマイナスを付けておく）。
   //   書き方をそろえる＝グミ茶・ホホバの自動記録が名前で読むため（過去の帳簿は書き換えない）。
-  var OTH_QUICK = [['新規剃毛代', '500'], ['既存剃毛代', '300'], ['ホホバ', '1980'], ['グミ茶', '390'],
-    ['プロセルアフターセラム', '500'], ['デザイン眉', ''], ['経費', '-500'], ['経費', '-1000'], ['経費', '-']];
+  var OTH_QUICK = [['新規剃毛代', ''], ['既存剃毛代', ''], ['ホホバ', ''], ['グミ茶', ''],
+    ['プロセルアフターセラム', ''], ['デザイン眉', ''], ['経費', '-']];
   $('ubOthQuick').innerHTML = OTH_QUICK.map(function (q, i) {
-    var a = q[1] === '-' ? '（金額入力）' : q[1] ? (q[1].charAt(0) === '-' ? '−' + comma_(q[1].slice(1)) : comma_(q[1])) + '元' : '（金額入力）';
-    return '<button type="button" data-i="' + i + '">' + esc(q[0]) + '<small>' + a + '</small></button>';
+    return '<button type="button" data-i="' + i + '">' + esc(q[0]) + '</button>';
   }).join('');
   $('ubOthQuick').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     var q = OTH_QUICK[+b.getAttribute('data-i')];
     $('ubOthLabel').value = q[0];
     OK2.set('amt', q[1]);
-    if (q[1] === '' || q[1] === '-') OK2.open('amt'); else OK2.close();
+    OK2.open('amt');
   });
 
   // ── 小銭とお札（数字ボタンで入れる） ──
