@@ -167,7 +167,7 @@ function hanbaiScript_(C) {
   }
   function openDir(place) {
     ST_PLACE = place;
-    $('hbStDirHead').innerHTML = head('📦', stPlaceWord() + 'の在庫調整');
+    $('hbStDirT').textContent = stPlaceWord() + 'の在庫調整';
     show('hbStDir');
   }
   $('hbStShop').addEventListener('click', function () { openDir('shop'); });
@@ -176,7 +176,7 @@ function hanbaiScript_(C) {
     ST_DIR = dir;
     var w = stWhys(), h = '';
     for (var i = 0; i < w.length; i++) h += '<button type="button" class="hbbig" data-w="' + i + '"><span class="i">' + w[i].icon + '</span><span>' + esc(w[i].label) + '</span></button>';
-    $('hbStWhyHead').innerHTML = head(dir === '+' ? '➕' : '➖', stPlaceWord() + 'の在庫を' + (dir === '+' ? '増やす' : '減らす') + '理由');
+    $('hbStWhyT').textContent = stPlaceWord() + 'の在庫を' + (dir === '+' ? '増やす' : '減らす') + '理由';
     $('hbStWhyBtns').innerHTML = h;
     show('hbStWhy');
   }
@@ -933,11 +933,11 @@ function renderHanbaiPage_(base, staff, dev, product) {
         '<button type="button" class="hbbig" id="hbStShop"><span class="i">🏪</span>お店の在庫調整</button>' +
         '<button type="button" class="hbbig" id="hbStHome"><span class="i">🍅</span>Tomato自宅在庫調整</button>' +
       '</div>' +
-      '<div id="hbStDir" style="display:none">' + inBack + '<div id="hbStDirHead"></div>' +
+      '<div id="hbStDir" style="display:none">' + inBack + head('📦', '', 'hbStDirT') +
         '<button type="button" class="hbbig" id="hbStUp"><span class="i">➕</span>在庫を増やす</button>' +
         '<button type="button" class="hbbig" id="hbStDown"><span class="i">➖</span>在庫を減らす</button>' +
       '</div>' +
-      '<div id="hbStWhy" style="display:none">' + inBack + '<div id="hbStWhyHead"></div><div id="hbStWhyBtns"></div></div>' +
+      '<div id="hbStWhy" style="display:none">' + inBack + head('📦', '', 'hbStWhyT') + '<div id="hbStWhyBtns"></div></div>' +
       '<div id="hbStock" style="display:none">' + inBack +
         '<div class="psname hbstname"><span id="hbStHead">今お店にある</span><br>' + P.item + 'の' + P.unitName + '</div>' +
         '<div class="exbox psbox" id="hbStBox"></div>' +
