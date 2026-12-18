@@ -8499,7 +8499,7 @@ function renderAfterTreatmentPage_(base, staff, dev, who, mode) {
       'o.push("ホホバ："+(SEQ.indexOf(17)>=0?(YN[JJANS]||"-"):"（聞いていない）"));' +
       'o.push("グミ茶："+(SEQ.indexOf(18)>=0?(YN[GMANS]||"-"):"（聞いていない）"));' +
       'var adds=[];if(ELANS&&ELANS!=="no")adds.push("イーライト");if(LASHANS==="yes")adds.push("パリジェンヌ");' +
-      'if(PFANS==="yes")adds.push("顔プロセル");if(PHANS==="yes")adds.push("頭皮プロセル");';' +
+      'if(PFANS==="yes")adds.push("顔プロセル");if(PHANS==="yes")adds.push("頭皮プロセル");' +
       'o.push("→ 送る文："+(FDANS==="yes"?"脱毛の長いお礼文（次回の日時入り）":"☆次回の短い文")+(adds.length?"＋"+adds.join("・")+"の注意事項":""));' +
       'if(JJANS==="yes"||GMANS==="yes")o.push("→ ホホバ・グミ茶の使い方は、發票なしに入力されると別の1通で送られます");' +
       'return o.join("<br>");}' +
