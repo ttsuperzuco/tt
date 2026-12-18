@@ -159,7 +159,6 @@ function hanbaiScript_(C) {
   function openStock(place) {
     ST_PLACE = place;
     $('hbStHead').textContent = '今' + stPlaceWord() + 'にある';
-    $('hbStockTitle').textContent = P.name + ' ' + (place === 'home' ? '🍅の家の在庫入力' : 'お店在庫入力');
     stDigits = ''; stDraw(); $('hbStWho').textContent = '入力する人：' + who(); show('hbStock');
   }
   $('hbStShop').addEventListener('click', function () { openStock('shop'); });
@@ -875,8 +874,8 @@ function renderHanbaiPage_(base, staff, dev, product) {
         '<button type="button" class="hbbig" id="hbStShop"><span class="i">🏪</span>お店の在庫入力</button>' +
         '<button type="button" class="hbbig" id="hbStHome"><span class="i">🍅</span>Tomato自宅在庫入力</button>' +
       '</div>' +
-      '<div id="hbStock" style="display:none">' + inBack + head('📦', P.name + ' お店在庫入力', 'hbStockTitle') +
-        '<div class="psname"><span id="hbStHead">今お店にある</span><br>' + P.item + '<br>の' + P.unitName + '</div>' +
+      '<div id="hbStock" style="display:none">' + inBack +
+        '<div class="psname hbstname"><span id="hbStHead">今お店にある</span><br>' + P.item + 'の' + P.unitName + '</div>' +
         '<div class="exbox psbox" id="hbStBox"></div>' +
         '<div class="expad" id="hbStPad">' + EXPADHTML_ + '</div>' +
         '<button type="button" class="exgo" id="hbStOk">これでOK → 確認へ</button>' +

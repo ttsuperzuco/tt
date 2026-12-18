@@ -16141,6 +16141,7 @@ var HANBAICSS_ =
   '.hbmon button{background:#fff;color:#0f172a;border:0;border-radius:12px;padding:10px 14px;font:inherit;font-size:18px;font-weight:900;cursor:pointer;}' +
   '.hbmon button:disabled{opacity:.35;}' +
   '.hbmon div{color:#fff;text-align:center;font-weight:900;font-size:22px;}' +
+  '.psname.hbstname{font-size:22px;line-height:1.45;margin-top:14px;word-break:keep-all;}' +
   '.hbleft{background:#ecfccb;color:#1a2e05;border:2px solid #65a30d;border-radius:14px;padding:10px 14px;margin:0 0 10px;font-weight:900;font-size:18px;text-align:center;}' +
   '.hbleft b{font-size:26px;margin:0 2px;}' +
   '.hbleft small{display:block;font-size:13px;font-weight:700;color:#3f6212;margin-top:2px;}' +
@@ -16355,7 +16356,6 @@ function hanbaiScript_(C) {
   function openStock(place) {
     ST_PLACE = place;
     $('hbStHead').textContent = '今' + stPlaceWord() + 'にある';
-    $('hbStockTitle').textContent = P.name + ' ' + (place === 'home' ? '🍅の家の在庫入力' : 'お店在庫入力');
     stDigits = ''; stDraw(); $('hbStWho').textContent = '入力する人：' + who(); show('hbStock');
   }
   $('hbStShop').addEventListener('click', function () { openStock('shop'); });
@@ -17141,8 +17141,9 @@ function renderHanbaiPage_(base, staff, dev, product) {
         '<button type="button" class="hbbig" id="hbStShop"><span class="i">🏪</span>お店の在庫入力</button>' +
         '<button type="button" class="hbbig" id="hbStHome"><span class="i">🍅</span>Tomato自宅在庫入力</button>' +
       '</div>' +
-      '<div id="hbStock" style="display:none">' + inBack + head('📦', P.name + ' お店在庫入力', 'hbStockTitle') +
-        '<div class="psname"><span id="hbStHead">今お店にある</span><br>' + P.item + '<br>の' + P.unitName + '</div>' +
+      // ★2026-12-18 まるちゃん「上の茶色の文字はいらない。下の白ので分かる。三行は変、二行でいい。文字が大きすぎ」
+      '<div id="hbStock" style="display:none">' + inBack +
+        '<div class="psname hbstname"><span id="hbStHead">今お店にある</span><br>' + P.item + 'の' + P.unitName + '</div>' +
         '<div class="exbox psbox" id="hbStBox"></div>' +
         '<div class="expad" id="hbStPad">' + EXPADHTML_ + '</div>' +
         '<button type="button" class="exgo" id="hbStOk">これでOK → 確認へ</button>' +
