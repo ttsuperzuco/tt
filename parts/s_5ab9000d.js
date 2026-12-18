@@ -840,7 +840,6 @@ function renderHanbaiPage_(base, staff, dev, product) {
       '<div id="hbEdit" style="display:none">' + inBack + head('✏️', '記録の修正') +
         '<div class="hbhint">修正したい所の「変更」を押してください😊</div>' +
         '<div class="hbedit2" id="hbEditRows"></div>' +
-        '<div class="hbednote">お客様を間違えた時は、<br>この記録を取り消して入力し直してください😊</div>' +
         '<button type="button" class="exgo" id="hbEditSave">修正を保存する</button>' +
         '<button type="button" class="hbcancelrec" id="hbEditCancel">この記録を取り消す</button>' +
         '<div class="hbst" id="hbEditSt"></div>' +
