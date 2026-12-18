@@ -12746,7 +12746,9 @@ var UBCSS_ =
   '.ubcnt{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9000;align-items:center;justify-content:center;padding:16px;}' +
   '.ubcntbox{background:#fff;border-radius:16px;padding:18px 16px;width:100%;max-width:360px;color:#0f172a;}' +
   '.ubcntttl{font-size:19px;font-weight:900;text-align:center;margin-bottom:10px;word-break:keep-all;}' +
-  '.ubcntlb{font-size:15px;font-weight:800;margin:10px 2px 6px;}' +
+  '.ubcntlb{font-size:19px;font-weight:900;margin:14px 0 8px;padding:8px 12px;border-radius:10px;word-break:keep-all;}' +
+  '.ubcntlb.sl{background:#dbeafe;color:#1d4ed8;border-left:6px solid #1d4ed8;}' +
+  '.ubcntlb.gf{background:#fce7f3;color:#be185d;border-left:6px solid #db2777;}' +
   '.ubcntrow{display:flex;align-items:center;justify-content:space-between;gap:10px;}' +
   '.ubcntrow button{width:64px;height:52px;border-radius:12px;border:2px solid #cbd5e1;background:#f8fafc;font:inherit;font-size:26px;font-weight:900;cursor:pointer;}' +
   '.ubcntrow b{flex:1;text-align:center;font-size:26px;}' +
@@ -13791,8 +13793,9 @@ function uriageBookScript_(C) {
     // ★同日まるちゃん「販売がデフォルトで1とは限らないから0本にして」
     CNT_Q = q; CNT_V = { sell: 0, gift: 0 };
     $('ubCntTtl').textContent = q[0];
-    $('ubCntLbS').textContent = '販売した' + (q[2] === '本' ? '本数' : '袋数');
-    $('ubCntLbG').textContent = 'プレゼントした' + (q[2] === '本' ? '本数' : '袋数');
+    // ★同日まるちゃん「販売とプレゼントが目立たない」＝見出しを大きく、色の帯にする（販売＝青・🎁プレゼント＝ピンク）
+    $('ubCntLbS').textContent = '🛒 販売した' + (q[2] === '本' ? '本数' : '袋数');
+    $('ubCntLbG').textContent = '🎁 プレゼントした' + (q[2] === '本' ? '本数' : '袋数');
     drawCnt(); $('ubCnt').style.display = 'flex';
   }
   $('ubCnt').addEventListener('click', function (e) {
@@ -14847,8 +14850,8 @@ function renderUriageBookPage_(base, staff, dev) {
           '<label>内容（よく使う物は下のボタン・ほかは手入力）</label><div class="ubquick" id="ubOthQuick"></div><input id="ubOthLabel">' +
             '<div class="ubcnt" id="ubCnt" style="display:none"><div class="ubcntbox">' +
               '<div class="ubcntttl" id="ubCntTtl"></div>' +
-              '<div class="ubcntlb" id="ubCntLbS"></div><div class="ubcntrow"><button type="button" data-f="sell" data-d="-1">−</button><b id="ubCntSell"></b><button type="button" data-f="sell" data-d="1">＋</button></div>' +
-              '<div class="ubcntlb" id="ubCntLbG"></div><div class="ubcntrow"><button type="button" data-f="gift" data-d="-1">−</button><b id="ubCntGift"></b><button type="button" data-f="gift" data-d="1">＋</button></div>' +
+              '<div class="ubcntlb sl" id="ubCntLbS"></div><div class="ubcntrow"><button type="button" data-f="sell" data-d="-1">−</button><b id="ubCntSell"></b><button type="button" data-f="sell" data-d="1">＋</button></div>' +
+              '<div class="ubcntlb gf" id="ubCntLbG"></div><div class="ubcntrow"><button type="button" data-f="gift" data-d="-1">−</button><b id="ubCntGift"></b><button type="button" data-f="gift" data-d="1">＋</button></div>' +
               '<button type="button" class="ubcntok" data-k="ok">OK</button><button type="button" class="ubcntno" data-k="cancel">キャンセル</button>' +
             '</div></div>' +
             '<div class="ubothhint" id="ubOthLabelHint" style="display:none">本数などは、そのまま後ろに追加してください😊<br>（例：ホホバNo.31(40ml)販売3本🎁1本）</div>' +
