@@ -16219,7 +16219,7 @@ function hanbaiScript_(C) {
     if (S.country === 'JP') return (S.sei || S.mei) ? (S.sei + ' ' + S.mei).trim() + ' 様' : '';
     if (S.kind === 'shopee') return S.name ? S.name + '（蝦皮）' : '';
     if (S.kind === 'outside') return S.name ? S.name + '（当店客以外）' : '';
-    return S.fnum ? (S.name || '') + '（' + S.fnum + '）' : '';
+    return S.fnum ? (S.name || '') + '（' + S.fnum + '）' : (S.name || '');   // 番号の無い記録（スタッフへのプレゼント等）はお名前だけ
   }
   // 各画面の上に、ここまでに決めた事を小さく出す（どの日・どの方の入力中か分かるように）。
   function summary(id) {
@@ -16232,6 +16232,7 @@ function hanbaiScript_(C) {
       if (S.country === 'TW' && S.kind === 'shopee' && S.name) c = '<span class="no">蝦皮</span>' + esc(S.name);
       else if (S.country === 'TW' && S.kind === 'outside' && S.name) c = '<span class="no">当店客以外</span>' + esc(S.name);
       else if (S.country === 'TW' && S.fnum) c = '<span class="no">' + esc(S.fnum) + '</span>' + esc(S.name || '');
+      else if (S.country === 'TW' && S.name) c = esc(S.name);
     }
     if (c) h += '<div class="hbcust">' + c + '</div>';
     var t = '';
