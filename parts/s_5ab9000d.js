@@ -87,8 +87,8 @@ function hanbaiScript_(C) {
     }
     if (c) h += '<div class="hbcust">' + c + '</div>';
     var t = '';
-    if (S.qty && (id === 'hbGift' || id === 'hbPay' || id === 'hbAmt' || id === 'hbNote')) t += S.qty + U;
-    if (id === 'hbPay' || id === 'hbAmt' || id === 'hbNote') t += S.gift ? '（🎁' + S.gift + U + '）' : '（🎁なし）';
+    if (S.qty && (id === 'hbGift' || id === 'hbPlace' || id === 'hbPay' || id === 'hbAmt' || id === 'hbNote')) t += S.qty + U;
+    if (id === 'hbPlace' || id === 'hbPay' || id === 'hbAmt' || id === 'hbNote') t += S.gift ? '（🎁' + S.gift + U + '）' : '（🎁なし）';
     if (S.amount !== '' && (id === 'hbPay' || id === 'hbNote')) t += '　' + yen(S.amount) + unit();
     if (S.pay && id === 'hbNote') t += '　' + esc(S.pay);
     if (S.country === 'JP' && S.place && (id === 'hbPay' || id === 'hbAmt' || id === 'hbNote')) t += '　' + PLACE_TX[S.place];
