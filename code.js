@@ -16515,8 +16515,11 @@ function hanbaiScript_(C) {
   $('hbGoList').addEventListener('click', function () { clearMsg(); if (CANLIST) openList('TW', ''); });   // ★2026-10-21 まるちゃん「台湾元デフォルト」
   // ★2026-10-22 まるちゃん「販売管理表は、幹部（トマト）とRYUだけにみせる」
   //   ＝社長版（🍅トマト）と開発版（🐉Ryu・パソコン版も開発版で開く）だけ。スタッフ版・お店の端末は出さない（裏で先に読むのもしない）。
-  var CANLIST = (window.__SZ_ROLE_ === '社長(幹部)' || window.__SZ_ROLE_ === '開発');
-  $('hbGoList').style.display = CANLIST ? '' : 'none';
+  // ★2026-12-19 まるちゃん「すたっふにもだす　でも、（国・期間の切り替えと合計）はすたっふにみせない　あと当日分しかみせない」
+  //   ＝表は全員に出す。FULL（社長(幹部)・開発）だけ今までどおり。スタッフは今日の台湾の分だけ・合計なし・切り替えなし。
+  //   返す側（hanbai.py）も役割を確かめて今日の分だけ返す（staff_view）＝名乗りだけで全部は見えない。
+  var CANLIST = true;
+  var FULL = (window.__SZ_ROLE_ === '社長(幹部)' || window.__SZ_ROLE_ === '開発');
 
   // ── No31 お店在庫入力（2026-10-21）＝今お店にある本数を数字で入れて登録する ──
   var stDigits = '', stSending = false;
@@ -17153,15 +17156,22 @@ function hanbaiScript_(C) {
   });
   function openList(country, month) {
     LC = country; LM = month || thisMonth();
+    if (!FULL) { LC = 'TW'; LM = thisMonth(); }   // スタッフは今日の台湾の分だけ
     if (cur !== 'hbList') show('hbList');
     drawList();
   }
   function drawList() {
+    var SV = !FULL || !!(LCACHE[LM] && LCACHE[LM].staff_view);   // スタッフの見え方（返す側が今日の分だけ返した時も）
+    $('hbListSeg').style.display = (P.jp && !SV) ? '' : 'none';
+    $('hbSpanSeg').style.display = SV ? 'none' : '';
+    $('hbDayTxt').style.display = SV ? '' : 'none';
+    if (SV) $('hbSrcSeg').style.display = 'none';   // 読み込み中も、お店購入／蝦皮購入の切り替えを出さない
+    if (SV) { var td = new Date(); $('hbDayTxt').textContent = '本日（' + (td.getMonth() + 1) + '/' + td.getDate() + '）の記録'; }
     var sg = $('hbListSeg').querySelectorAll('button');
     for (var i = 0; i < sg.length; i++) sg[i].className = (sg[i].getAttribute('data-v') === LC) ? 'on' : '';
     var isAll = LM === 'ALL', ss = $('hbSpanSeg').querySelectorAll('button');
     for (var s0 = 0; s0 < ss.length; s0++) ss[s0].className = (ss[s0].getAttribute('data-v') === (isAll ? 'ALL' : 'M')) ? 'on' : '';
-    $('hbMonRow').style.display = isAll ? 'none' : '';
+    $('hbMonRow').style.display = (isAll || SV) ? 'none' : '';
     if (!isAll) {
       var p = LM.split('-');
       $('hbMonTxt').textContent = (+p[0]) + '年' + (+p[1]) + '月';
@@ -17181,7 +17191,7 @@ function hanbaiScript_(C) {
     //   片方だけの時は、合計もそちらだけ（全件から数えた合計を受け取り側からもらう）。
     var src = $('hbSrcSeg').querySelectorAll('button');
     for (var s1 = 0; s1 < src.length; s1++) src[s1].className = SRC[src[s1].getAttribute('data-v')] ? 'on' : '';
-    $('hbSrcSeg').style.display = (LC === 'TW' && P.shopee) ? '' : 'none';   // ★グミ茶は蝦皮で売っていない＝切り替えを出さない
+    $('hbSrcSeg').style.display = (LC === 'TW' && P.shopee && !SV) ? '' : 'none';   // ★グミ茶は蝦皮で売っていない＝切り替えを出さない
     var one = LC === 'TW' && SRC.shop !== SRC.shopee;
     var tt = (one && d.by) ? d.by[SRC.shop ? 'shop' : 'shopee'] : d;
     // ★2026-12-18 まるちゃん「「残り〇袋」を表示する」＝お店の在庫の残り（台湾の表の上だけ・在庫を入れた品物だけ）。
@@ -17200,7 +17210,7 @@ function hanbaiScript_(C) {
       '<small>（' + lfParts.join(' ') + '）</small>' + hmTx + '</div>' :
       (LC === 'TW' && hm) ? '<div class="hbleft">' + hmTx + '</div>' : '';
     // ★2026-12-18 まるちゃん「販売8袋」＝合計の袋数に「販売」を付けて、プレゼントと区別する
-    h += '<div class="hbtot"><span>' + tt.count + '件</span><span>販売' + tt.total_qty + U +
+    if (!SV) h += '<div class="hbtot"><span>' + tt.count + '件</span><span>販売' + tt.total_qty + U +
       (tt.total_gift ? '（🎁' + tt.total_gift + U + '）' : '') + '</span><span>' + yen(tt.total_amount) + u + '</span></div>';
     var shown = [];
     for (var j0 = 0; j0 < (d.rows || []).length; j0++) {
@@ -17209,7 +17219,7 @@ function hanbaiScript_(C) {
     }
     // ★2026-12-18 まるちゃん「在庫紛失」＝数えたら足りなかった分。合計には入れず、黄色の行で日付の位置に出す（お店の表だけ）
     var losses = (LC === 'TW' && (!one || SRC.shop)) ? (all.losses || []) : [];
-    if (!shown.length && !losses.length) h += '<div class="hbempty">' + (isAll ? 'まだ記録はありません' : 'この月の記録はありません') + '</div>';
+    if (!shown.length && !losses.length) h += '<div class="hbempty">' + (SV ? '本日の記録はありません' : isAll ? 'まだ記録はありません' : 'この月の記録はありません') + '</div>';
     else {
       var li = 0;
       var lossRow = function (x, idx) {
@@ -17247,7 +17257,7 @@ function hanbaiScript_(C) {
       }
       while (li < losses.length) { h += lossRow(losses[li], li); li++; }
       h += '</tbody></table></div>';
-      if (d.cut) h += '<div class="hbempty" style="font-size:14px">※件数が多いため、新しい順に表示できる分だけ表示しています（合計は全件分です）</div>';
+      if (d.cut) h += '<div class="hbempty" style="font-size:14px">※件数が多いため、新しい順に表示できる分だけ表示しています' + (SV ? '' : '（合計は全件分です）') + '</div>';
     }
     $('hbListBody').innerHTML = h;
   }
@@ -17453,6 +17463,7 @@ function renderHanbaiPage_(base, staff, dev, product) {
         '<div class="hbseg" id="hbListSeg"' + (P.jp ? '' : ' style="display:none"') + '><button type="button" class="on" data-v="TW">🇹🇼 台湾（元）</button><button type="button" data-v="JP">🇯🇵 日本（円）</button></div>' +
         '<div class="hbseg sm" id="hbSpanSeg"><button type="button" class="on" data-v="M">📅 月ごと</button><button type="button" data-v="ALL">🗂️ 全期間</button></div>' +
         '<div class="hbseg sm" id="hbSrcSeg"><button type="button" class="on" data-v="shop">🏪 お店購入</button><button type="button" class="on" data-v="shopee">🛍️ 蝦皮購入</button></div>' +
+        '<div class="hbq" id="hbDayTxt" style="display:none;margin:4px 0 10px;font-size:22px"></div>' +
         '<div class="hbmon" id="hbMonRow"><button type="button" id="hbMonPrev">◀</button><div id="hbMonTxt"></div><button type="button" id="hbMonNext">▶</button></div>' +
         '<div id="hbListBody"></div>' +
       '</div>' +

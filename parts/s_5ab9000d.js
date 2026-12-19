@@ -159,8 +159,8 @@ function hanbaiScript_(C) {
   $('hbGoTW').addEventListener('click', function () { clearMsg(); reset('TW'); openDate(); });
   $on('hbGoJP', 'click', function () { clearMsg(); reset('JP'); openDate(); });
   $('hbGoList').addEventListener('click', function () { clearMsg(); if (CANLIST) openList('TW', ''); });   
-  var CANLIST = (window.__SZ_ROLE_ === '社長(幹部)' || window.__SZ_ROLE_ === '開発');
-  $('hbGoList').style.display = CANLIST ? '' : 'none';
+  var CANLIST = true;
+  var FULL = (window.__SZ_ROLE_ === '社長(幹部)' || window.__SZ_ROLE_ === '開発');
 
   var stDigits = '', stSending = false;
   function stDraw() {
@@ -737,15 +737,22 @@ function hanbaiScript_(C) {
   });
   function openList(country, month) {
     LC = country; LM = month || thisMonth();
+    if (!FULL) { LC = 'TW'; LM = thisMonth(); }   
     if (cur !== 'hbList') show('hbList');
     drawList();
   }
   function drawList() {
+    var SV = !FULL || !!(LCACHE[LM] && LCACHE[LM].staff_view);   
+    $('hbListSeg').style.display = (P.jp && !SV) ? '' : 'none';
+    $('hbSpanSeg').style.display = SV ? 'none' : '';
+    $('hbDayTxt').style.display = SV ? '' : 'none';
+    if (SV) $('hbSrcSeg').style.display = 'none';   
+    if (SV) { var td = new Date(); $('hbDayTxt').textContent = '本日（' + (td.getMonth() + 1) + '/' + td.getDate() + '）の記録'; }
     var sg = $('hbListSeg').querySelectorAll('button');
     for (var i = 0; i < sg.length; i++) sg[i].className = (sg[i].getAttribute('data-v') === LC) ? 'on' : '';
     var isAll = LM === 'ALL', ss = $('hbSpanSeg').querySelectorAll('button');
     for (var s0 = 0; s0 < ss.length; s0++) ss[s0].className = (ss[s0].getAttribute('data-v') === (isAll ? 'ALL' : 'M')) ? 'on' : '';
-    $('hbMonRow').style.display = isAll ? 'none' : '';
+    $('hbMonRow').style.display = (isAll || SV) ? 'none' : '';
     if (!isAll) {
       var p = LM.split('-');
       $('hbMonTxt').textContent = (+p[0]) + '年' + (+p[1]) + '月';
@@ -763,7 +770,7 @@ function hanbaiScript_(C) {
     var u = LC === 'JP' ? '円' : '元';
     var src = $('hbSrcSeg').querySelectorAll('button');
     for (var s1 = 0; s1 < src.length; s1++) src[s1].className = SRC[src[s1].getAttribute('data-v')] ? 'on' : '';
-    $('hbSrcSeg').style.display = (LC === 'TW' && P.shopee) ? '' : 'none';   
+    $('hbSrcSeg').style.display = (LC === 'TW' && P.shopee && !SV) ? '' : 'none';   
     var one = LC === 'TW' && SRC.shop !== SRC.shopee;
     var tt = (one && d.by) ? d.by[SRC.shop ? 'shop' : 'shopee'] : d;
     var lf = all.left, hm = all.home;
@@ -776,7 +783,7 @@ function hanbaiScript_(C) {
     var h = (LC === 'TW' && lf) ? '<div class="hbleft">お店の在庫　残り<b>' + lf.left + '</b>' + U +
       '<small>（' + lfParts.join(' ') + '）</small>' + hmTx + '</div>' :
       (LC === 'TW' && hm) ? '<div class="hbleft">' + hmTx + '</div>' : '';
-    h += '<div class="hbtot"><span>' + tt.count + '件</span><span>販売' + tt.total_qty + U +
+    if (!SV) h += '<div class="hbtot"><span>' + tt.count + '件</span><span>販売' + tt.total_qty + U +
       (tt.total_gift ? '（🎁' + tt.total_gift + U + '）' : '') + '</span><span>' + yen(tt.total_amount) + u + '</span></div>';
     var shown = [];
     for (var j0 = 0; j0 < (d.rows || []).length; j0++) {
@@ -784,7 +791,7 @@ function hanbaiScript_(C) {
       if (!one || (sp ? SRC.shopee : SRC.shop)) shown.push(j0);
     }
     var losses = (LC === 'TW' && (!one || SRC.shop)) ? (all.losses || []) : [];
-    if (!shown.length && !losses.length) h += '<div class="hbempty">' + (isAll ? 'まだ記録はありません' : 'この月の記録はありません') + '</div>';
+    if (!shown.length && !losses.length) h += '<div class="hbempty">' + (SV ? '本日の記録はありません' : isAll ? 'まだ記録はありません' : 'この月の記録はありません') + '</div>';
     else {
       var li = 0;
       var lossRow = function (x, idx) {
@@ -812,7 +819,7 @@ function hanbaiScript_(C) {
       }
       while (li < losses.length) { h += lossRow(losses[li], li); li++; }
       h += '</tbody></table></div>';
-      if (d.cut) h += '<div class="hbempty" style="font-size:14px">※件数が多いため、新しい順に表示できる分だけ表示しています（合計は全件分です）</div>';
+      if (d.cut) h += '<div class="hbempty" style="font-size:14px">※件数が多いため、新しい順に表示できる分だけ表示しています' + (SV ? '' : '（合計は全件分です）') + '</div>';
     }
     $('hbListBody').innerHTML = h;
   }
@@ -1012,6 +1019,7 @@ function renderHanbaiPage_(base, staff, dev, product) {
         '<div class="hbseg" id="hbListSeg"' + (P.jp ? '' : ' style="display:none"') + '><button type="button" class="on" data-v="TW">🇹🇼 台湾（元）</button><button type="button" data-v="JP">🇯🇵 日本（円）</button></div>' +
         '<div class="hbseg sm" id="hbSpanSeg"><button type="button" class="on" data-v="M">📅 月ごと</button><button type="button" data-v="ALL">🗂️ 全期間</button></div>' +
         '<div class="hbseg sm" id="hbSrcSeg"><button type="button" class="on" data-v="shop">🏪 お店購入</button><button type="button" class="on" data-v="shopee">🛍️ 蝦皮購入</button></div>' +
+        '<div class="hbq" id="hbDayTxt" style="display:none;margin:4px 0 10px;font-size:22px"></div>' +
         '<div class="hbmon" id="hbMonRow"><button type="button" id="hbMonPrev">◀</button><div id="hbMonTxt"></div><button type="button" id="hbMonNext">▶</button></div>' +
         '<div id="hbListBody"></div>' +
       '</div>' +
