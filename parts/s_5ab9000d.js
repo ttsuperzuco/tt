@@ -14,7 +14,7 @@ function hanbaiScript_(C) {
   var U = P.unit, UN = P.unitName;
   function $on(id, ev, fn) { var el = $(id); if (el) el.addEventListener(ev, fn); }
   var SECS = ['hbMenu', 'hbDate', 'hbJKind', 'hbJNew', 'hbKana', 'hbCands', 'hbTKind', 'hbToday', 'hbNum', 'hbShop', 'hbOut', 'hbEdit',
-    'hbQty', 'hbGift', 'hbPay', 'hbAmt', 'hbNote', 'hbConf', 'hbList', 'hbWho', 'hbStPlace', 'hbStDir', 'hbStWhy', 'hbStock', 'hbStockConf'];
+    'hbQty', 'hbGift', 'hbPlace', 'hbPay', 'hbAmt', 'hbNote', 'hbConf', 'hbList', 'hbWho', 'hbStPlace', 'hbStDir', 'hbStWhy', 'hbStock', 'hbStockConf'];
   var hist = [], cur = 'hbMenu';
   function show(id, noPush) {
     if (!noPush && cur && cur !== id) hist.push(cur);
@@ -25,7 +25,7 @@ function hanbaiScript_(C) {
     if (id === 'hbMenu') menuStock();
     window.scrollTo(0, 0);
   }
-  var MSTK_BUSY = false;
+  var MSTK_BUSY = false, LASTSTK = null;
   function menuStock() {
     if (MSTK_BUSY) return; MSTK_BUSY = true;
     ask({ kind: 'stocknow', product: P.id }, null, function (err, d) {
@@ -33,6 +33,7 @@ function hanbaiScript_(C) {
       var el = $('hbMenuStock'); if (!el) return;
       if (err || !d) { el.style.display = 'none'; return; }
       var sh = d.shop, hm = d.home;
+      LASTSTK = d;
       el.innerHTML = (sh ? '🏪 お店の在庫　<b>' + sh.left + '</b>' + U : '🏪 お店の在庫は、まだ数えていません') +
         (hm ? '<small>🍅 自宅の在庫　' + hm.left + U + '</small>' : '');
       el.style.display = '';
@@ -65,7 +66,7 @@ function hanbaiScript_(C) {
   var S = {};
   function reset(country) {
     S = { country: country, date: ymd(new Date()), kind: '', sei: '', mei: '', yomi: '', fnum: '', name: '',
-          qty: 0, gift: 0, pay: '', amount: '', note: '' };
+          qty: 0, gift: 0, pay: '', amount: '', note: '', place: '' };
   }
   function custText() {
     if (S.country === 'JP') return (S.sei || S.mei) ? (S.sei + ' ' + S.mei).trim() + ' 様' : '';
@@ -90,6 +91,7 @@ function hanbaiScript_(C) {
     if (id === 'hbPay' || id === 'hbAmt' || id === 'hbNote') t += S.gift ? '（🎁' + S.gift + U + '）' : '（🎁なし）';
     if (S.amount !== '' && (id === 'hbPay' || id === 'hbNote')) t += '　' + yen(S.amount) + unit();
     if (S.pay && id === 'hbNote') t += '　' + esc(S.pay);
+    if (S.country === 'JP' && S.place && (id === 'hbPay' || id === 'hbAmt' || id === 'hbNote')) t += '　' + PLACE_TX[S.place];
     if (t) h += '<div>' + t + '</div>';
     return h;
   }
@@ -459,8 +461,34 @@ function hanbaiScript_(C) {
   var QTY = counter('hbQty', 'qty', '販売は0' + U + '<small class="hbnone2">（プレゼントのみの場合はここを押す）</small>', function () { if (S.editId) { backToEdit(); return; } GIFT.open(); });
   var GIFT = counter('hbGift', 'gift', 'なし', function () {
     if (S.editId) { backToEdit(); return; }
+    if (S.country === 'JP') { openPlace(); return; }
+    afterPlace();
+  });
+  function afterPlace() {
     if (S.qty === 0) { S.amount = 0; S.pay = ''; $('hbNoteIn').value = S.note || ''; show('hbNote'); return; }
     openAmt();
+  }
+  var PLACE_TX = { home: '🍅 Tomato自宅の在庫', shop: '🏪 お店の在庫' };
+  function placeDraw() {
+    var d = LASTSTK || {}, n = S.qty + S.gift, bs = $('hbPlaceBtns').querySelectorAll('button');
+    var tx = function (x) { return x ? '残り ' + x.left + U + (!S.editId && n > x.left ? '（足りません）' : '') : ''; };
+    $('hbPlHome').textContent = tx(d.home); $('hbPlShop').textContent = tx(d.shop);
+    for (var i = 0; i < bs.length; i++) bs[i].className = 'hbbig' + (S.place === bs[i].getAttribute('data-pl') ? ' on' : '');
+  }
+  function openPlace() {
+    placeDraw(); show('hbPlace');
+    ask({ kind: 'stocknow', product: P.id }, null, function (err, d) { if (!err && d) { LASTSTK = d; if (cur === 'hbPlace') placeDraw(); } });
+  }
+  $('hbPlaceBtns').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-pl]'); if (!b) return;
+    var pl = b.getAttribute('data-pl'), x = (LASTSTK || {})[pl], n = S.qty + S.gift;
+    var go = function () { S.place = pl; if (S.editId) { backToEdit(); return; } afterPlace(); };
+    if (!S.editId && x && n > x.left) {
+      szPopup_(PLACE_TX[pl] + 'は残り' + x.left + U + 'です。\nこのまま登録すると残りがマイナスになります。この在庫でよろしいでしょうか？😊',
+        { cancel: true, icon: '📦', yesLabel: 'この在庫にする', onYes: go });
+      return;
+    }
+    go();
   });
   var PAYS = { TW: ['LinePay', '街口', '現金', '振込'], JP: ['現金', '振込'] };
   function openPay() {
@@ -514,6 +542,7 @@ function hanbaiScript_(C) {
     var rows = [['販売', S.country === 'JP' ? '🇯🇵 日本' : '🇹🇼 台湾'], ['販売日', jpDate(S.date)],
       ['お客様', (S.country === 'JP' && !S.editId ? (S.kind === 'new' ? '【新規】' : '【🔁' + ((S.prevN || 0) + 1) + '回 計' + ((S.prevQ || 0) + S.qty) + U + '】') : '') + custText()],
       ['販売' + UN, S.qty + ' ' + U], ['プレゼント', S.gift ? S.gift + ' ' + U : 'なし']];
+    if (S.country === 'JP') rows.push(['使った在庫', PLACE_TX[S.place] || '']);
     if (S.qty === 0) rows.push(['お支払い', 'なし（プレゼントだけ）']);
     else rows.push(['販売金額', yen(S.amount) + ' ' + unit()], ['支払方法', S.pay]);
     rows.push(['備考', S.note || '（なし）']);
@@ -548,7 +577,8 @@ function hanbaiScript_(C) {
     if (sending) return;
     if (S.editId) {
       sending = true; $('hbSend').disabled = true; $('hbSt').textContent = '修正しています…';
-      ask({ kind: 'edit', product: P.id, rid: S.editId, qty: S.qty, gift: S.gift, amount: S.qty ? S.amount : 0, pay: S.pay, note: S.note, staff: who() },
+      ask({ kind: 'edit', product: P.id, rid: S.editId, qty: S.qty, gift: S.gift, amount: S.qty ? S.amount : 0, pay: S.pay, note: S.note, staff: who(),
+            place: S.country === 'JP' ? S.place : '' },
         '修正しています', function (err, d) {
           sending = false; $('hbSend').disabled = false; $('hbSt').textContent = '';
           if (err || !d || !d.ok) { popup('修正できませんでした：' + (err || (d && d.reason) || '不明')); return; }
@@ -558,7 +588,8 @@ function hanbaiScript_(C) {
     }
     sending = true; $('hbSend').disabled = true; $('hbSt').textContent = '登録しています…';
     ask({ kind: 'save', product: P.id, country: S.country, date: S.date, cust_kind: S.kind, sei: S.sei, mei: S.mei, yomi: S.yomi,
-          fnum: S.fnum, name: S.name, qty: S.qty, gift: S.gift, pay: S.pay, amount: S.amount, note: S.note, staff: who(), at: stamp(new Date()) },
+          fnum: S.fnum, name: S.name, qty: S.qty, gift: S.gift, pay: S.pay, amount: S.amount, note: S.note, staff: who(), at: stamp(new Date()),
+          place: S.country === 'JP' ? S.place : '' },
       '登録しています', function (err, d) {
         sending = false; $('hbSend').disabled = false; $('hbSt').textContent = '';
         if (err || !d || !d.ok) { popup('登録できませんでした：' + (err || (d && d.reason) || '不明')); return; }
@@ -624,7 +655,8 @@ function hanbaiScript_(C) {
     if (LC === 'JP') { S.sei = r[2] || ''; S.mei = ''; }
     S.qty = r[3]; S.qtySet = true; S.gift = r[7]; S.giftSet = true; S.amount = r[3] ? r[4] : ''; S.pay = r[10] || ''; S.note = r[5] || '';
     S.staffWas = r[6] || ''; S.seller = S.staffWas;
-    S.orig = { date: S.date, qty: S.qty, gift: S.gift, amount: S.amount, pay: S.pay, note: S.note, seller: S.seller };
+    S.place = LC === 'JP' ? (r[14] || 'home') : '';   
+    S.orig = { date: S.date, qty: S.qty, gift: S.gift, amount: S.amount, pay: S.pay, note: S.note, seller: S.seller, place: S.place };
     S.origCust = custText(); S.origKind = S.kind;
     EH = hist.concat([cur]);
     drawEdit(); show('hbEdit');
@@ -636,10 +668,11 @@ function hanbaiScript_(C) {
     if (k === 'gift') return v ? v + ' ' + U : 'なし';
     if (k === 'amount') return v === '' ? '' : yen(v) + ' ' + unit();
     if (k === 'note') return v || '（なし）';
+    if (k === 'place') return PLACE_TX[v] || '';
     return v || '';
   }
   function editChanged() {
-    var o = S.orig || {}, ks = ['date', 'qty', 'gift', 'amount', 'pay', 'note', 'seller'];
+    var o = S.orig || {}, ks = ['date', 'qty', 'gift', 'amount', 'pay', 'note', 'seller', 'place'];
     for (var i = 0; i < ks.length; i++) if (String(S[ks[i]]) !== String(o[ks[i]])) return true;
     return custChanged();
   }
@@ -650,6 +683,7 @@ function hanbaiScript_(C) {
     if (S.kind !== 'shopee' && S.pay === '蝦皮') S.pay = '';   
     var o = S.orig || {}, rows = [['お客様', '', 'cust'], ['担当', '', 'seller'], ['販売日', '', 'date'],
       ['販売' + UN, '', 'qty'], ['プレゼント', '', 'gift']];
+    if (S.country === 'JP') rows.push(['使った在庫', '', 'place']);
     if (S.qty > 0) { rows.push(['販売金額', '', 'amount']); if (S.kind !== 'shopee') rows.push(['支払方法', '', 'pay']); }
     rows.push(['備考', '', 'note']);
     var h = '';
@@ -679,6 +713,7 @@ function hanbaiScript_(C) {
     else if (f === 'date') openDate();
     else if (f === 'qty') QTY.open();
     else if (f === 'gift') GIFT.open();
+    else if (f === 'place') openPlace();
     else if (f === 'amount') openAmt();
     else if (f === 'pay') openPay();
     else if (f === 'note') { $('hbNoteIn').value = S.note || ''; show('hbNote'); }
@@ -691,7 +726,7 @@ function hanbaiScript_(C) {
     if (S.qty > 0 && S.kind !== 'shopee' && !S.pay) { popup('支払方法を選択してください😊'); openPay(); return; }
     sending = true; $('hbEditSt').textContent = '修正しています…';
     var f = { kind: 'edit', product: P.id, rid: S.editId, date: S.date, qty: S.qty, gift: S.gift, amount: S.qty ? S.amount : 0,
-          pay: S.pay, note: S.note, staff: who(), seller: S.seller };
+          pay: S.pay, note: S.note, staff: who(), seller: S.seller, place: S.country === 'JP' ? S.place : '' };
     if (custChanged()) { f.cust_change = 1; f.cust_kind = S.kind; f.fnum = S.fnum; f.name = S.name; f.sei = S.sei; f.mei = S.mei; f.yomi = S.yomi; }
     ask(f,
       '修正しています', function (err, d) {
@@ -921,6 +956,13 @@ function renderHanbaiPage_(base, staff, dev, product) {
       '</div>' +
       count('hbQty', P.qtyIcon, '販売' + P.unitName, '') +
       count('hbGift', '🎁', 'プレゼントの有無', '無料であげた' + P.unitName + 'を<br>選択してください😊') +
+      '<div id="hbPlace" style="display:none">' + inBack + head('📦', '使った在庫') + sum +
+        '<div class="hbbighint">どちらの在庫から<br>出しましたか？😊</div>' +
+        '<div class="hbplace" id="hbPlaceBtns">' +
+          '<button type="button" class="hbbig" data-pl="home"><span class="i">🍅</span><span>Tomato自宅の在庫<small class="hbsub" id="hbPlHome"></small></span></button>' +
+          '<button type="button" class="hbbig" data-pl="shop"><span class="i">🏪</span><span>お店の在庫<small class="hbsub" id="hbPlShop"></small></span></button>' +
+        '</div>' +
+      '</div>' +
       '<div id="hbPay" style="display:none">' + inBack + head('💳', '支払方法') + sum +
         '<div class="hbpay" id="hbPayBtns"></div>' +
       '</div>' +

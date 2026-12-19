@@ -111,4 +111,5 @@ var HANBAICSS_ =
   '.hbtbl .l{text-align:left;}.hbtbl .c{text-align:center;}.hbtbl .r{text-align:right;white-space:nowrap;}' +
   '.hbtbl td.d{white-space:nowrap;}' +
   '.hbtbl .nt{font-size:12px;color:#475569;font-weight:600;}' +
-  '.hbempty{color:#eaf6fb;font-weight:800;font-size:18px;text-align:center;margin:20px 0;}';
+  '.hbempty{color:#eaf6fb;font-weight:800;font-size:18px;text-align:center;margin:20px 0;}' +
+  '.hbplace .hbbig.on{background:#16a34a;color:#fff;}.hbplace .hbbig.on .hbsub{color:#dcfce7;}';
