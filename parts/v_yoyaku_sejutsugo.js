@@ -634,7 +634,10 @@ function renderAfterTreatmentPage_(base, staff, dev, who, mode) {
       'var names=(nx?"「☆次回のご予約」":"")+ks.map(function(k){return "「"+LNNAME[k]+"」";}).join("");' +
       'szPopup_((nm||"このお客様")+"へ"+names+"の施術後フォローLINE文を送りますか？😊"+' +
         '(YDM?"\\n\\n昨日（"+ydMD(ydYesterday()).replace(/（.*$/,"")+"）のご来店として、「昨日は」の文で送ります。":""),' +
-        '{cancel:true,icon:"",yesLabel:"送る",onYes:function(){lnSend(ks,nx);}});}' +
+        '{cancel:true,icon:"",yesLabel:"送る",onYes:function(){lnSend(ks,nx);},onNo:function(){lnGoodsOnly();}});}' +
+    'function lnGoodsOnly(){if(!goodsAns()||(CUST&&CUST.dummy))return;' +
+      'jsonp({action:"submit",key:KEY,op:"sgline_send",who:idn.who,role:idn.role,device:idn.device,' +
+        'fields:JSON.stringify({event:CUST.id||"",title:CUST.title||"",kinds:"",goods:goodsAns(),who:idn.who||WHO||"",next:""})},function(){});}' +
     'function lnFail(m){lsending=false;szOvHide_();szPopup_(m||"エラーが発生しました。りゅうさんに連絡しました。");}' +
     'function lnSend(k,nx){if(lsending)return;lsending=true;' +
       'szOvShow_(szBusyHtml_("LINEを送る準備をしています","準備が終わったら自動で切り替わりますので、少し待っててくださいね🥺"),"#2C7A99");var n=0;' +

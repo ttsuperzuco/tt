@@ -8743,7 +8743,12 @@ function renderAfterTreatmentPage_(base, staff, dev, who, mode) {
       'var names=(nx?"「☆次回のご予約」":"")+ks.map(function(k){return "「"+LNNAME[k]+"」";}).join("");' +
       'szPopup_((nm||"このお客様")+"へ"+names+"の施術後フォローLINE文を送りますか？😊"+' +
         '(YDM?"\\n\\n昨日（"+ydMD(ydYesterday()).replace(/（.*$/,"")+"）のご来店として、「昨日は」の文で送ります。":""),' +
-        '{cancel:true,icon:"",yesLabel:"送る",onYes:function(){lnSend(ks,nx);}});}' +
+        '{cancel:true,icon:"",yesLabel:"送る",onYes:function(){lnSend(ks,nx);},onNo:function(){lnGoodsOnly();}});}' +
+    /* ★2026-12-19 まるちゃん「①推奨」＝施術後のLINEの小窓で「キャンセル」を押しても、ホホバ・グミ茶の答えだけは事務所PCへ記録する
+       （YESなら使い方は別の1通で送られ、發票なしに無ければ21:30にまるちゃんへ知らせる）。画面はそのまま（裏で送るだけ）。 */
+    'function lnGoodsOnly(){if(!goodsAns()||(CUST&&CUST.dummy))return;' +
+      'jsonp({action:"submit",key:KEY,op:"sgline_send",who:idn.who,role:idn.role,device:idn.device,' +
+        'fields:JSON.stringify({event:CUST.id||"",title:CUST.title||"",kinds:"",goods:goodsAns(),who:idn.who||WHO||"",next:""})},function(){});}' +
     'function lnFail(m){lsending=false;szOvHide_();szPopup_(m||"エラーが発生しました。りゅうさんに連絡しました。");}' +
     'function lnSend(k,nx){if(lsending)return;lsending=true;' +
       /* ★2026-10-31 まるちゃん「タイムツリーへの書き込みになってる」＝予定表には書かないので、説明をLINE向けにする。 */
