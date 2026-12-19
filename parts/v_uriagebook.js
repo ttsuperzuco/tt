@@ -364,6 +364,7 @@ function uriageBookScript_(C) {
       if (!O.length) o += '<tr><td colspan="4" class="ubnone">まだ行がありません</td></tr>';
       for (var q9 = 0; q9 < O.length; q9++) {
         var y9 = O[q9], sp9 = ubSplitLabel_(y9.label);
+        if (y9.amount == null && y9.transfer == null && /^\s*(作廢|做廢|作廃)/.test(y9.label || '')) continue;
         if (!y9._del && (y9.amount != null || y9.transfer != null)) on++;
         var tr9 = y9.amount == null && y9.transfer != null;
         o += '<tr class="r' + (y9._pend ? ' pend' : '') + (y9._del ? ' del' : '') + (y9.amount == null && !tr9 ? ' vd' : '') + '" data-q="' + q9 + '">' +

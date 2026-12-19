@@ -13150,6 +13150,8 @@ function uriageBookScript_(C) {
       if (!O.length) o += '<tr><td colspan="4" class="ubnone">まだ行がありません</td></tr>';
       for (var q9 = 0; q9 < O.length; q9++) {
         var y9 = O[q9], sp9 = ubSplitLabel_(y9.label);
+        // ★2026-12-19 まるちゃん「隠して」：金額の無い「作廢HT-…」のメモの行は売上ではないので出さない（売上表のメモは消さない）
+        if (y9.amount == null && y9.transfer == null && /^\s*(作廢|做廢|作廃)/.test(y9.label || '')) continue;
         if (!y9._del && (y9.amount != null || y9.transfer != null)) on++;
         // ★2026-12-17 まるちゃん「1・2やる」＝振込は売上帳簿の金額の1つ右の欄にある（レジの現金に足さないため）。
         //   画面では「振込 50,000」と出す（薄い字にしない）。合計は売上帳簿の合計のまま＝現金の分だけ。
