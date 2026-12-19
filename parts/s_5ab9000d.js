@@ -742,6 +742,18 @@ function hanbaiScript_(C) {
     drawList();
   }
   function drawList() {
+    var a = LCACHE[LM];
+    if (a && (!FULL || a.staff_view) && P.jp) {
+      LC = 'TW'; var h1 = drawOneList(true);
+      LC = 'JP'; var h2 = drawOneList(true);
+      LC = 'TW';
+      var cap = function (t) { return '<div class="hbq" style="margin:14px 0 6px;font-size:20px;text-align:left">' + t + '</div>'; };
+      $('hbListBody').innerHTML = cap('🇹🇼 台湾（元）') + h1 + cap('🇯🇵 日本（円）') + h2;
+      return;
+    }
+    drawOneList();
+  }
+  function drawOneList(ret) {
     var SV = !FULL || !!(LCACHE[LM] && LCACHE[LM].staff_view);   
     $('hbListSeg').style.display = (P.jp && !SV) ? '' : 'none';
     $('hbSpanSeg').style.display = SV ? 'none' : '';
@@ -809,7 +821,7 @@ function hanbaiScript_(C) {
         var j = shown[k], r = d.rows[j], dp = String(r[0]).split('-');
         while (li < losses.length && String(losses[li][0]) >= String(r[0])) { h += lossRow(losses[li], li); li++; }
         var dTxt = !isAll ? (+dp[2]) + '日' : (dp[0] !== thisY ? dp[0].slice(2) + '/' : '') + (+dp[1]) + '/' + (+dp[2]);
-        h += '<tr data-i="' + j + '"' + (r[11] === 'shopee' ? ' class="sp"' : ' class="sh"') + '><td class="l d">' + dTxt + '</td><td class="l one"><span class="nm">' + esc(r[2] || '') + '</span>' +
+        h += '<tr data-c="' + LC + '" data-i="' + j + '"' + (r[11] === 'shopee' ? ' class="sp"' : ' class="sh"') + '><td class="l d">' + dTxt + '</td><td class="l one"><span class="nm">' + esc(r[2] || '') + '</span>' +
           (r[1] ? ' <small class="nm">' + esc(r[1]) + '</small>' : (r[11] === 'shopee' ? ' <small class="sp nm">蝦皮</small>' : (r[11] === 'outside' ? ' <small class="ot nm">当店客以外</small>' : ''))) + (markOf(r[6]) ? ' ' + markOf(r[6]) : '') +
           (r[8] > 1 ? ' <span class="rp nm">🔁' + r[8] + '回計' + r[9] + U + '</span>' : '') +
           (r[5] ? ' <span class="nt">📝' + esc(r[5]) + '</span>' : '') + '</td>' +
@@ -821,6 +833,7 @@ function hanbaiScript_(C) {
       h += '</tbody></table></div>';
       if (d.cut) h += '<div class="hbempty" style="font-size:14px">※件数が多いため、新しい順に表示できる分だけ表示しています' + (SV ? '' : '（合計は全件分です）') + '</div>';
     }
+    if (ret) return h;
     $('hbListBody').innerHTML = h;
   }
   $('hbListBody').addEventListener('click', function (e) {
@@ -838,6 +851,7 @@ function hanbaiScript_(C) {
       return;
     }
     var tr = e.target.closest('tr[data-i]'); if (!tr) return;
+    if (tr.getAttribute('data-c')) LC = tr.getAttribute('data-c');   
     var all = LCACHE[LM], d = all && all[LC], r = d && d.rows[parseInt(tr.getAttribute('data-i'), 10)]; if (!r) return;
     if (e.target.closest('.hbedit')) { startEdit(r); return; }
     if (e.target.closest('.hbdel')) { startDel(r); return; }
