@@ -16366,18 +16366,29 @@ function hanbaiScript_(C) {
   }
   // ★2026-12-18 まるちゃん「トップ画面のタイトルの下に今の在庫数を出す（ホホバも）」
   //   ＝お店の在庫の残りと🍅自宅の在庫。トップ画面を出すたびに黙って読み直す（販売・在庫調整のあとも最新）。
-  var MSTK_BUSY = false, LASTSTK = null;
+  // ★2026-12-20 まるちゃん「在庫の欄がしばらくたってでるからスタッフがみつけられない　開いた瞬間でるようにして」
+  //   ＝前は返事が来るまで欄ごと隠していた（返事までパソコンへの問い合わせで数秒）。
+  //   いまは開いた瞬間に、この端末が前に読んだ数（品物ごとに保存）を出し、裏で読み直して違えば描き直す。
+  //   この端末で一度も読んだ事が無い時も、欄は最初から出して「確認しています」と出す（あとから欄が増えない）。
+  var MSTK_BUSY = false, LASTSTK = null, MSTK_LS = 'hbStk_' + P.id;
+  function drawStock(d) {
+    var el = $('hbMenuStock'); if (!el) return;
+    if (!d) { el.innerHTML = '🏪 お店の在庫　<small>確認しています…</small>'; el.style.display = ''; return; }
+    var sh = d.shop, hm = d.home;
+    el.innerHTML = (sh ? '🏪 お店の在庫　<b>' + sh.left + '</b>' + U : '🏪 お店の在庫は、まだ数えていません') +
+      (hm ? '<small>🍅 自宅の在庫　' + hm.left + U + '</small>' : '');
+    el.style.display = '';
+  }
   function menuStock() {
+    if (!LASTSTK) { try { LASTSTK = JSON.parse(localStorage.getItem(MSTK_LS) || 'null'); } catch (e) { LASTSTK = null; } }
+    drawStock(LASTSTK);
     if (MSTK_BUSY) return; MSTK_BUSY = true;
     ask({ kind: 'stocknow', product: P.id }, null, function (err, d) {
       MSTK_BUSY = false;
-      var el = $('hbMenuStock'); if (!el) return;
-      if (err || !d) { el.style.display = 'none'; return; }
-      var sh = d.shop, hm = d.home;
-      LASTSTK = d;
-      el.innerHTML = (sh ? '🏪 お店の在庫　<b>' + sh.left + '</b>' + U : '🏪 お店の在庫は、まだ数えていません') +
-        (hm ? '<small>🍅 自宅の在庫　' + hm.left + U + '</small>' : '');
-      el.style.display = '';
+      if (err || !d) { if (!LASTSTK) { var el = $('hbMenuStock'); if (el) el.style.display = 'none'; } return; }
+      LASTSTK = { shop: d.shop || null, home: d.home || null };
+      try { localStorage.setItem(MSTK_LS, JSON.stringify(LASTSTK)); } catch (e) {}
+      drawStock(LASTSTK);
     });
   }
   function back() {

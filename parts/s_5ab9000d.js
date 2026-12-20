@@ -25,18 +25,25 @@ function hanbaiScript_(C) {
     if (id === 'hbMenu') menuStock();
     window.scrollTo(0, 0);
   }
-  var MSTK_BUSY = false, LASTSTK = null;
+  var MSTK_BUSY = false, LASTSTK = null, MSTK_LS = 'hbStk_' + P.id;
+  function drawStock(d) {
+    var el = $('hbMenuStock'); if (!el) return;
+    if (!d) { el.innerHTML = '🏪 お店の在庫　<small>確認しています…</small>'; el.style.display = ''; return; }
+    var sh = d.shop, hm = d.home;
+    el.innerHTML = (sh ? '🏪 お店の在庫　<b>' + sh.left + '</b>' + U : '🏪 お店の在庫は、まだ数えていません') +
+      (hm ? '<small>🍅 自宅の在庫　' + hm.left + U + '</small>' : '');
+    el.style.display = '';
+  }
   function menuStock() {
+    if (!LASTSTK) { try { LASTSTK = JSON.parse(localStorage.getItem(MSTK_LS) || 'null'); } catch (e) { LASTSTK = null; } }
+    drawStock(LASTSTK);
     if (MSTK_BUSY) return; MSTK_BUSY = true;
     ask({ kind: 'stocknow', product: P.id }, null, function (err, d) {
       MSTK_BUSY = false;
-      var el = $('hbMenuStock'); if (!el) return;
-      if (err || !d) { el.style.display = 'none'; return; }
-      var sh = d.shop, hm = d.home;
-      LASTSTK = d;
-      el.innerHTML = (sh ? '🏪 お店の在庫　<b>' + sh.left + '</b>' + U : '🏪 お店の在庫は、まだ数えていません') +
-        (hm ? '<small>🍅 自宅の在庫　' + hm.left + U + '</small>' : '');
-      el.style.display = '';
+      if (err || !d) { if (!LASTSTK) { var el = $('hbMenuStock'); if (el) el.style.display = 'none'; } return; }
+      LASTSTK = { shop: d.shop || null, home: d.home || null };
+      try { localStorage.setItem(MSTK_LS, JSON.stringify(LASTSTK)); } catch (e) {}
+      drawStock(LASTSTK);
     });
   }
   function back() {
