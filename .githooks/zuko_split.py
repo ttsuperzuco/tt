@@ -357,7 +357,7 @@ def build(S: Source = None):
     allnames = [x for u in units for x in u[0]]
     if len(set(allnames)) != len(allnames):
         dup = sorted({x for x in allnames if allnames.count(x) > 1})
-        raise ValueError("同じ名前の部品が2つあります：" + "、".join(dup[:10]))
+        raise ValueError("同じ名前のモジュールが2つあります：" + "、".join(dup[:10]))
     nameset = set(allnames)
     unit_of = {x: i for i, u in enumerate(units) for x in u[0]}
 
@@ -546,7 +546,7 @@ def main() -> int:
     html = S.read_text("index.html")
     pat = re.escape(BEGIN) + r".*?" + re.escape(END)
     if BEGIN not in html or END not in html:
-        print("！入口(index.html)に部品の一覧を書く所（" + BEGIN + "）がありません。", file=sys.stderr)
+        print("！入口(index.html)に分割ファイルの一覧を書く所（" + BEGIN + "）がありません。", file=sys.stderr)
         return 1
     new_html = re.sub(pat, lambda m: render_block(info), html, flags=re.S)
 
@@ -560,7 +560,7 @@ def main() -> int:
     html_diff = not same(new_html, html)
     if check:
         if diff or gone or html_diff:
-            print("！部品が本体(code.js)と合っていません：" +
+            print("！分割ファイルが本体(code.js)と合っていません：" +
                   "、".join((diff + gone)[:8] + (["入口の一覧"] if html_diff else [])), file=sys.stderr)
             return 1
         return 0
@@ -594,7 +594,7 @@ def main() -> int:
     if files:
         core = sizes.get("core.js", 0)
         print(f"本体を画面ごとに分け直しました：ホームで読む量 {core // 1024}KB（本体全部 {full_size // 1024}KB）・"
-              f"作り直した部品 {len(wdiff)}・消した部品 {len(wgone)}")
+              f"作り直した分割ファイル {len(wdiff)}・消した分割ファイル {len(wgone)}")
     return 2
 
 
