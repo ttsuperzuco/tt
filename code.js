@@ -215,7 +215,7 @@ function doGet(e) {
     title = 'スタッフごと表示一覧';                               // ★2026-11-14 りゅうだけ（開発版）＝だれにどのボタンを出しているかの表と、出す／出さないの切り替え
     html = renderPermListPage_(base, staff, dev);
   } else if (view === 'foldertest') {
-    title = 'フォルダの試し';                                   // ★2026-11-13 スタッフ画面のボタンをフォルダにまとめる案を試す（純JS・開発者だけ）
+    title = 'フォルダのテスト';                                   // ★2026-11-13 スタッフ画面のボタンをフォルダにまとめる案を試す（純JS・開発者だけ）
     html = renderFolderTestPage_(base, staff, dev);
   } else if (view === 'facebook') {
     title = 'フェイズコブック';                                       // ★お店のFacebookページを本物そっくりに見せる（純JS・中身は受付係 op=facebook）
@@ -3371,7 +3371,7 @@ function renderFolderTestPage_(base, staff, dev) {
   var home = (base || '') + '?view=home' + roleSfx_(staff, dev);
   return '<style>' + HOMECSS_ + '</style><div class="home hsort">' +
     '<div class="hhead"><img class="bmark" src="https://ttsuperzuco.github.io/tt/icons/icon-180.png" alt=""><span class="bname">TTスーパーズコ</span></div>' +
-    '<div class="hsub">フォルダの試し（このスマホの中だけで変わります）</div>' +
+    '<div class="hsub">フォルダのテスト（このスマホの中だけで変わります）</div>' +
     '<div class="group" id="group-ftest"><div class="backbar"><button type="button" class="backbtn">← 戻る</button>' +
     '<span class="hreset"><button type="button" class="hresetbtn">↺ 初期の並びに戻す</button></span></div>' +
     '<div class="grouptitle"><span>💼 スタッフ画面</span></div><div class="tiles hfold">' + tiles + '</div></div></div>' +
@@ -3389,7 +3389,7 @@ function folderTestExtra_(home) {
     ev.preventDefault();
     var t = document.getElementById('ftToast');
     if (!t) { t = document.createElement('div'); t.id = 'ftToast'; t.className = 'fttoast'; document.body.appendChild(t); }
-    t.textContent = '試しの画面なので、ボタンの先は開きません😊'; t.style.display = 'block';
+    t.textContent = 'テストの画面なので、ボタンの先は開きません😊'; t.style.display = 'block';
     clearTimeout(tm); tm = setTimeout(function () { t.style.display = 'none'; }, 2200);
   });
   var bk = g.querySelector('.backbtn');
@@ -7208,7 +7208,7 @@ function renderBroadcastPage_(base, staff, dev) {
   'function bindList(){' +
   'var a=document.getElementById("bcallcx");' +
   'if(a)a.onclick=function(){szPopup_("配信待ちを全部取り消しますか？😊\\n"+' +
-  '"（内容は控えに残るため、後で元に戻せます）",{cancel:true,onYes:function(){' +
+  '"（内容はバックアップに残るため、後で元に戻せます）",{cancel:true,onYes:function(){' +
   'a.disabled=true;status("取り消しています…");' +
   'ask("bc_cancel_all",{},function(d){status(d.note||"取り消しました。",!d.ok);' +
   'LBATCH=((d.batch&&d.batch.n)||0);postsOf(d,drawList);},' +
@@ -8183,7 +8183,7 @@ function renderAfterTreatmentPage_(base, staff, dev, who, mode) {
       'var hm=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);' +
       'var nm=(typeof SG!=="undefined"&&SG.markOfWho(TESTWHO))?' +
         '(SG.markOfWho(TESTWHO)+SG.nameOfMark(SG.markOfWho(TESTWHO))):TESTWHO;' +
-      'var t="お試し中：";' +
+      'var t="テスト中：";' +
       'if(TESTMS)t+="いまは "+(d.getMonth()+1)+"月"+d.getDate()+"日 "+hm+" として動かしています";' +
       'if(TESTMS&&TESTWHO)t+="／";' +
       'if(TESTWHO)t+=nm+"のスマホとして動かしています";' +
@@ -8553,7 +8553,7 @@ function renderAfterTreatmentPage_(base, staff, dev, who, mode) {
         'setTimeout(poll,1200);});}' +
     'function rcpDone(la,dummy){sending=false;$("sgmgo").disabled=false;$("sgkgo").disabled=false;RB2=null;' +
       'szOvShow_(szDoneHtml_("確認の内容を送りました"+(la?"<div style=\\"font-size:22px;font-weight:700;line-height:1.6;margin-top:12px;color:#ecfdf5;\\">サンキューLINEを"+la+"に自動送信します</div>":"")+' +
-        '(dummy?"<div style=\\"font-size:16px;line-height:1.6;margin-top:10px;color:#ecfdf5;\\">（ダミーの試し：タイムツリーには書いていません・LINEも送りません）</div>":""),"TOP画面に戻る"),"#16a34a");' +
+        '(dummy?"<div style=\\"font-size:16px;line-height:1.6;margin-top:10px;color:#ecfdf5;\\">（ダミーのテスト：タイムツリーには書いていません・LINEも送りません）</div>":""),"TOP画面に戻る"),"#16a34a");' +
       'var bb=document.getElementById("szDoneBack");if(bb)bb.addEventListener("click",function(){szOvHide_();var ta=document.querySelector("#sgtopbar a");if(ta){ta.click();}else{goPick();}});}' +
     'function rcpAnswers(){if(!RB2)return;sending=true;' +
       'if(RB2.dummy){rcpDone("",1);return;}' +
@@ -8636,7 +8636,7 @@ function renderAfterTreatmentPage_(base, staff, dev, who, mode) {
       'if(CUST&&CUST.dummy){var dn=new Date(Date.now()+15*60000),dla=dn.getHours()+":"+("0"+dn.getMinutes()).slice(-2);' +
         'szOvShow_(szDoneHtml_("次回の予約を登録しました"+"<div style=\\"font-size:22px;font-weight:700;line-height:1.6;margin-top:12px;color:#ecfdf5;\\">サンキューLINEを"+dla+"に自動送信します</div>"+' +
           '"<div style=\\"font-size:16px;line-height:1.7;margin-top:12px;color:#ecfdf5;text-align:left;\\">【選んだ答え】<br>"+dummyAnswers()+"</div>"+' +
-          '"<div style=\\"font-size:16px;line-height:1.6;margin-top:10px;color:#ecfdf5;\\">（ダミーの試し：タイムツリーには書いていません・LINEも送りません）</div>","TOP画面に戻る"),"#16a34a");' +
+          '"<div style=\\"font-size:16px;line-height:1.6;margin-top:10px;color:#ecfdf5;\\">（ダミーのテスト：タイムツリーには書いていません・LINEも送りません）</div>","TOP画面に戻る"),"#16a34a");' +
         'var db=document.getElementById("szDoneBack");' +
         'if(db)db.addEventListener("click",function(){szOvHide_();var ta=document.querySelector("#sgtopbar a");if(ta){ta.click();}else{goPick();}});return;}' +
       'sending=true;mpolls=0;$("sgmgo").disabled=true;$("sgkgo").disabled=true;' +
@@ -21975,7 +21975,7 @@ function instaScript_(C) {
   //   スタッフは「本番」にしても見た目が本番になるだけで、書き込みはいつも承認待ち。
   var DRAFT = true, APVL = {};
   var APV_MSG = '承認待ちにしました😊\n社長・開発が承認すると本番に出ます。\n上の「下書き」で、出た時の見た目を確認できます。';
-  var APV_MSG_ADMIN = '下書きに保存しました。\n本番に出す時は、札を押して「承認」を押してください😊\nすぐ本番に出したい時は、上の「本番」に切り替えてから操作してください😊';
+  var APV_MSG_ADMIN = '下書きに保存しました。\n本番に出す時は、ラベルを押して「承認」を押してください😊\nすぐ本番に出したい時は、上の「本番」に切り替えてから操作してください😊';
   function apvWrap(fields, op, done) {
     op = op || 'insta';
     if ((ISADMIN && !DRAFT) || !fields || !APV_W[op] || APV_W[op].indexOf(String(fields.kind || '')) < 0) return null;
@@ -22563,12 +22563,12 @@ function instaScript_(C) {
         '<div style="display:flex;gap:6px"><input id="igcMusQ" placeholder="曲名・歌手名で探す（空ならおすすめ）" style="flex:1;border:1px solid #dbdbdb;border-radius:8px;padding:7px 10px;font:inherit">' +
         '<button type="button" id="igcMusGo" style="border:0;background:#efefef;border-radius:8px;padding:7px 12px;font:inherit;font-weight:700;cursor:pointer">曲を選ぶ</button></div>' +
         '<div style="font-size:12px;color:#737373;margin-top:4px">説明文・親しい友達・リンク・音楽・スタンプは、インスタのアプリで作成して上げます（3〜5分かかります）。写真・動画のどちらにも付けられます。</div>' +
-        (window.__SZ_ROLE_ === '開発' ? '<label style="font-size:12px;color:#737373"><input type="checkbox" id="igcDry"> 開発：試しだけ（上げる直前まで作って破棄する）</label>' : '') + '</div>' : '') +
+        (window.__SZ_ROLE_ === '開発' ? '<label style="font-size:12px;color:#737373"><input type="checkbox" id="igcDry"> 開発：テストだけ（上げる直前まで作って破棄する）</label>' : '') + '</div>' : '') +
       (kind === 'reel' ? '<div class="igcq"><div class="t">音楽</div><div id="igcMus" style="margin:4px 0"></div>' +
         '<div style="display:flex;gap:6px"><input id="igcMusQ" placeholder="曲名・歌手名で探す（空ならおすすめ）" style="flex:1;border:1px solid #dbdbdb;border-radius:8px;padding:7px 10px;font:inherit">' +
         '<button type="button" id="igcMusGo" style="border:0;background:#efefef;border-radius:8px;padding:7px 12px;font:inherit;font-weight:700;cursor:pointer">曲を選ぶ</button></div>' +
         '<div style="font-size:12px;color:#737373;margin-top:4px">音楽を付けると、インスタのアプリで作成して上げます（3〜5分かかります）。お店のアカウントは、インスタがお店で使ってよいと決めた曲だけ選べます。</div>' +
-        (window.__SZ_ROLE_ === '開発' ? '<label style="font-size:12px;color:#737373"><input type="checkbox" id="igcDry"> 開発：試しだけ（上げる直前まで作って破棄する）</label>' : '') + '</div>' : '') +
+        (window.__SZ_ROLE_ === '開発' ? '<label style="font-size:12px;color:#737373"><input type="checkbox" id="igcDry"> 開発：テストだけ（上げる直前まで作って破棄する）</label>' : '') + '</div>' : '') +
       (kind === 'story' ? '' : '<textarea class="igccap" id="igcCap" placeholder="キャプションを入力…"></textarea><div class="igccnt" id="igcCnt">0 / ' + MAXCAP + '</div>' +
         '<div class="igcq"><div class="t">「いいね！」数を他の人に非表示にしますか？😊</div><div class="seg">' +
         '<button type="button" data-h="1">非表示にする（おすすめ）</button><button type="button" data-h="0">そのまま表示する</button></div></div>' +
@@ -22741,7 +22741,7 @@ function instaScript_(C) {
       '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:4px 12px">' +
       '<button type="button" data-st="text" style="border:0;background:#efefef;border-radius:18px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer">Aa 文字</button>' +
       '<button type="button" data-st="emoji" style="border:0;background:#efefef;border-radius:18px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer">😊 スタンプ</button>' +
-      '<button type="button" data-st="label" style="border:0;background:#efefef;border-radius:18px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer">🏷️ 文字の札</button>' +
+      '<button type="button" data-st="label" style="border:0;background:#efefef;border-radius:18px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer">🏷️ 文字のラベル</button>' +
       '<button type="button" data-st="bg" style="border:0;background:#efefef;border-radius:18px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer">🎨 背景の色</button></div>' +
       '<div id="igseSel" style="display:none;gap:8px;justify-content:center;padding:6px 12px">' +
       '<button type="button" data-ss="up" style="border:0;background:#efefef;border-radius:18px;padding:7px 14px;font:inherit;cursor:pointer">大きく</button>' +
@@ -22828,7 +22828,7 @@ function instaScript_(C) {
         if (k === 'text') textPanel(null);
         if (k === 'emoji') panel('<div style="display:flex;flex-wrap:wrap;gap:6px;font-size:28px">' + ST_EMOJI.map(function (x) { return '<button type="button" data-em="' + x + '" style="border:0;background:none;font-size:30px;cursor:pointer">' + x + '</button>'; }).join('') + '</div>');
         if (k === 'label') panel('<div style="display:flex;flex-wrap:wrap;gap:6px">' + ST_LABELS.map(function (x) { return '<button type="button" data-lb="' + esc(x) + '" style="border:0;background:#ff3040;color:#fff;border-radius:8px;padding:6px 10px;font:inherit;font-weight:700;cursor:pointer">' + esc(x) + '</button>'; }).join('') +
-          '</div><div style="display:flex;gap:6px;margin-top:8px">' + ST_COLORS.map(function (c) { return '<button type="button" data-lc="' + c + '" style="width:26px;height:26px;border-radius:50%;border:1px solid #ccc;background:' + c + ';cursor:pointer"></button>'; }).join('') + '<span style="font-size:12px;color:#737373;align-self:center">選んだ札の色</span></div>');
+          '</div><div style="display:flex;gap:6px;margin-top:8px">' + ST_COLORS.map(function (c) { return '<button type="button" data-lc="' + c + '" style="width:26px;height:26px;border-radius:50%;border:1px solid #ccc;background:' + c + ';cursor:pointer"></button>'; }).join('') + '<span style="font-size:12px;color:#737373;align-self:center">選んだラベルの色</span></div>');
         if (k === 'bg') panel('<div style="display:flex;gap:6px">' + ['#111111', '#ffffff', '#f3ede6', '#ffd6e7', '#d6ecf3', '#2c7a99', '#ff3040'].map(function (c) { return '<button type="button" data-bgc="' + c + '" style="width:30px;height:30px;border-radius:50%;border:1px solid #ccc;background:' + c + ';cursor:pointer"></button>'; }).join('') + '</div>');
         return;
       }
@@ -23080,7 +23080,7 @@ function instaScript_(C) {
       phoneBig(pf, 'ストーリーズを作っています（3〜5分かかります）', function (err, rr) {
         if (err) { warn(err); return; }
         var c2 = document.getElementById('igCompose'); if (c2) c2.remove();
-        szOvShow_(szDoneHtml_(pf.dry ? '試しが完了しました（上げていません）' : (rr && rr.close_friends ? (rr.seen ? '親しい友達へのストーリーズの投稿が完了しました' : '親しい友達へのストーリーズを上げました（インスタのアプリで確認してください😊）') : 'ストーリーズの投稿が完了しました')), '#16a34a');
+        szOvShow_(szDoneHtml_(pf.dry ? 'テストが完了しました（上げていません）' : (rr && rr.close_friends ? (rr.seen ? '親しい友達へのストーリーズの投稿が完了しました' : '親しい友達へのストーリーズを上げました（インスタのアプリで確認してください😊）') : 'ストーリーズの投稿が完了しました')), '#16a34a');
         var db2 = document.getElementById('szDoneBack'); if (db2) db2.addEventListener('click', function () { szOvHide_(); });
       });
       return;
@@ -23099,7 +23099,7 @@ function instaScript_(C) {
       phoneBig(rf, 'リールを作っています（3〜5分かかります）', function (err, rr) {
         if (err) { warn(err); return; }
         var c3 = document.getElementById('igCompose'); if (c3) c3.remove();
-        szOvShow_(szDoneHtml_(rf.dry ? '試しが完了しました（上げていません）' : 'リールの投稿が完了しました'), '#16a34a');
+        szOvShow_(szDoneHtml_(rf.dry ? 'テストが完了しました（上げていません）' : 'リールの投稿が完了しました'), '#16a34a');
         var db3 = document.getElementById('szDoneBack');
         if (db3) db3.addEventListener('click', function () { szOvHide_(); if (!rf.dry && rr && rr.hidden === false) warn('「いいね！」数の非表示ができませんでした。りゅうさんに連絡してください🙇'); TAB = 'reels'; loadWeb(CUR, false); });
       });
@@ -24839,7 +24839,7 @@ function instaScript_(C) {
       '<input class="nm" id="igheNm" placeholder="ハイライト名" maxlength="' + HL_MAX + '">' +
       '<div class="tabs" id="igheTabs"></div><div id="igheGrid"></div>' +
       '<div class="igcnote">「ストーリーズ」には、保存したストーリーズ（アーカイブ）の新しい方から90件が出ます（いちばん下のボタンで300件まで読み込めます）。新しい写真を追加する時は、先に＋の「ストーリーズ」から投稿してください😊<br>' +
-      (DRAFT ? '下書きの間は、承認待ちのストーリーズ（「下書き」の札）も選べます。承認すると、そのストーリーズを本番に出してからハイライトに追加します。<br>' : '') +
+      (DRAFT ? '下書きの間は、承認待ちのストーリーズ（「下書き」のラベル）も選べます。承認すると、そのストーリーズを本番に出してからハイライトに追加します。<br>' : '') +
       '保存には1〜2分かかります。ハイライトの削除は、ハイライトを開いて右上の「⋯」からできます。</div></div>';
     document.body.appendChild(e);
     var nmEl = document.getElementById('igheNm'); nmEl.value = NAME;
@@ -27178,7 +27178,7 @@ function renderClaudeToolsPage_(base, staff, dev) {
     backBar_(base, staff, dev) +
     '<div class="cttwrap">' +
       '<h1>🤖 自作Claudeツール</h1>' +
-      '<div class="cttnote">Claudeに言う「合言葉」です。タップ（またはコピー）で写して、別のチャットのClaudeにそのまま貼り付けてください😊 説明なしでその作業ができます。</div>' +
+      '<div class="cttnote">Claudeに渡す指示文です。タップ（またはコピー）でコピーして、別のチャットのClaudeにそのまま貼り付けてください😊 説明なしでその作業ができます。</div>' +
       cards +
     '</div>' +
     '<script>' + script + '<\/script>';

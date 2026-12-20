@@ -13,7 +13,7 @@ function renderFolderTestPage_(base, staff, dev) {
   var home = (base || '') + '?view=home' + roleSfx_(staff, dev);
   return '<style>' + HOMECSS_ + '</style><div class="home hsort">' +
     '<div class="hhead"><img class="bmark" src="https://ttsuperzuco.github.io/tt/icons/icon-180.png" alt=""><span class="bname">TTスーパーズコ</span></div>' +
-    '<div class="hsub">フォルダの試し（このスマホの中だけで変わります）</div>' +
+    '<div class="hsub">フォルダのテスト（このスマホの中だけで変わります）</div>' +
     '<div class="group" id="group-ftest"><div class="backbar"><button type="button" class="backbtn">← 戻る</button>' +
     '<span class="hreset"><button type="button" class="hresetbtn">↺ 初期の並びに戻す</button></span></div>' +
     '<div class="grouptitle"><span>💼 スタッフ画面</span></div><div class="tiles hfold">' + tiles + '</div></div></div>' +
@@ -29,7 +29,7 @@ function folderTestExtra_(home) {
     ev.preventDefault();
     var t = document.getElementById('ftToast');
     if (!t) { t = document.createElement('div'); t.id = 'ftToast'; t.className = 'fttoast'; document.body.appendChild(t); }
-    t.textContent = '試しの画面なので、ボタンの先は開きません😊'; t.style.display = 'block';
+    t.textContent = 'テストの画面なので、ボタンの先は開きません😊'; t.style.display = 'block';
     clearTimeout(tm); tm = setTimeout(function () { t.style.display = 'none'; }, 2200);
   });
   var bk = g.querySelector('.backbtn');

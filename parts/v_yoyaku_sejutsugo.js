@@ -172,7 +172,7 @@ function renderAfterTreatmentPage_(base, staff, dev, who, mode) {
       'var hm=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);' +
       'var nm=(typeof SG!=="undefined"&&SG.markOfWho(TESTWHO))?' +
         '(SG.markOfWho(TESTWHO)+SG.nameOfMark(SG.markOfWho(TESTWHO))):TESTWHO;' +
-      'var t="お試し中：";' +
+      'var t="テスト中：";' +
       'if(TESTMS)t+="いまは "+(d.getMonth()+1)+"月"+d.getDate()+"日 "+hm+" として動かしています";' +
       'if(TESTMS&&TESTWHO)t+="／";' +
       'if(TESTWHO)t+=nm+"のスマホとして動かしています";' +
@@ -469,7 +469,7 @@ function renderAfterTreatmentPage_(base, staff, dev, who, mode) {
         'setTimeout(poll,1200);});}' +
     'function rcpDone(la,dummy){sending=false;$("sgmgo").disabled=false;$("sgkgo").disabled=false;RB2=null;' +
       'szOvShow_(szDoneHtml_("確認の内容を送りました"+(la?"<div style=\\"font-size:22px;font-weight:700;line-height:1.6;margin-top:12px;color:#ecfdf5;\\">サンキューLINEを"+la+"に自動送信します</div>":"")+' +
-        '(dummy?"<div style=\\"font-size:16px;line-height:1.6;margin-top:10px;color:#ecfdf5;\\">（ダミーの試し：タイムツリーには書いていません・LINEも送りません）</div>":""),"TOP画面に戻る"),"#16a34a");' +
+        '(dummy?"<div style=\\"font-size:16px;line-height:1.6;margin-top:10px;color:#ecfdf5;\\">（ダミーのテスト：タイムツリーには書いていません・LINEも送りません）</div>":""),"TOP画面に戻る"),"#16a34a");' +
       'var bb=document.getElementById("szDoneBack");if(bb)bb.addEventListener("click",function(){szOvHide_();var ta=document.querySelector("#sgtopbar a");if(ta){ta.click();}else{goPick();}});}' +
     'function rcpAnswers(){if(!RB2)return;sending=true;' +
       'if(RB2.dummy){rcpDone("",1);return;}' +
@@ -543,7 +543,7 @@ function renderAfterTreatmentPage_(base, staff, dev, who, mode) {
       'if(CUST&&CUST.dummy){var dn=new Date(Date.now()+15*60000),dla=dn.getHours()+":"+("0"+dn.getMinutes()).slice(-2);' +
         'szOvShow_(szDoneHtml_("次回の予約を登録しました"+"<div style=\\"font-size:22px;font-weight:700;line-height:1.6;margin-top:12px;color:#ecfdf5;\\">サンキューLINEを"+dla+"に自動送信します</div>"+' +
           '"<div style=\\"font-size:16px;line-height:1.7;margin-top:12px;color:#ecfdf5;text-align:left;\\">【選んだ答え】<br>"+dummyAnswers()+"</div>"+' +
-          '"<div style=\\"font-size:16px;line-height:1.6;margin-top:10px;color:#ecfdf5;\\">（ダミーの試し：タイムツリーには書いていません・LINEも送りません）</div>","TOP画面に戻る"),"#16a34a");' +
+          '"<div style=\\"font-size:16px;line-height:1.6;margin-top:10px;color:#ecfdf5;\\">（ダミーのテスト：タイムツリーには書いていません・LINEも送りません）</div>","TOP画面に戻る"),"#16a34a");' +
         'var db=document.getElementById("szDoneBack");' +
         'if(db)db.addEventListener("click",function(){szOvHide_();var ta=document.querySelector("#sgtopbar a");if(ta){ta.click();}else{goPick();}});return;}' +
       'sending=true;mpolls=0;$("sgmgo").disabled=true;$("sgkgo").disabled=true;' +

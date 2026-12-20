@@ -1140,7 +1140,7 @@ function renderBroadcastPage_(base, staff, dev) {
   'function bindList(){' +
   'var a=document.getElementById("bcallcx");' +
   'if(a)a.onclick=function(){szPopup_("配信待ちを全部取り消しますか？😊\\n"+' +
-  '"（内容は控えに残るため、後で元に戻せます）",{cancel:true,onYes:function(){' +
+  '"（内容はバックアップに残るため、後で元に戻せます）",{cancel:true,onYes:function(){' +
   'a.disabled=true;status("取り消しています…");' +
   'ask("bc_cancel_all",{},function(d){status(d.note||"取り消しました。",!d.ok);' +
   'LBATCH=((d.batch&&d.batch.n)||0);postsOf(d,drawList);},' +

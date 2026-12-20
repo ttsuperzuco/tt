@@ -175,7 +175,7 @@ function doGet(e) {
     title = 'スタッフごと表示一覧';                               
     html = renderPermListPage_(base, staff, dev);
   } else if (view === 'foldertest') {
-    title = 'フォルダの試し';                                   
+    title = 'フォルダのテスト';                                   
     html = renderFolderTestPage_(base, staff, dev);
   } else if (view === 'facebook') {
     title = 'フェイズコブック';                                       
