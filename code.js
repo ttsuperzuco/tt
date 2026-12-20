@@ -6,7 +6,7 @@
  * detect_core.js で施術室被りを判定して、見やすいカードで表示する。
  *
  * 安全: TimeTree/LINE には触れない。ドライブの events.json を読むだけ（drive.readonly）。
- * 判定ロジックは detect_core.js（＝detect_core.py の写し。照合テストで一致を担保）。
+ * 判定ロジックは detect_core.js（＝detect_core.py のコピー。照合テストで一致を担保）。
  *
  * 事前準備: Script Property「EVENTS_FILE_ID」に events.json のファイルIDを入れると確実。
  *          未設定なら名前 events.json でドライブ内を探して自動採用＆キャッシュする。
@@ -266,7 +266,7 @@ function doGet(e) {
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
-// ========== 編集依頼の命令置き場（スマホ→依頼／事務所PC→取り出し・結果） ==========
+// ========== 編集依頼の命令のフォルダ（スマホ→依頼／事務所PC→取り出し・結果） ==========
 // 書き込み(TimeTree編集)を伴うので、合言葉(EDIT_KEY)を知る者だけ受け付ける（簡易ゲート）。
 var EDIT_KEY = 'kx7Q2p9mVt4Zr8';
 var QUEUE_PROP = 'EDIT_QUEUE';
@@ -384,17 +384,17 @@ function _kanshiJsonp_(p) {
 
 // ========== 自動監視画面は「登録した1台のスマホ」だけ（2026-07-17・ユーザー決定） ==========
 // 【なぜ】この画面はスタッフのURL(?staff=1)の末尾を?dev=1に打ち替えるだけで開けてしまい、
-//   開くこと自体には鍵が無かった。合言葉で操作だけ守っていたが、社長しか使わない画面なのに
-//   毎回スタッフ用の合言葉を入れさせられるのはおかしい、という指摘。
+//   開くこと自体には鍵が無かった。パスワードで操作だけ守っていたが、社長しか使わない画面なのに
+//   毎回スタッフ用のパスワードを入れさせられるのはおかしい、という指摘。
 // 【どうした】**最初に開いたスマホを持ち主として登録**し、以後そのスマホ以外は開くことも
-//   操作することもできない（合言葉は一切不要になった）。名前選択の早い者勝ち(_claimJsonp_)と
+//   操作することもできない（パスワードは一切不要になった）。名前選択の早い者勝ち(_claimJsonp_)と
 //   同じ考え方。機種変時は事務所PCの「登録し直す」で解除→次に開いたスマホが新しい持ち主。
-// 【置き場所】PropertiesService（tile_settings.json ではない）。理由＝あのファイルは事務所PCが
+// 【場所】PropertiesService（tile_settings.json ではない）。理由＝あのファイルは事務所PCが
 //   まるごと上書きする(push_tiles)ので、GASだけが書く値を置くと消える恐れがある。
 // 【リセットの鍵】解除は EDIT_KEY(公開)だけでは通さない：**合言葉(staffPassword)を添えるか、
 //   持ち主のスマホ自身**のどちらかが要る。EDIT_KEYは②の公開コードに載っている＝鍵にならず、
 //   誰でも解除できると「解除→自分のスマホを登録」でいつでも乗っ取れてしまうため
-//   （事務所PCは合言葉をファイルから読んで自動で添える＝人は何も入力しない）。
+//   （事務所PCはパスワードをファイルから読んで自動で添える＝人は何も入力しない）。
 var KANSHI_DEV_PROP_ = 'KANSHI_DEVICE';
 
 function kanshiOwner_() {
@@ -432,7 +432,7 @@ function kanshiGate_(device) {
   }
 }
 
-/** 持ち主の解除（事務所PC＝合言葉を自動で添える／持ち主のスマホ自身＝下取り前などに）。 */
+/** 持ち主の解除（事務所PC＝パスワードを自動で添える／持ち主のスマホ自身＝下取り前などに）。 */
 function _kanshiDevResetJsonp_(p) {
   var cb = String(p.callback || 'cb').replace(/[^A-Za-z0-9_$.]/g, '');
   var out;
@@ -453,7 +453,7 @@ function _kanshiDevResetJsonp_(p) {
     .setMimeType(ContentService.MimeType.JAVASCRIPT);
 }
 
-/** いま誰が登録されているか（事務所PCが画面に出すために聞く。合言葉が要る＝外からは見えない）。 */
+/** いま誰が登録されているか（事務所PCが画面に出すために聞く。パスワードが要る＝外からは見えない）。 */
 function _kanshiDevInfoJsonp_(p) {
   var cb = String(p.callback || 'cb').replace(/[^A-Za-z0-9_$.]/g, '');
   var out;
@@ -524,10 +524,10 @@ function _orderFromCfg_(d) {
   return saved;
 }
 
-// ========== スタッフ用URL(?staff=1)の入口合言葉（2026-07-16・簡易ゲート） ==========
+// ========== スタッフ用URL(?staff=1)の入口パスワード（2026-07-16・簡易ゲート） ==========
 // ★あくまで「知らない人が適当に開けない」程度の鍵。判定はここ(サーバー側)でだけ行い、
-//   正解の合言葉そのものは②(公開コード)へは一切渡さない＝ok:true/falseだけ返す。
-// 合言葉は tile_settings.json の staffPassword（自動監視メニュー4・tile_settings.py から変更可）。
+//   正解のパスワードそのものは②(公開コード)へは一切渡さない＝ok:true/falseだけ返す。
+// パスワードは tile_settings.json の staffPassword（自動監視メニュー4・tile_settings.py から変更可）。
 var DEFAULT_STAFF_PASSWORD_ = 'ズコ';
 function getStaffPassword_() {
   try {
@@ -600,8 +600,8 @@ function _rateOk_(q) {
 // ========== 自動監視の操作（ON/OFF・今すぐ実行）の安全弁（2026-07-16追加） ==========
 // ★なぜ厳重にするか：②静的アプリ(GitHub上に公開)に EDIT_KEY が埋め込まれている＝鍵は誰でも
 //   読める。自動監視の操作をそのまま公開すると、URLを知った誰かが全自動プログラムを止められる。
-//   そこで「スタッフ用URLの入口合言葉」と同じ仕組みをもう一段の関門として使う（合言葉の正解値は
-//   サーバー(ここ)から一切出さない＝②の公開コードに載らない）。合言葉は自動監視メニュー4で変更可。
+//   そこで「スタッフ用URLの入口合言葉」と同じ仕組みをもう一段の関門として使う（パスワードの正解値は
+//   サーバー(ここ)から一切出さない＝②の公開コードに載らない）。パスワードは自動監視メニュー4で変更可。
 // ★さらに、触ってよい項目(key)をここのホワイトリストで固定する。事務所PC側(monitor_ctl.apply)でも
 //   同じ確認を必ずもう一度行う（鍵が公開されている前提の二重の関門）。
 // ★2026-07-17：お金・電源・データ復元（PotCoin解錠／PC自動スリープ・起床／復元コピー）も
@@ -619,7 +619,7 @@ var KANSHI_CTL_KEYS_ = [
   // 必要時に実行（2026-07-17追加）
   'travel_group', 'power_schedule', 'idle_guard', 'potcoin_stake', 'restore',
   // ★2026-07-21：旧「その他の設定」＝いまは「必要時に実行」の中／「スーパーズコApp関連」の中
-  'tile_settings',   // スーパーズコApp ボタン表示設定（人ごと表示・並び順・合言葉・追加・選び直し）
+  'tile_settings',   // スーパーズコApp ボタン表示設定（人ごと表示・並び順・パスワード・追加・選び直し）
   'lt_auto_verify',  // 必要時に実行：L⇔T予約照合 全自動AI判定（2026-07-16・PC/App同一ルールで追加）
   'ai_usage_record', // 必要時に実行：自動AIコスト計算（帳簿）のON/OFF（2026-07-17追加）
   'phone_token_memo', // 必要時に実行：予約メモの電話番号を記号に（入＝置き換える／切＝数えるだけ・2026-12-11追加）
@@ -741,7 +741,7 @@ function handleAction_(p) {
 }
 
 // ========== スマホUIから直接呼ぶ（google.script.run）＝①直リンク限定・同オリジン ==========
-// 命令置き場は handleAction_ と同じ QUEUE_PROP を共用。事務所PCの edit_worker が
+// 命令のフォルダは handleAction_ と同じ QUEUE_PROP を共用。事務所PCの edit_worker が
 // ?action=pending でこの依頼を拾い、move_calendar 実行後 ?action=report で結果を書く。
 // スマホ側はここ(uiStatus)で done/error を見に行く。
 // ★②静的アプリはgoogle.script.runが使えないため、同じ安全弁(_submitToQueue_)を通る
@@ -785,7 +785,7 @@ function uiStatus(id) {
   return { status: 'notfound', result: '' };
 }
 
-// 売上TimeTree転記ボタン（オーナー版のみ）。命令置き場に積むだけ。事務所PCの edit_worker が拾って実行→report。
+// 売上TimeTree転記ボタン（オーナー版のみ）。命令のフォルダに積むだけ。事務所PCの edit_worker が拾って実行→report。
 // op='uriage'      … 未記入売上を記入（新規記入のみ自動・既存の値は一切触らない＝失敗しても実害ゼロ）。
 // op='uriage_fix'  … 記入ミスを修正（TimeTreeの既存値を上書き。アプリ画面で新旧の値を見せた上での
 //                     明示タップ＋確認ダイアログを安全弁とする＝部屋移動ボタンと同じ考え方）。
@@ -929,7 +929,7 @@ function getUnansweredFile_() {
 /** akijikan.json のファイルを取得（空き時間検索の表示。
  *  事務所PCが export_akijikan_super.py で書き出す）。 */
 var AKIJIKAN_FILENAME = 'akijikan.json';
-// ★プロセルの残り本数（2026-08-20 まるちゃん決定）＝事務所PCが毎晩そろえて置き場へ書き出す。
+// ★プロセルの残り本数（2026-08-20 まるちゃん決定）＝事務所PCが毎晩そろえて保存先へ書き出す。
 var PROCELL_FILENAME = 'procell.json';
 function getProcellFile_() {
   var props = PropertiesService.getScriptProperties();
@@ -948,7 +948,7 @@ function getProcellFile_() {
   return newest;
 }
 
-// ★自宅PCの生き死に（2026-08-24 まるちゃん決定）＝事務所PCが1分ごとに置き場へ送る。
+// ★自宅PCの生き死に（2026-08-24 まるちゃん決定）＝事務所PCが1分ごとに保存先へ送る。
 var PCSTATUS_FILENAME = 'pc_status.json';
 function getPcStatusFile_() {
   var props = PropertiesService.getScriptProperties();
@@ -1058,7 +1058,7 @@ var DEFAULT_TILE_SETTINGS_ = {
   // ★広告費管理＝オーナー専用。cost と同じく開発URL(?dev=1)専用（tile_settings.py に入れない）。
   koukoku:    { exec: false, staff: false },
   // ★IGのDM／DM再現＝オーナー専用。koukoku と同じく開発URL(?dev=1)専用（tile_settings.py に入れない）。
-  // ★自作Claudeツール＝合言葉の一覧（タップでコピー）。オーナー専用＝開発URL(?dev=1)だけに出る。
+  // ★自作Claudeツール＝パスワードの一覧（タップでコピー）。オーナー専用＝開発URL(?dev=1)だけに出る。
   claudetools: { exec: false, staff: false },
   // ★プロセル残り本数＝オーナー(開発者)専用。kanshi/costと同じく開発URL(?dev=1)専用
   //   （tile_settings.py の TILES にも入れない＝誰もONにできない・共通ルール16）。
@@ -1081,7 +1081,7 @@ var DEFAULT_TILE_SETTINGS_ = {
   sejutsugo:  { exec: true, staff: true },
   // ★施術後のLINE送信（2026-10-31 まるちゃん依頼）＝施術のあと、決まった文（新規脱毛の予約なし版・パリジェンヌ・
   //   プロセル顔/頭皮のアフターケア）をそのお客様へ送る。既定は開発者だけ（共通ルール16）。
-  //   tile_settings.py の TILES に入れない＝試し終わるまで誰もONにできない。
+  //   tile_settings.py の TILES に入れない＝テスト終わるまで誰もONにできない。
   // ★★2026-11-02 まるちゃん「施術後のLINE送信を本番にして、施術後の予約の右におく」＝全員ON（スタッフ画面）。
   sgline:     { exec: true, staff: true },
   // ★既存の予約＝作り替え中なので開発の住所だけ（共通ルール16）。
@@ -1366,7 +1366,7 @@ function circled_(n) { return (n >= 1 && n <= CIRCLED.length) ? CIRCLED[n - 1] :
 
 // ★部屋の色＝TimeTree本体が実際に使っている色（2026-07-17ユーザー決定：「みんなタイムツリーでの
 //   色に慣れてる」。それまでは自作の配色だった）。見栄えで勝手に決め直さないこと。
-// ★唯一の置き場は 共通\room_colors.py。ここはその「写し」＝Apps ScriptからPythonを読めないため
+// ★唯一の保存先は 共通\room_colors.py。ここはその「写し」＝Apps ScriptからPythonを読めないため
 //   同じ値を持つしかない。★色を変える時は必ず両方直す（片方だけ直さない＝共通ルール）。
 //   出どころ：TimeTreeのAPI(/api/v1/calendar/<id>/labels)のcolor。取り直しは ラベル一覧確認.py。
 var ROOM_COLORS_ = { 'FREEDOM': '#2ecc87', 'COSMOS': '#3dc2c8', 'HAPPY': '#e73b3b',
@@ -1385,11 +1385,11 @@ function staffColor_(fruit) {
 // ★共通ルール(2026-08-05まるちゃん)：書き込み系ボタンは全部〈全画面で処理中→完了〉表示に統一。
 //   どのページのスクリプトからも window.szOvShow_/szOvHide_/szBusyHtml_/szDoneHtml_ で呼べる。
 //   処理中＝青緑(#2C7A99)・⏳／成功＝緑(#16a34a)・✓＋戻る／失敗＝小さな警告(ccPopup_)＋事務所PCがRYUへ通知。
-// ── 顧客番号→顧客名（★ズコ全体の共通部品・2026-11-09 まるちゃん）──────────────────────────
+// ── 顧客番号→顧客名（★ズコ全体の共通モジュール・2026-11-09 まるちゃん）──────────────────────────
 //  「顧客番号を入れたら、自動で入った顧客名をそこに表示させよう。じゃないとわかんない」
 //  「該当する顧客がいない場合は『該当する顧客が存在しません』っていうメッセージを出そう」「（他の画面も）そろえて」
 //  ＝売上帳簿・既存の予約（予約変更）・施術後の予約のリピート入力・販売管理は、全部これで番号→顧客名を出す（自分で探さない）。
-//  一覧はパソコン側の共通部品（共通\顧客名.py）が作って置き場へ送る customer_names.json
+//  一覧はパソコン側の共通モジュール（共通\顧客名.py）が作って保存先へ送る customer_names.json
 //  （帳簿でその番号を最後に使った時の書き方。帳簿に無い新しい方は名簿の名前。名簿が変われば15分以内・帳簿は毎晩）。
 //  この画面を開いた時に1回だけ読み、番号を入れた瞬間に探す（待たせない）。前に読んだ一覧を覚えておき、届くまではそれを使う。
 //    szName_.of('F865') → '○○様'（無ければ ''）／ szName_.ready() → 一覧が使えるか
@@ -1520,11 +1520,11 @@ function szDoneHtml_(title, backLabel, openUrl) {
     extra +
     "<button type='button' id='szDoneBack' style='font:inherit;font-size:1.3rem;font-weight:800;color:#16a34a;background:#fff;border:0;border-radius:12px;padding:14px 26px;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.18);'>" + (backLabel || '戻る') + "</button>";
 }
-// ★共通ルール(2026-08-05まるちゃん)：知らせ・警告・確認の小窓は、どのページでも必ずこのスーパーズコの
+// ★共通ルール(2026-08-05まるちゃん)：知らせ・警告・確認のポップアップは、どのページでも必ずこのスーパーズコの
 //   見た目にそろえる。素っ気ない標準の警告(alert/confirm)を使わない。どのページのスクリプトからも
 //   window.szPopup_ で呼べる（自前でCSS変数に頼らず全部この関数の中で見た目を作るので、どの画面でも同じ形）。
 //   使い方：szPopup_("メッセージ")／確認は szPopup_("…しますか？", {cancel:true, onYes:fn})。
-// 文の終わり（。？！）のすぐ後に次の文が続いていたら、そこで改行を入れる（小窓の文を言葉の途中で切らないため）。
+// 文の終わり（。？！）のすぐ後に次の文が続いていたら、そこで改行を入れる（ポップアップの文を言葉の途中で切らないため）。
 //   絵文字（😊🙇など）・かっこ閉じ・空白・改行が続く時は入れない。
 function szSentenceBreak_(t) {
   return t.replace(/([。？！])(?=[^\s。？！」』）)\]\uD800-\uDFFF\u2600-\u27BF\uFE0F])/g, '$1\n');
@@ -1553,7 +1553,7 @@ function szPopup_(msg, opts) {
   // ★2026-11-08 まるちゃん「メッセージで不自然な改行をやめるルールにして」（「削／除します」と言葉の途中で切れていた）。
   //   ①文の終わり（。？！）のあとに続く文は次の行から始める（絵文字・かっこ閉じ・改行が続く時はそのまま）
   //   ②それでも長くて折り返す時は、言葉のまとまりの切れ目で折り返す（上の word-break:auto-phrase）。
-  //   ＝全部の小窓に効く。共通の決まり＝共通\画面\CLAUDE.md ルール18。
+  //   ＝全部のポップアップに効く。共通の決まり＝共通\画面\CLAUDE.md ルール18。
   if (opts.isHtml) mask.querySelector('.szpopmsg').innerHTML = msg;
   else mask.querySelector('.szpopmsg').textContent = szSentenceBreak_(String(msg));
   document.body.appendChild(mask);
@@ -2224,7 +2224,7 @@ var TILE_DEFS_ = [
     icon: '<span class="ticon">🖥️</span>', label: '自宅\nPC' },
   // ★独立画面（2026-11-21 まるちゃん「りゅうのツールの中に独立画面というボタンを作って、そこで今そのボタンの中で独立して出しているもの、
   //   独立として出していないものの一覧を出してもらえる?」）＝パソコン版ズコのボタンが独立した窓で開くか・ズコの中で開くかの一覧。
-  //   中身＝置き場の dokuritsu.json（PC版スーパーズコ\programs\独立画面の一覧を作る.py が パソコン版のボタンの決まりから作る）。開発者だけ（りゅうツール）。
+  //   中身＝保存先の dokuritsu.json（PC版スーパーズコ\programs\独立画面の一覧を作る.py が パソコン版のボタンの決まりから作る）。開発者だけ（りゅうツール）。
   { id: 'dokuritsu', cls: 'dokuritsu', view: 'dokuritsu',
     icon: '<span class="ticon">🪟</span>', label: '独立\n画面' },
   // ★🔗 Claudeと接続（2026-11-24 まるちゃん決定）＝自宅PCのClaudeアプリの会話をスマホのClaudeアプリにつなぐ（renderClaudeConnPage_）。
@@ -2374,7 +2374,7 @@ var TILE_DEFS_ = [
   //   マニュアルフォルダ（共通\画面\ホームのフォルダ.js の d7）に入る。人ごとの表示でパインさんだけON。PC版 super_pc.py も同じ。
   { id: 'browlash', cls: 'browlash', view: 'browlash',
     icon: '<span class="ticon">👁️</span>', label: '眉・マツエクを\nお知らせに出す' },
-  // ★フォルダの試し（2026-11-13 まるちゃん「開発トップにテストボタンをつくってそのなかに再現して」）＝スタッフ画面のボタンを
+  // ★フォルダのテスト（2026-11-13 まるちゃん「開発トップにテストボタンをつくってそのなかに再現して」）＝スタッフ画面のボタンを
   //   フォルダにまとめる案を試す画面（renderFolderTestPage_）。開発中の機能に置く・既定は開発者だけ（共通ルール16・PC版 super_pc.py も同じ）。
   // ★2026-11-14 まるちゃん「フォルダの試しボタンも消して」＝ホームのボタンを外した（画面 view はそのまま）。PC版 super_pc.py と同じ。
   // ★プロセル頭キャリスト(procamp)のボタンは 2026-09-17 に外した（画面の住所 ?view=procamp&dev=1 は残してある）。
@@ -2409,7 +2409,7 @@ var TILE_GROUP_ = {
   //   同日、LINE未回答(unanswered)と顧客履歴検索(rireki)も開発中の機能へ移した。
   // ★2026-11-12 まるちゃん「TT売上帳簿はスタッフやトマトさんにはまだ未公開にして」＝人ごとの表示を全員オフ（今もオフのまま）。
   // ★2026-11-14 まるちゃん「ここの開発中のボタンを全部本番に入れて。でも出すのはりゅうだけね」＝開発中の機能にあった
-  //   LINE未回答・顧客履歴検索・TimeTree・既存の予約・フォーム変換・フェイズコブック・TT売上帳簿・フォルダの試しをスタッフ画面へ移した（ここに書かない）。
+  //   LINE未回答・顧客履歴検索・TimeTree・既存の予約・フォーム変換・フェイズコブック・TT売上帳簿・フォルダのテストをスタッフ画面へ移した（ここに書かない）。
   //   人ごとの表示はだれもONにしていない＝出るのは開発版（りゅう）だけ。開発中の機能の部屋は、中身が無い時はホームに出さない（PC版 super_pc.py と同じ）。
   // ★2026-11-06 まるちゃん「前日お知らせの右に見てくれた？」＝お知らせ見てくれた？(mita)はスタッフ画面（ここに書かない）
   // ★2026-11-06 まるちゃん「開発中の機能に戻す」＝Threads投稿は開発版では開発中の機能に置く（TOMATO・オリーブ・みかんのスマホには人ごとの表示で出る）。
@@ -2438,7 +2438,7 @@ function tileGroup_(id) { return TILE_GROUP_[id] || 'jitsumu'; }
 // ★2026-11-06 まるちゃん「LINE一斉配信は下の段に。その右は今のところ空」＝LINE一斉配信(bcast)の右を空ける。
 //   ★空けるのは、そのボタンが左の列に来た時だけ（右の列なら空けない＝人によってボタンの数が違っても穴が開かない）。
 var BLANK_AFTER_ = { jitsumu: ['bcast'] };
-function tilesGap_(list, gaps, draw) {   // draw＝ボタン1つを描く部品（ホームの中の tileA_ を渡す）
+function tilesGap_(list, gaps, draw) {   // draw＝ボタン1つを描くモジュール（ホームの中の tileA_ を渡す）
   var n = 0;
   return list.map(function (t) {
     var h = draw(t); n++;
@@ -2511,7 +2511,7 @@ function homeMyOrder_() {
     return (a && a.length) ? a : null;
   } catch (e) { return null; }
 }
-// SZ-HOMESORT-BEGIN ★ここから END の行までは 共通\画面\ホーム並べ替え.js の写し。手で直さない（直すのは正本。写すのは 共通\画面\スマホへ配る.py）
+// SZ-HOMESORT-BEGIN ★ここから END の行までは 共通\画面\ホーム並べ替え.js のコピー。手で直さない（直すのは正本。写すのは 共通\画面\スマホへ配る.py）
 // ★ホームのボタンを長押しして場所を入れ替える（2026-11-10 まるちゃん決定）。スマホ版とパソコン版で同じ1本。
 //   正本＝AI自動プログラム\共通\画面\ホーム並べ替え.js（直すのはここだけ）。
 //   ・スマホ版（ttsuperzuco/tt の code.js）には、共通\画面\スマホへ配る.py がこの中身をそのまま写す（手で写さない）。
@@ -2519,8 +2519,8 @@ function homeMyOrder_() {
 //   中身をそのまま文字にして画面に差し込むので、外の変数は使わない（要る物は引数 KEY・OPT で受け取る）。
 //   OPT（書かなければスマホ版の形）：
 //     tile＝ボタンの見つけ方（'a.tile'）／idAttr＝ボタンの名前の入っている所（'data-tid'）／boxes＝入れ替える箱（'.tiles'）
-//     save(並び)＝並びの覚え方／clear()＝並びの忘れ方／confirm(文, はいの時にやる事)＝確認の小窓の出し方
-//   ★2026-11-13 フォルダの試し（まるちゃん「長押しして移動はそれを使いたい。フォルダに入れるとそのフォルダに入るのもつけて」）用に
+//     save(並び)＝並びの覚え方／clear()＝並びの忘れ方／confirm(文, はいの時にやる事)＝確認のポップアップの出し方
+//   ★2026-11-13 フォルダのテスト（まるちゃん「長押しして移動はそれを使いたい。フォルダに入れるとそのフォルダに入るのもつけて」）用に
 //     書かなければ今までと全く同じ動きの3つを足した（今のホームはどれも書いていない＝動きは変わらない）：
 //     into(持ち上げたボタン, 指の下のボタン)＝true なら、そこでは入れ替えずに「中に入れる先」として光らせる（.hinto）
 //     dropInto(持ち上げたボタン, 入れる先)＝光っている先の上で指を離した時に呼ぶ（並びは覚えない）
@@ -2788,7 +2788,7 @@ function homeSortBoot_(KEY, OPT) {
 var HOMESORT_SCRIPT_ = '<script>(' + homeSortBoot_.toString() + ')(' + JSON.stringify(HOME_MY_ORDER_KEY_) +
   ', {"boxes":".tiles:not(.hfold)","resetSel":".hresetbtn:not(.hfoldreset)"});</' + 'script>';
 
-// SZ-HOMEFOLDER-BEGIN ★ここから END の行までは 共通\画面\ホームのフォルダ.js の写し。手で直さない（直すのは正本。写すのは 共通\画面\スマホへ配る.py）
+// SZ-HOMEFOLDER-BEGIN ★ここから END の行までは 共通\画面\ホームのフォルダ.js のコピー。手で直さない（直すのは正本。写すのは 共通\画面\スマホへ配る.py）
 // ★ホームのスタッフ画面をフォルダにまとめる（2026-11-14 まるちゃん「これでOK。りゅうの本番画面に反映して。ほかのスタッフには反映しない」）。
 //   スマホ版とパソコン版で同じ1本。正本＝AI自動プログラム\共通\画面\ホームのフォルダ.js（直すのはここだけ）。
 //   ・スマホ版（ttsuperzuco/tt の code.js）には、共通\画面\スマホへ配る.py がこの中身をそのまま写す（手で写さない）。
@@ -2798,13 +2798,13 @@ var HOMESORT_SCRIPT_ = '<script>(' + homeSortBoot_.toString() + ')(' + JSON.stri
 //   ・パソコン版（PC版スーパーズコ\programs\super_pc.py）は、ホームを作る時にこのファイルを読んで差し込む。
 //   中身を文字にして画面に差し込むので、外の変数は使わない（要る物は OPT で受け取る）。
 //   画面にある本物のボタン（押すと開く・起動する）をそのまま使い、並べ替えるだけ＝押した時の動きはスマホ・パソコンそれぞれのまま。
-//   長押しの動き＝共通\画面\ホーム並べ替え.js（homeSortBoot_）をそのまま使う。小窓＝szPopup_（スマホ版・パソコン版の共通の小窓）。
+//   長押しの動き＝共通\画面\ホーム並べ替え.js（homeSortBoot_）をそのまま使う。ポップアップ＝szPopup_（スマホ版・パソコン版の共通のポップアップ）。
 //   OPT：group＝部屋の箱（'#group-jitsumu'）／tile＝ボタンの見つけ方（'a.tile' か 'button.tile'）／idAttr＝ボタンの名前の所（'data-tid' か 'data-id'）
 //        store＝{ local:'覚える名前' }（スマホ＝このスマホだけ）か { pc:true, saved:[…] }（パソコン＝このパソコンだけ・api.save_folders で覚える）
 //        start＝最初のフォルダ分け（書かなければ下の START）
 //        hideEmpty＝中身が空の最初のフォルダを画面に出さない（覚えている並びには残す＝あとでボタンが増えたら元の場所に出る・2026-11-17）
 //        topOnce＝{ mark, ids }＝トップの一番前に決まった順でコピーを置く（その端末に1回だけ・2026-11-17 受付PC）
-//   決まった動き（試しの画面で まるちゃんと決めた物・2026-11-13〜14）：
+//   決まった動き（テストの画面で まるちゃんと決めた物・2026-11-13〜14）：
 //     長押しして動かす＝並べ替え／フォルダの上で離す＝中に入る／フォルダの左の端で少し止める＝フォルダがずれてその位置に入る
 //     持ち上げた時だけ画面の上に行き先の帯（フォルダの中＝トップ画面に移動・新しいフォルダへ移動の2つだけ／トップ＝新しいフォルダへ移動・コピーなら削除）
 //     トップ画面に移動＝一番左上へ／フォルダを長押しして動かさずに離す＝名前を変更・フォルダを解除
@@ -3103,7 +3103,7 @@ function homeFolderBoot_(OPT) {
       box.classList.add('fttop'); box.classList.remove('ftin'); box.style.removeProperty('--ftc');
       // ★2026-11-14 まるちゃん「フォルダからトップに出したボタンが1個しかない時は、右隣を空白にしてフォルダの位置をずらさないで」
       //   ＝ボタンのすぐ後にフォルダが来る時、そのボタンが左の列なら右隣を空ける（フォルダはいつも左の列から始まる）。
-      //   空けた所は data-gaps に書く＝長押しで動かしている間も並べ替えの部品（regap）が同じ決まりで空ける。
+      //   空けた所は data-gaps に書く＝長押しで動かしている間も並べ替えのモジュール（regap）が同じ決まりで空ける。
       items = norm(items);
       var gapIds = [], col = 0, vis = items.filter(function (x) { return !isHiddenEmpty(x); });
       vis.forEach(function (x, i) {
@@ -3143,7 +3143,7 @@ function homeFolderBoot_(OPT) {
   }
   function done(m) { save(); render(); toast(m); }
 
-  // ── フォルダを長押しして動かさずに離した時のメニュー（共通の小窓 szPopup_ の中にボタンを並べる）──
+  // ── フォルダを長押しして動かさずに離した時のメニュー（共通のポップアップ szPopup_ の中にボタンを並べる）──
   function sheet(title, btns) {
     var html = '<div class="ftmtitle">' + title + '</div>' + btns.map(function (b, i) {
       return '<button type="button" class="ftmbtn" data-k="' + i + '">' + b.label + '</button>';
@@ -3227,7 +3227,7 @@ function homeFolderBoot_(OPT) {
     if (tid.charAt(0) === '@') {
       var F = folderByKey(tid.slice(1)); if (!F) return;
       // ★2026-11-14 まるちゃん「規定のフォルダは名前を変更できないよ？新しく自分で作ったものは名前を変更できるけど」
-      //   ＝最初からあるフォルダ（d）は名前の変更も解除もしない＝長押しして離しても小窓を出さない。
+      //   ＝最初からあるフォルダ（d）は名前の変更も解除もしない＝長押しして離してもポップアップを出さない。
       if (F.d) return;
       var btns = [{ label: '✏️ 名前を変更', fn: function () {
         askName('フォルダの名前を入力してください😊', one(F.f), function (nm) { F.f = nm; done('名前を「' + nm + '」に変更しました'); });
@@ -3354,10 +3354,10 @@ function staffHomeFolderScript_(who) {
   return STAFF_HOMEFOLDER_SCRIPT_.replace('"hideEmpty":true,', '"hideEmpty":true,"topOnce":' + JSON.stringify(t) + ',');
 }
 
-// ★フォルダの試し（2026-11-13 まるちゃん「①②③全部それで　開発トップにテストボタンをつくってそのなかに再現して」）。開発中の機能のボタン。
+// ★フォルダのテスト（2026-11-13 まるちゃん「①②③全部それで　開発トップにテストボタンをつくってそのなかに再現して」）。開発中の機能のボタン。
 //   ★2026-11-14 本番のホーム（開発版のスタッフ画面・パソコン版）と同じ1本（共通\画面\ホームのフォルダ.js）を使う形にした
-//     ＝試しの画面と本番が食い違わない（前は試しの画面だけの写しを持っていた）。決まった動きはその正本の冒頭に書いてある。
-//   試しの画面ではボタンの先は開かない（押すと知らせだけ）。並びはこのスマホだけ（sz_foldertest4）。本物のホームの並びには触らない。
+//     ＝テストの画面と本番が食い違わない（前はテストの画面だけのコピーを持っていた）。決まった動きはその正本の冒頭に書いてある。
+//   テストの画面ではボタンの先は開かない（押すと知らせだけ）。並びはこのスマホだけ（sz_foldertest4）。本物のホームの並びには触らない。
 var FOLDERTEST_IDS_ = ['sejutsugo', 'sgline', 'shomeisho', 'insta', 'threads', 'hachimitsu', 'yoyaku', 'akijikan', 'ttapp', 'links',
   'lt', 'conflict', 'procstock', 'hanbai', 'uriage', 'zenjitsu', 'mita', 'bcast'];
 function renderFolderTestPage_(base, staff, dev) {
@@ -3378,7 +3378,7 @@ function renderFolderTestPage_(base, staff, dev) {
     '<script>(' + homeFolderBoot_.toString() + ')({"group":"#group-ftest","tile":"a.tile","idAttr":"data-tid","store":{"local":"sz_foldertest4"}});</' + 'script>' +
     '<script>(' + folderTestExtra_.toString() + ')(' + JSON.stringify(home) + ');</' + 'script>';
 }
-// 試しの画面だけの動き：本物のボタンを押しても開かない（知らせだけ）／フォルダを開いていない時の「← 戻る」＝ホームへ。
+// テストの画面だけの動き：本物のボタンを押しても開かない（知らせだけ）／フォルダを開いていない時の「← 戻る」＝ホームへ。
 //   （フォルダを開いている時の「← 戻る」はフォルダの仕組みが先に受け取ってフォルダを閉じる）
 function folderTestExtra_(home) {
   var g = document.getElementById('group-ftest'); if (!g) return;
@@ -3509,7 +3509,7 @@ function renderPermListPage_(base, staff, dev) {
     '<button type="button" class="plsave" id="plSave" disabled>保存する</button></div></div>' +
     '<script>(' + permListBoot_.toString() + ')(' + JSON.stringify(opt).replace(/<\//g, '<\\/') + ');</' + 'script>';
 }
-// 画面の動き（読み込み・切り替え・保存）。画面の中に写して動かす＝ここから外の名前は szBusy 系の小窓だけ使う。
+// 画面の動き（読み込み・切り替え・保存）。画面の中に写して動かす＝ここから外の名前は szBusy 系のポップアップだけ使う。
 function permListBoot_(o) {
   var D = null, ORIG = {}, CUR = {}, SHOW_REST = false;
   var grid = document.getElementById('plGrid'), cnt = document.getElementById('plCnt'), foot = document.getElementById('plFoot');
@@ -3690,7 +3690,7 @@ function renderHomePage_(cfg, base, staff, dev, who) {
   var labels = (cfg && cfg.labels) || PERSON_LABEL_;
   // ★2026-11-13 その人の画面の見本（上の HOME_AS_PEOPLE_）。ボタンの行き先は開発版のまま（sfx は先に作る）。
   var asWho = homeAsWho_(dev);
-  // ★2026-11-14 まるちゃん「この新しいアイコンと新しいフォルダ分けを、オリーブちゃんの今出てるやつでやるとどう見えるか見たい。シミュレーションで作って」＝スタッフ画面（その人の画面）の住所に &sim=1 を付けると、その人に出しているボタンだけを、新しい絵・りゅう画面と同じフォルダ分けで出す（見るだけ）。並びはこの端末だけの試しの置き場（sz_home_folders_sim_<人>）に覚える＝りゅう画面の並びにも、スタッフのスマホにも触らない。
+  // ★2026-11-14 まるちゃん「この新しいアイコンと新しいフォルダ分けを、オリーブちゃんの今出てるやつでやるとどう見えるか見たい。シミュレーションで作って」＝スタッフ画面（その人の画面）の住所に &sim=1 を付けると、その人に出しているボタンだけを、新しい絵・りゅう画面と同じフォルダ分けで出す（見るだけ）。並びはこの端末だけのテストの保存先（sz_home_folders_sim_<人>）に覚える＝りゅう画面の並びにも、スタッフのスマホにも触らない。
   // ★2026-11-17 まるちゃん「パインさんも含めすべてのスタッフの画面に適用」＝スタッフ全員のホームがフォルダになったので、その人の画面の見本はいつもフォルダの形（&sim=1 は不要になった）。
   var simV = !!asWho;
   var sfx = roleSfx_(staff, dev);
@@ -4368,7 +4368,7 @@ function renderZenjitsuPage_(base, staff, dev) {
      画像の入れ替えと送る日時は事務所パソコンの窓でしかできないので、枠の中で隠してある。 */
   /* ★2026-09-08まるちゃん決定：**開発版のスマホを100%パソコン版と同じにする。**
      用事は事務所パソコンへ丸投げし（zenjitsu_act）、答えをそのまま画面に出す。
-     中身の判断はパソコンの窓の1本が持つ＝スマホ側に写しを作らない。 */
+     中身の判断はパソコンの窓の1本が持つ＝スマホ側にコピーを作らない。 */
   /* ★★2026-09-09まるちゃん決定：**大きい依頼は住所（URL）に詰めず、別の入口へ丸ごと預ける。**
      なぜ＝依頼の中身を全部住所に詰めていたので、確認済が3人ほどになると長すぎて
      **事務所パソコンに一件も届かなかった**（9/9に8人ぶん＝住所が51,282文字で門前払い）。
@@ -4388,7 +4388,7 @@ function renderZenjitsuPage_(base, staff, dev) {
   'if(s.status==="pending"||s.status==="running"||s.status==="queued"||s.status===""){setTimeout(poll,700);return;}' +
   'if(s.status!=="done"){(onFail||function(){})(String(s.result||"うまくいきませんでした。"));return;}' +
   'var d=null;try{d=JSON.parse(s.result);}catch(e){d={ok:false,error:String(s.result||"")};}' +
-  /* ★2026-09-23：答えが長すぎる時（お知らせ一覧など）は、事務所パソコンが置き場に別に置き、
+  /* ★2026-09-23：答えが長すぎる時（お知らせ一覧など）は、事務所パソコンが保存先に別に置き、
      ここには「置いた場所」だけが届く。そこを読みに行って本当の答えを渡す。 */
   'if(d&&d.__bigres){jsonp({action:"data",name:d.__bigres},function(x){' +
   'var v=null;try{v=JSON.parse(x&&x.result);}catch(e){v=null;}' +
@@ -4719,7 +4719,7 @@ function renderZenjitsuPage_(base, staff, dev) {
 // ★数字は**事務所パソコンが作った物をそのまま出す**（2026-08-24 まるちゃん決定）。
 //   以前はここに費目を1件ずつ書き写す作りだったが、空っぽのままで**押しても何も出なかった**。
 //   パソコン版（台湾トマト経営\programs\cost_view.py）が作る表を、受付係の op=cost で
-//   そのまま受け取って枠に出す＝**写しを持たない＝ずれない**（前日お知らせと同じやり方）。
+//   そのまま受け取って枠に出す＝**コピーを持たない＝ずれない**（前日お知らせと同じやり方）。
 
 var COSTCSS_ =
   '  .ctwrap { max-width:640px; margin:0 auto; }' +
@@ -4778,7 +4778,7 @@ function renderCostPage_(base, staff, dev) {
     'if(r.status==="pending"||r.status==="running"||r.status==="queued"||r.status===""){setTimeout(function(){poll(id);},700);return;}' +
     'b.disabled=false;' +
     'if(r.status!=="done"){st.textContent=String(r.result||"表示できませんでした。");return;}' +
-    // ★大きな表は答えに載せられないので、事務所パソコンが置き場所へ置いた物を読みに行く
+    // ★大きな表は答えに載せられないので、事務所パソコンが場所へ置いた物を読みに行く
     //   （前日お知らせと同じやり方・2026-08-24）。
     'st.textContent="受け取っています…";' +
     'jsonp({action:"data",name:"cost_"+slot+".json"},function(x){' +
@@ -5457,7 +5457,7 @@ function renderKoukokuPage_(d, base, staff, dev) {
 }
 
 // ★顧客履歴検索：番号 or 氏名（一部一致OK）で客を探し、今回の予約と過去予約(メモ込み)を見る。
-//   検索は事務所PCが実行（op=cust_search）＝依頼を命令置き場に積み、結果は custsearch_<端末>.json
+//   検索は事務所PCが実行（op=cust_search）＝依頼を命令のフォルダに積み、結果は custsearch_<端末>.json
 //   としてDriveに置かれる（events.json と同じ「Driveのjsonをアプリが読む」方式）。書き込みは無い。
 //   ★事務所PCが動いている時間だけ結果が返る（止まっていれば「時間切れ」を出す）。
 var RIREKI_CSS_ =
@@ -5749,7 +5749,7 @@ function renderTimedSendPage_(base, staff, dev) {
   'function(r){if(!r||!r.ok||!r.id){szOvHide_();goEl.disabled=false;szPopup_("エラーが発生しました。通信に失敗しました。もう一度試してもらえると嬉しいです🙇");return;}setTimeout(function(){poll(r.id);},1000);});' +
   '}).catch(function(){szOvHide_();goEl.disabled=false;szPopup_("エラーが発生しました。画像の送信でつまずきました。もう一度試してもらえると嬉しいです🙇");});}' +
   // ★登録した送信の一覧＝パソコン版と同じ1本（sends_view.py）が作った物をそのまま並べる。
-  //   状態の言い方・相手の書き方は事務所パソコンが決める＝スマホ側に写しを持たない（2026-08-24）。
+  //   状態の言い方・相手の書き方は事務所パソコンが決める＝スマホ側にコピーを持たない（2026-08-24）。
   'var listEl=document.getElementById("tslist");' +
   'function drawSends(rows){if(!listEl)return;if(!rows||!rows.length){listEl.innerHTML="<div class=\\"tssub\\">（まだありません）</div>";return;}' +
   'var h="";for(var i=0;i<rows.length;i++){var r=rows[i];' +
@@ -6065,7 +6065,7 @@ function renderBroadcastPage_(base, staff, dev) {
   'if(!b)return;MKSTOP=true;b.disabled=true;b.textContent="中止しています…";' +
   // 事務所パソコンに「今作っている絵を止めて」と伝える（作りかけの1枚もその場で止まる）
   'try{ask("bc_wakuimg",{fields:JSON.stringify({mode:"stop"})},function(){},function(){});}catch(e2){}},true);' +
-  // ★お客様のスマホでの折り返し＝共通の部品 bcLineWrap_（line_wrap.js・正本は 共通\画面\LINEの折り返し.js）を使う
+  // ★お客様のスマホでの折り返し＝共通のモジュール bcLineWrap_（line_wrap.js・正本は 共通\画面\LINEの折り返し.js）を使う
   'function secTag(t){return \'<span class="bcsec" data-t="\'+t+\'">（\'+Math.round((Date.now()-t)/1000)+\'秒）</span>\';}' +
   'setInterval(function(){[].slice.call(document.querySelectorAll(".bcsec")).forEach(function(e){' +
   'e.textContent="（"+Math.round((Date.now()-(+e.getAttribute("data-t")))/1000)+"秒）";});},1000);' +
@@ -6107,8 +6107,8 @@ function renderBroadcastPage_(base, staff, dev) {
   'function jsonp(params,onR){var cb="__bc"+Date.now()+Math.floor(Math.random()*1000);window[cb]=function(r){try{delete window[cb];}catch(e){}onR(r||{});};' +
   'var qs="callback="+cb;for(var k in params){qs+="&"+k+"="+encodeURIComponent(params[k]);}' +
   'var sc=document.createElement("script");sc.src=EXEC+"?"+qs+"&cb="+Date.now();sc.onerror=function(){onR({ok:false,error:"通信エラー"});};document.body.appendChild(sc);}' +
-  // ★2026-11-16：配信の文と写真は、近道が使える時は近道に直接預ける（窓口へ上げて受付係が取りに行く往復を省く）。
-  //   近道に預けられた物は "z" で返る。預けられない時・それ以外の名前は今までどおり窓口へ。
+  // ★2026-11-16：配信の文と写真は、ショートカットが使える時はショートカットに直接預ける（窓口へ上げて受付係が取りに行く往復を省く）。
+  //   ショートカットに預けられた物は "z" で返る。預けられない時・それ以外の名前は今までどおり窓口へ。
   'function pushGas(name,obj){return fetch(EXEC+"?action=push&key="+KEY+"&name="+name,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(obj)});}' +
   'function pushImage(name,obj){if(window.__zkPut&&/^bc_(img|items)_/.test(name)){return window.__zkPut(name,obj).then(function(ok){return ok?"z":pushGas(name,obj);});}return pushGas(name,obj);}' +
   'function rnd(){var s="bc_img_",c="abcdefghijklmnopqrstuvwxyz0123456789",i;for(i=0;i<12;i++)s+=c[Math.floor(Math.random()*36)];return s+".json";}' +
@@ -6158,12 +6158,12 @@ function renderBroadcastPage_(base, staff, dev) {
   'data:DATA.map(function(x){return {parts:partsFor(x,withPhoto)};})};}' +
   // ★2026-10-01：対象の並びを変えた（男性の新規日本→新規台湾→既存日本→既存台湾→女性も同じ）。
   //   覚えた作業は「並びの何番目」ではなく「対象の名前（頭の番号を外した物）」で戻す＝並びを変えても中身がずれない。
-  //   名前を持っていない古い控えは、前の並びだった物として読む。
+  //   名前を持っていない古いバックアップは、前の並びだった物として読む。
   'var OLDNAMES=["新規 日本男性","新規 日本女性","既存 日本男性","既存 日本女性","新規 台湾男性","新規 台湾女性","既存 台湾男性","既存 台湾女性"];' +
   'function nkey(n){return String(n||"").replace(/^[\\u2460-\\u2473]\\s*/,"").replace(/^\\s+|\\s+$/g,"");}' +
   'function savedIdx(s,i){var src=(s.names&&s.names.length)?s.names:(CAT==="予約可能枠案内"?OLDNAMES:null);' +
   'if(!src)return i;var k=nkey(TPL[i].name);for(var j=0;j<src.length;j++)if(nkey(src[j])===k)return j;return -1;}' +
-  // ★キャンペーン・商品の紹介の間は、予約可能枠案内の途中の作業に書かず別の置き場へ（2026-09-17）
+  // ★キャンペーン・商品の紹介の間は、予約可能枠案内の途中の作業に書かず別の保存先へ（2026-09-17）
   'function saveNow(){if(CMODE){campSave();return;}if(!WIPON)return;' +
   'if(WIPT)clearTimeout(WIPT);' +
   'WIPT=setTimeout(function(){WIPT=null;' +
@@ -6217,8 +6217,8 @@ function renderBroadcastPage_(base, staff, dev) {
   'setTimeout(function(){var b=document.getElementById("bcbigx");if(b)b.onclick=function(){szOvHide_();};},80);}' +
   'show(src);' +
   'if(!name)return;' +
-  // ★大きい絵は答えに載せられない（窓口を通らない）ので、事務所パソコンが置き場へ置き、
-  //   こちらは置き場から読む（前日お知らせ・コストと同じやり方）。
+  // ★大きい絵は答えに載せられない（窓口を通らない）ので、事務所パソコンが保存先へ置き、
+  //   こちらは保存先から読む（前日お知らせ・コストと同じやり方）。
   // ★作った時に事務所パソコンが大きい絵を先に置いてある（bc_big_n_<名前>.json）。まずそれを直接読む＝約2秒。
   //   無ければ（昔作った絵など）今までどおり事務所パソコンに頼む＝約15秒（2026-09-14 まるちゃん「時間かかりすぎ」）。
   'var stem=String(name).replace(/\\.[a-z]+$/i,"").replace(/[^A-Za-z0-9_]/g,"");' +
@@ -6458,8 +6458,8 @@ function renderBroadcastPage_(base, staff, dev) {
   'var s=(d&&d.data&&d.data.length===TPL.length)?d:null;' +
   'if(!wipAny(s)){status("作業中のデータはありません。",true);return;}' +
   'goSaved(s);status("作業中のデータを復元しました。");draw();});};' +
-  // ★ここは専用の入れ物にする。e は下でほかの部品に入れ替わるので、
-  //   e のまま覚えると押した時に別の部品を見てしまう（2026-09-09の不具合）。
+  // ★ここは専用の入れ物にする。e は下でほかのモジュールに入れ替わるので、
+  //   e のまま覚えると押した時に別のモジュールを見てしまう（2026-09-09の不具合）。
   'var nv=document.getElementById("bcnoviocb");' +
   'if(nv)nv.onchange=function(){SNOVIO=nv.checked;};' +
   'var cb=document.getElementById("bcsplitbtn");' +
@@ -6738,7 +6738,7 @@ function renderBroadcastPage_(base, staff, dev) {
   'MIDX=(q>=0&&q+1<lv.length)?lv[q+1]:MIDX;status("");draw();};' +
   'e=document.getElementById("bcmdone");' +
   'if(e)e.onclick=function(){page="t";step=0;MMSG="";status("");draw();};' +
-  // ★専用の入れ物にする（e は下で別の部品に入れ替わるため）
+  // ★専用の入れ物にする（e は下で別のモジュールに入れ替わるため）
   'var ins=document.getElementById("bcinscp");' +
   'if(ins)ins.onclick=function(){bcCopy("【時間】",ins);};' +
   // 日本語の4つを、時間を入れた文にまとめる
@@ -7144,10 +7144,10 @@ function renderBroadcastPage_(base, staff, dev) {
   'if(p.kind==="image"&&p.b64){var nm=rnd();p.src="upload:"+nm;jobs.push(pushImage(nm,{b64:p.b64,mime:"image/jpeg"}));}' +
   'delete p.b64;});});' +
   // ★中身は住所に載せない＝長すぎて窓口まで届かない（実測19,573文字／上限は約8,000）。
-  //   画像と同じく置き場へ本文として預け、頼む時は預けた名前だけを渡す。
+  //   画像と同じく保存先へ本文として預け、頼む時は預けた名前だけを渡す。
   'var itemsName="bc_items_"+((idn.device||"x").replace(/[^a-z0-9_]/g,"").slice(0,20)||"d")+"_"+Math.random().toString(36).replace(/[^a-z0-9]/g,"").slice(0,8)+".json";' +
   'jobs.push(pushImage(itemsName,{items:items}));' +
-  // ★2026-11-16：全部近道に預けられた時は待たずに頼む（窓口へ上げた時だけ、届くまでの1.2秒を待つ）
+  // ★2026-11-16：全部ショートカットに預けられた時は待たずに頼む（窓口へ上げた時だけ、届くまでの1.2秒を待つ）
   'Promise.all(jobs).then(function(rs){return rs;},function(){return [];}).then(function(rs){var zw=(rs&&rs.length&&rs.every(function(x){return x==="z";}))?0:1200;setTimeout(function(){' +
   'ask("line_broadcast",{fields:JSON.stringify({category:CAT,date:d0,' +
   'time:t0,now:(now?1:0),items_from:itemsName,who:idn.who})},' +
@@ -7168,7 +7168,7 @@ function renderBroadcastPage_(base, staff, dev) {
   'status((now?"送れませんでした：":"予約できませんでした：")+' +
   '(err&&err.message?err.message:err),true);}}});}' +
   // ── 予約した配信の一覧（中身があるときだけ出す）──────────────
-  // ★一覧が大きい時は、事務所パソコンが置き場へ置いて名前だけ返してくる（窓口を通らないため・2026-09-14）
+  // ★一覧が大きい時は、事務所パソコンが保存先へ置いて名前だけ返してくる（窓口を通らないため・2026-09-14）
   'function postsOf(d,cb){if(d&&d.posts_file){jsonp({action:"data",name:d.posts_file},function(x){' +
   'cb((x&&x.posts)||[]);});return;}cb((d&&d.posts)||[]);}' +
   'function loadList(){var el=document.getElementById("bclist");if(!el)return;' +
@@ -7363,8 +7363,8 @@ function renderReservationHomePage_(base, staff, dev) {
  *           （作るのは事務所パソコンの受付係＝op=sejutsugo_reservation）。
  *  ★並び・はじめの選択・カウンセリングの出し分けは書き写さない＝共通の1本 `SG`（sg_rules.js）に聞く。 */
 // ★★2026-09-17 まるちゃん「既存の予約も、日付入力から予約メモの手前まで施術後の予約とまったく同じに」。
-//   施術後の予約の3〜6枚目（月→日→その日の空き状況→予約時間設定）を部品にした。施術後の予約と既存の予約の
-//   両方がこの同じ部品を使う＝見た目も動きも最初から同じ・片方だけ直してずれることが無い。
+//   施術後の予約の3〜6枚目（月→日→その日の空き状況→予約時間設定）をモジュールにした。施術後の予約と既存の予約の
+//   両方がこの同じモジュールを使う＝見た目も動きも最初から同じ・片方だけ直してずれることが無い。
 //   使う側が用意する物：$ / esc / tapOK / NOW / step / show() と、状態の入れ物
 //   （MY, AKI, AKIERR, AKIWAIT, PICKDATE, SLOT, TS, TE, ROOM, DAYROOMS, ASK, PAID）。
 //   使う側だけの動き＝日にちを押した時 sgOnDate(日付)（あれば）／「この時間と部屋で決定」の押した後。
@@ -7385,7 +7385,7 @@ function stepTimeCss_(p) {
 }
 function sgCss_() {
   return (
-    /* ★2026-11-15 空き状況の上の長さの絞り込み（全部・◯分・30分・60分）＝空き時間検索と同じ共通の部品。
+    /* ★2026-11-15 空き状況の上の長さの絞り込み（全部・◯分・30分・60分）＝空き時間検索と同じ共通のモジュール。
        色も空き時間検索と同じ（暗い時・明るい時）。 */
     EXPADCSS_ + AKIDURCSS_ +
     '#sgDurF{--akicard:#211f2c;--akisub:#9a95a9;--akiline:#34313f;--akiprimary:#a79fff;margin:0 0 12px;}' +
@@ -7979,7 +7979,7 @@ function renderAfterTreatmentPage_(base, staff, dev, who, mode) {
     '<div class="sg" id="sgRNum" style="display:none">' +
       '<div class="sgwho">お客様番号から検索</div>' +
       '<div class="exbox" id="sgrdisp"></div>' +
-      '<div id="sgrname" style="display:none"></div>' +   /* ★2026-11-09 番号を入れた瞬間に顧客名（共通部品 szName_） */
+      '<div id="sgrname" style="display:none"></div>' +   /* ★2026-11-09 番号を入れた瞬間に顧客名（共通モジュール szName_） */
       '<div class="ktmode" id="sgrseg"><button type="button" data-v="M" class="on">M（男）</button>' +
         '<button type="button" data-v="F">F（女）</button></div>' +
       '<div class="expad" id="sgrpad">' + EXPADHTML_ + '</div>' +
@@ -7999,7 +7999,7 @@ function renderAfterTreatmentPage_(base, staff, dev, who, mode) {
     '</div>' +
     /* 11枚目＝本日が当店はじめての脱毛ですか？（2026-11-01 まるちゃん決定）。今日の予約メモが脱毛の日だけ（SG.datsumoToday）、
        イーライトの画面の次に出す。押すとすぐ次へ。YES＝脱毛の長いお礼文（次回の日時入り）を送る。
-       記録（前の来店）から機械が読んだ答えは小さく出す。違う方を押した時は確かめの小窓。 */
+       記録（前の来店）から機械が読んだ答えは小さく出す。違う方を押した時は確かめのポップアップ。 */
     '<div class="sg" id="sgFirst" style="display:none">' +
       /* ★2026-11-02 まるちゃん「〇〇様は本日が、に変更」「施術ですか？じゃなく施術でしたか？」「記録ではの行は表示しない」 */
       '<div class="sgwho" id="sgfdq">本日が当店はじめての脱毛の施術でしたか？</div>' +
@@ -8298,7 +8298,7 @@ function renderAfterTreatmentPage_(base, staff, dev, who, mode) {
       'var now=NOW();' +
       'var list=ALLEV.filter(function(e){return pick===SG.ALL||e.mark===pick;});' +
       'list.sort(function(a,b){return a.start-b.start;});' +
-      /* ★試し用のダミーのお客様（RYU）は 2026-11-03 まるちゃん「テストが終わったからダミーは消して」で外した。
+      /* ★テスト用のダミーのお客様（RYU）は 2026-11-03 まるちゃん「テストが終わったからダミーは消して」で外した。
          また試す時は、この場所に1人足す（中身は git の bc7f794 の版にある）。ダミーを見分ける仕組み（dummy の印・練習送り先）は残してある。 */
       'LIST=list;' +
       '$("sglisthead").textContent="お客様の選択";' +
@@ -8376,7 +8376,7 @@ function renderAfterTreatmentPage_(base, staff, dev, who, mode) {
       'for(var i=0;i<rows.length;i++)rows[i].style.marginBottom="";' +
       'var idx=nowIndex();' +
       'if(idx<0||idx>=rows.length-1)return;' +
-      /* ★ダミーのお客様（時刻なし・施術後のLINE送信の試し）の所では空けない（2026-10-31）。 */
+      /* ★ダミーのお客様（時刻なし・施術後のLINE送信のテスト）の所では空けない（2026-10-31）。 */
       'if(LIST[idx]&&LIST[idx].dname)return;' +
       'rows[idx].style.marginBottom=rows[idx].offsetHeight+"px";}' +
     'function scrollToNow(){' +
@@ -8632,7 +8632,7 @@ function renderAfterTreatmentPage_(base, staff, dev, who, mode) {
         'var a=sgAns();f.elight=a.el?1:0;f.el_parts=a.el_parts;f.first_dat=a.first?1:0;f.after_kinds=a.after.join(",");f.goods=goodsAns();}' +
       'if(rcp()&&HOLD){f.hold_line=1;delete f.ta;delete f.elight;delete f.el_parts;delete f.first_dat;delete f.after_kinds;delete f.goods;}' +
       'if(CUST&&CUST.dummy&&rcp()&&HOLD){HOLD=0;RB2={cal:"",event:"DUMMY",note:f.memo,title:ti,date:PICKDATE,start:m2hm(TS),dummy:1};rcpHoldDone("");return;}' +
-      /* ★ダミーのお客様（開発者の試し）＝タイムツリーにもLINEにも何もしない。完了画面だけ出す（送る時刻は15分後の見込み）。 */
+      /* ★ダミーのお客様（開発者のテスト）＝タイムツリーにもLINEにも何もしない。完了画面だけ出す（送る時刻は15分後の見込み）。 */
       'if(CUST&&CUST.dummy){var dn=new Date(Date.now()+15*60000),dla=dn.getHours()+":"+("0"+dn.getMinutes()).slice(-2);' +
         'szOvShow_(szDoneHtml_("次回の予約を登録しました"+"<div style=\\"font-size:22px;font-weight:700;line-height:1.6;margin-top:12px;color:#ecfdf5;\\">サンキューLINEを"+dla+"に自動送信します</div>"+' +
           '"<div style=\\"font-size:16px;line-height:1.7;margin-top:12px;color:#ecfdf5;text-align:left;\\">【選んだ答え】<br>"+dummyAnswers()+"</div>"+' +
@@ -8692,7 +8692,7 @@ function renderAfterTreatmentPage_(base, staff, dev, who, mode) {
       'var s=document.createElement("script");' +
       's.src=EXEC+"?action=data&name=aftercare_yesterday.json&callback="+nm+"&cb="+Date.now();' +
       's.onerror=function(){};document.body.appendChild(s);}' +
-    /* 試し用のダミー（RYU）は 2026-11-13 に試し終わって外した（まるちゃん「外して公開」）。また試す時は git の 6d97102 の版のダミーの部分を戻す。 */
+    /* テスト用のダミー（RYU）は 2026-11-13 にテスト終わって外した（まるちゃん「外して公開」）。また試す時は git の 6d97102 の版のダミーの部分を戻す。 */
     'function ydItems(){return (YD&&YD.items)||[];}' +
     'function ydShow(){var b=$("sgyb");if(!b)return;b.style.display=(step===1&&TODAY&&ydItems().length)?"":"none";}' +
     'function goYList(){YDM=true;step=2;show();window.scrollTo(0,0);' +
@@ -8736,7 +8736,7 @@ function renderAfterTreatmentPage_(base, staff, dev, who, mode) {
     'function lnKinds(){var a=sgAns(),o=[];if(a.first&&!YNX)o.push("new_nobook");if(a.el)o.push("elight_"+a.el);return o.concat(a.after);}' +
     /* 最後の質問のあと＝送る物を確かめて送る。送る物が無ければそう伝えてお客様の選択へ戻る。 */
     /* ★2026-12-18 まるちゃん決定：ホホバ・グミ茶は施術後のLINEの文に入れない（發票なしに入力されたら別の1通で送る）。
-       ほかに送る物が無い時は、答えだけ事務所PCへ記録して終わる（確かめの小窓は出さない）。 */
+       ほかに送る物が無い時は、答えだけ事務所PCへ記録して終わる（確かめのポップアップは出さない）。 */
     'function lnFinish(){var ks=lnKinds().filter(function(k){return k!=="jojoba"&&k!=="gumicha";}),nx=YNX||null;' +
       'var nm=CUST.dname||((typeof customerLine==="function")?(customerLine(CUST.note).name||""):"");' +
       'if(!ks.length&&!nx){if(goodsAns()&&!(CUST&&CUST.dummy)){lnSend([],null);return;}szPopup_((nm||"このお客様")+"に送る施術後のLINEはありません。",{icon:"",onYes:function(){goList();}});return;}' +
@@ -8744,7 +8744,7 @@ function renderAfterTreatmentPage_(base, staff, dev, who, mode) {
       'szPopup_((nm||"このお客様")+"へ"+names+"の施術後フォローLINE文を送りますか？😊"+' +
         '(YDM?"\\n\\n昨日（"+ydMD(ydYesterday()).replace(/（.*$/,"")+"）のご来店として、「昨日は」の文で送ります。":""),' +
         '{cancel:true,icon:"",yesLabel:"送る",onYes:function(){lnSend(ks,nx);},onNo:function(){lnGoodsOnly();}});}' +
-    /* ★2026-12-19 まるちゃん「①推奨」＝施術後のLINEの小窓で「キャンセル」を押しても、ホホバ・グミ茶の答えだけは事務所PCへ記録する
+    /* ★2026-12-19 まるちゃん「①推奨」＝施術後のLINEのポップアップで「キャンセル」を押しても、ホホバ・グミ茶の答えだけは事務所PCへ記録する
        （YESなら使い方は別の1通で送られ、發票なしに無ければ21:30にまるちゃんへ知らせる）。画面はそのまま（裏で送るだけ）。 */
     'function lnGoodsOnly(){if(!goodsAns()||(CUST&&CUST.dummy))return;' +
       'jsonp({action:"submit",key:KEY,op:"sgline_send",who:idn.who,role:idn.role,device:idn.device,' +
@@ -8964,7 +8964,7 @@ function renderAfterTreatmentPage_(base, staff, dev, who, mode) {
         'for(var ti=0;ti<tb.length;ti++){tb[ti].onclick=function(){if(!tapOK())return;' +
           'var k=this.getAttribute("data-k");TA[k]=TA[k]!==true;taDraw();};}' +
         '$("sgtago").onclick=function(){if(!tapOK())return;if(!taPicked().length)return;taNext();};' +
-        /* ★9枚目：イーライトの4つのボタン＝押すとすぐ次へ。題名に「イーライト」が無いのにYESの時は確かめの小窓（2026-10-30 まるちゃん）。 */
+        /* ★9枚目：イーライトの4つのボタン＝押すとすぐ次へ。題名に「イーライト」が無いのにYESの時は確かめのポップアップ（2026-10-30 まるちゃん）。 */
         'var eb=$("sgElight").getElementsByClassName("sgel");' +
         'for(var ei=0;ei<eb.length;ei++){eb[ei].onclick=function(){if(!tapOK())return;' +
           'var k=this.getAttribute("data-k");' +
@@ -8979,13 +8979,13 @@ function renderAfterTreatmentPage_(base, staff, dev, who, mode) {
             '{cancel:true,noLabel:"NO<br><span style=white-space:nowrap;font-size:.8em>（やってない）</span>",' +
             'yesLabel:"YES<br><span style=white-space:nowrap;font-size:.8em>（やりました）</span>",' +
             'onNo:function(){ELANS="no";afterElight();},onYes:function(){ELANS=k;afterElight();}});};}' +
-        /* ★11枚目：押すとすぐ次へ。記録の読みと違う方を押した時だけ確かめの小窓（2026-10-31 まるちゃん「出す」）。 */
+        /* ★11枚目：押すとすぐ次へ。記録の読みと違う方を押した時だけ確かめのポップアップ（2026-10-31 まるちゃん「出す」）。 */
         'var fb=$("sgFirst").getElementsByClassName("sgfd");' +
         'for(var fi=0;fi<fb.length;fi++){fb[fi].onclick=function(){if(!tapOK())return;' +
           'var k=this.getAttribute("data-k"),m="";' +
           'if(k==="yes"&&FIRSTDAT===false)m="記録では、このお客様は過去に当店で脱毛をしています。「初めての脱毛の施術でした」で、本当によろしいでしょうか？😊";' +
           'if(k==="no"&&FIRSTDAT===true)m="記録では、このお客様は本日が当店はじめての脱毛のようです。「過去に当店で脱毛履歴がありました」で、本当によろしいでしょうか？😊";' +
-          /* ★2026-11-02 試しで見つけた食い違い：イーライトを「やった」と答えたのに「カウンセリングだけで施術しなかった」を押した時も確かめる。
+          /* ★2026-11-02 テストで見つけた食い違い：イーライトを「やった」と答えたのに「カウンセリングだけで施術しなかった」を押した時も確かめる。
              このまま進むなら、施術はしていない＝イーライトの注意事項は送らない。 */
           'if(k==="counsel"&&(ELANS==="vio"||ELANS==="both"||ELANS==="other"))' +
             'm="前の画面で、イーライトをやったと選択しています。「今日はカウンセリングだけで施術しなかった」で、本当によろしいでしょうか？😊";' +
@@ -9165,12 +9165,12 @@ function renderNewReservationPage_(base, staff, dev) {
     'if(v.rest)nrShowRestHead();' +
     'if(v.memo&&prevEl){prevEl.style.height="auto";prevEl.style.height=(prevEl.scrollHeight+6)+"px";}' +
     // ★★2026-09-23 まるちゃん決定：空きの取り直しは**開始時間の画面では待たせず裏で続ける**。
-    //   担当・部屋を選ぶ画面に着いた時、まだ終わっていなければここで小窓を出して待ってもらう。
+    //   担当・部屋を選ぶ画面に着いた時、まだ終わっていなければここでポップアップを出して待ってもらう。
     'if(v.rest||v.slot>=0)nrAvailWaitSync();else nrAvailWaitHide();' +
-    // ★直す所の知らせに小窓は出さない（2026-09-22 まるちゃん「ここの前に出るメッセージBOXはださない。
+    // ★直す所の知らせにポップアップは出さない（2026-09-22 まるちゃん「ここの前に出るメッセージBOXはださない。
     //   ここに修正があってわかるから」）＝同じ画面に赤い行が出るので二度手間だった。
     'nrGoCheck();try{window.scrollTo({top:0,behavior:"smooth"});}catch(e){window.scrollTo(0,0);}}' +
-    // ★空きを調べている間の小窓（担当・部屋を選ぶ画面にいる時だけ出す・自分で消える）。
+    // ★空きを調べている間のポップアップ（担当・部屋を選ぶ画面にいる時だけ出す・自分で消える）。
     'var _avBox=null;' +
     'function nrAvailWaitHide(){if(_avBox&&_avBox.parentNode)_avBox.parentNode.removeChild(_avBox);_avBox=null;}' +
     'function nrAvailWaitSync(){' +
@@ -9397,7 +9397,7 @@ function renderNewReservationPage_(base, staff, dev) {
     'function nrShowStart(){var e=document.getElementById("nrStartDisp");if(e)e.textContent=nrStartText();}' +
     // ★開始時間・所要時間・カウンセリングの有無が変わったら、空きを見直す（事務所PCに聞く）。
     'var nrAvTimer=null;function nrScheduleAvail(){nrAvRetried=0;if(nrAvTimer)clearTimeout(nrAvTimer);nrAvTimer=setTimeout(function(){nrRecheckAvail();},300);}' +
-    /* ★2026-11-15 まるちゃん「そちらも進めて」＝予約表が変わったら（近道の見張り・空き時間のデータで気づく）、空いている担当・部屋をその場で聞き直す。
+    /* ★2026-11-15 まるちゃん「そちらも進めて」＝予約表が変わったら（ショートカットの見張り・空き時間のデータで気づく）、空いている担当・部屋をその場で聞き直す。
        聞き直すのは、日時が決まっていて、登録中・完了の画面が出ていない時だけ。選んでいた担当・部屋が埋まって選び直しになった時は知らせる
        （選び直しの決め方は今までと同じ＝時間を変えた時と同じ処理）。 */
     'function nrLiveBusy(){var ov=document.getElementById("szBusyOv");return !!(ov&&ov.isConnected&&getComputedStyle(ov).display!=="none");}' +
@@ -9588,7 +9588,7 @@ function renderNewReservationPage_(base, staff, dev) {
     // ★★2026-09-23 まるちゃん：予約メモの「これでOK」だけは、先にメモから施術の枠を作り直す。
     "var _mok=document.getElementById(\"nrMemoOk\");if(_mok)_mok.addEventListener(\"click\",nrMemoNext);" +
     'for(var _oi=0;_oi<_ob.length;_oi++){var _o=document.getElementById(_ob[_oi]);if(_o)_o.addEventListener("click",nrNext);}' +
-    // ★「お客様情報を確認」＝貼り付けたお客様の文をそのまま小窓で出す（閉じれば元の画面に戻る）。
+    // ★「お客様情報を確認」＝貼り付けたお客様の文をそのままポップアップで出す（閉じれば元の画面に戻る）。
     //   同じボタンを開始時間の画面と予約メモの画面の両方に置いてある（2026-09-22 まるちゃん）。
     'var _rbs=document.querySelectorAll("[data-raw]");' +
     'for(var _ri=0;_ri<_rbs.length;_ri++){_rbs[_ri].addEventListener("click",function(){szPopup_((txtEl.value||"").trim()||"貼り付けた内容がありません。",{icon:"📄"});});}' +
@@ -9672,7 +9672,7 @@ function renderNewReservationPage_(base, staff, dev) {
     'function(r){if(!r||!r.ok||!r.id){szOvHide_();goEl.disabled=false;szPopup_("エラーが発生しました。通信に失敗しました。もう一度試してもらえると嬉しいです🙇");return;}setTimeout(function(){poll(r.id);},1200);});}' +
     // ★★2026-09-22 まるちゃん決定：**押したらすぐ登録**をやめ、先に中身を見せて確かめてもらう。
     //   ＝この画面は一番最後で、押すと本物の予約が入り部屋も担当も押さえてしまうため。
-    //   小窓の形＝「以下の内容を、タイムツリーに登録してよろしいですか？」＋登録する中身＋OK／やめる。
+    //   ポップアップの形＝「以下の内容を、タイムツリーに登録してよろしいですか？」＋登録する中身＋OK／やめる。
     // ★★2026-09-22 まるちゃん指摘：「3つとも別々に登録するんでしょ？ なら一つ一つに開始時間を
     //   見せないとだめじゃないの？」＝そのとおり。枠は1つずつ別の予約になり、開始時刻も積み上がる
     //   （18:30カウンセリング30分 → 19:00施術 …）。上には日付だけ、時刻は枠ごとの見出しに出す。
@@ -9842,7 +9842,7 @@ function renderNewReservationPage_(base, staff, dev) {
   script;
 }
 
-// ★数字ボタン（1〜9・⌫・0・C）と、数字を見せる白い箱・緑の進むボタン＝共通の部品（2026-10-02）。
+// ★数字ボタン（1〜9・⌫・0・C）と、数字を見せる白い箱・緑の進むボタン＝共通のモジュール（2026-10-02）。
 //   既存の予約（お客様番号・時刻）とプロセル在庫（個数）が同じ物を使う。見た目を直す時はここだけ直す。
 //   ボタンの押し方：data-k="del"＝1文字消す／data-k="clr"＝全部消す／それ以外は数字。
 var EXPADCSS_ =
@@ -9861,7 +9861,7 @@ var EXPADHTML_ =
 //   ＝パソコン（マウスで使う画面＝パソコン版ズコの窓・お店受付PC・事務所のパソコンのブラウザ）では、共通の数字ボタン（上の EXPADHTML_）の
 //     ボタンを出さず、案内の1行だけにして、キーボードの数字で入れる。数字ボタンを使う全部の画面に効く（売上帳簿の数字の欄も）。
 //   ・数字＝その数字のボタンを押したのと同じ／BackSpace＝⌫／Delete＝C／M・F＝顧客番号の頭／−・＋＝その他の経費のマイナス・プラス／
-//     Enter＝「入力OK」（売上帳簿の欄）。画面の中の文字の入れ口（備考など）に入力している時は何もしない。
+//     Enter＝「入力OK」（売上帳簿の欄）。画面の中の文字の入力欄（備考など）に入力している時は何もしない。
 //   ・前からキーボードで打てる画面（空き時間の◯分・プロセル在庫・No31販売管理・施術後の予約の◯分）は、その画面の受け方が先に動く＝二重に入らない。
 //   ・スマホ（指で使う画面）は今までどおり数字ボタン。パソコンでスマホと同じ見え方を試す窓は住所に &sp=1（その窓の中ではずっとスマホの形）。
 var SZ_PCKEYS_ = (function () {
@@ -9922,7 +9922,7 @@ var SZ_PCKEYS_ = (function () {
   return { pc: true, phone: false };
 })();
 // ★2026-11-19 まるちゃん「画面の幅とか高さとかも全部一緒にして。そうじゃないと分かりにくい」
-//   ＝試しの窓だけ、まるちゃんのA55（Android の「文字を大きくする」＝字が1.3倍）と同じ字の大きさにする。
+//   ＝テストの窓だけ、まるちゃんのA55（Android の「文字を大きくする」＝字が1.3倍）と同じ字の大きさにする。
 //     住所に &tscale=1.3 を付けた窓だけ（その窓の中では覚えておく・&tscale=0 で戻す）。開発の時だけ。本物のスマホは自分で1.3倍にするので付けない。
 //     画面の中身が描き直されるたびに、全部の字を「元の大きさ×倍率」に付け直す（枠の幅は変えない＝Android と同じ）。
 (function () {
@@ -9993,7 +9993,7 @@ var SZ_PCKEYS_ = (function () {
     }, 1000);
   } catch (e) {}
 })();
-// ★長さの絞り込みボタン（全部・◯分・30分・60分）と「◯分」の数字ボタンの置き場所＝共通（2026-11-15）。
+// ★長さの絞り込みボタン（全部・◯分・30分・60分）と「◯分」の数字ボタンの場所＝共通（2026-11-15）。
 //   空き時間検索（AKICSS_）と施術後の予約・既存の予約の空き状況（sgCss_）の両方が使う。見た目を直す時はここだけ直す。
 //   色は置かれた画面の --akicard／--akisub／--akiline／--akiprimary で決まる。
 var AKIDURCSS_ =
@@ -10160,7 +10160,7 @@ function renderExistingPage_(base, staff, dev, mode) {
       '<div class="ubar"><a class="uhome" href="' + topHref + '" target="_top">← 戻る</a></div>' +
       '<div class="hhead"><span class="bmark">📝</span><span class="bname">' + head + '</span></div>' +
       '<textarea class="exbox" id="exdisp" rows="2" placeholder="ここにお客様番号を貼り付けるか、下のボタンでお客様番号を入力する"></textarea>' +
-      '<div id="exname" style="display:none"></div>' +   // ★2026-11-09 番号を入れた瞬間に顧客名（共通部品 szName_）
+      '<div id="exname" style="display:none"></div>' +   // ★2026-11-09 番号を入れた瞬間に顧客名（共通モジュール szName_）
       '<div class="exseg" id="exseg"><span class="thumb"></span>' +
         '<button data-v="M" aria-pressed="true">M（男）</button>' +
         '<button data-v="F">F（女）</button>' +
@@ -11041,10 +11041,10 @@ function renderExistingPage_(base, staff, dev, mode) {
     'function nameSuffix(){return (chosen&&chosen.name)?chosen.name+"様":"";}' +
     'var avail=null;' +
     'function loadAvail(){avail=null;jsonp({action:"submit",key:KEY,op:"availability",who:idn.who,role:idn.role,device:idn.device,fields:JSON.stringify({date:chosen.date,start_min:(chosen.start_min!=null?chosen.start_min:0),dur:(chosen.dur_min||30),exclude_number:disp()})},function(r){if(!r||!r.ok||!r.id){return;}pollAvail(r.id);});}' +
-    /* ★2026-11-15 まるちゃん「そちらも進めて」＝予約表が変わったら（近道の見張り・空き時間のデータで気づく）、担当・部屋の選択画面の空きを聞き直す。
+    /* ★2026-11-15 まるちゃん「そちらも進めて」＝予約表が変わったら（ショートカットの見張り・空き時間のデータで気づく）、担当・部屋の選択画面の空きを聞き直す。
        ・既存の変更（担当／部屋を変える画面）＝選んでいた担当・部屋が埋まったら知らせる。
        ・既存の予約（担当・部屋を選ぶ画面）＝今までの「その時間は埋まっています」の知らせがそのまま出る。
-       登録中・完了の画面が出ている時は聞き直さない。日時を選ぶ画面は空き状況の部品（sgAkiLive）が入れ替える。 */
+       登録中・完了の画面が出ている時は聞き直さない。日時を選ぶ画面は空き状況のモジュール（sgAkiLive）が入れ替える。 */
     'function exLive(){var ov=document.getElementById("szBusyOv");if(ov&&ov.isConnected&&getComputedStyle(ov).display!=="none")return;' +
       'var ed=document.getElementById("exEdit");' +
       'if(avail&&chosen&&ed&&ed.style.display!=="none"&&(chgtype==="staff"||chgtype==="room")){' +
@@ -11087,8 +11087,8 @@ function renderExistingPage_(base, staff, dev, mode) {
     'document.getElementById("exMemoGo").addEventListener("click",function(){if(MULTI_){var nv=document.getElementById("exmemobox").value;exMultiRun("change_reservation",MULTI_.map(function(r){return {cal:r.calendar_id,event:r.event_id,note:nv};}),MULTI_.length+"件の予約メモを変更しました");return;}realChange(document.getElementById("exdone4"));window.scrollTo(0,document.body.scrollHeight);});' +
     'document.getElementById("exbackEdit").addEventListener("click",function(){document.getElementById("exEdit").style.display="none";document.getElementById("exMenu").style.display="";window.scrollTo(0,0);});' +
     'document.getElementById("exEditGo").addEventListener("click",function(){realChange(document.getElementById("exdone3"));window.scrollTo(0,document.body.scrollHeight);});' +
-    /* ★2026-09-17 まるちゃん決定：番号のあとは、施術後の予約と同じ部品（月→日→その日の空き状況→予約時間設定）。
-       部品の中の名前（drawCal・goTime など）がこの画面の「変更」用の名前とぶつからないよう、別の箱（SGX）に入れる。 */
+    /* ★2026-09-17 まるちゃん決定：番号のあとは、施術後の予約と同じモジュール（月→日→その日の空き状況→予約時間設定）。
+       モジュールの中の名前（drawCal・goTime など）がこの画面の「変更」用の名前とぶつからないよう、別の箱（SGX）に入れる。 */
     'var EXSEL=null,PREF=null;' +
     'function exPaid(){return (EXSEL&&EXSEL.paid!=null)?String(EXSEL.paid):"";}' +
     /* ★2026-09-17：前回のメモから消した『払った／未払い』の行を、今回のメモの下に出す（本当にまだ頂いていない時に気づけるように）。 */
@@ -11285,7 +11285,7 @@ function renderExistingPage_(base, staff, dev, mode) {
       'var n0=String(q0.get("tvnum")||"").toUpperCase();var m0=n0.match(/^([MF])([0-9]{1,4})$/);if(!m0)return;' +
       'digits=m0[2];selSeg(m0[1]==="M"?0:1);upd();window.__TVEV=String(q0.get("tvev")||"");loadPicks();})();' +
     '})();</script>';
-  // ★共通の部品（施術後の予約と同じ画面）は .ex の外に置く＝この画面のボタンの見た目が混ざらない。
+  // ★共通のモジュール（施術後の予約と同じ画面）は .ex の外に置く＝この画面のボタンの見た目が混ざらない。
   return '<style>' + HOMECSS_ + css + (isChange ? '' : sgCss_() + AKFCSS_) + '</style>' +
     '<div class="home">' + (isChange ? '' : '<div class="backbar" id="sgbackbar" style="display:none">' +
       '<a class="backbtn" id="sgback" href="javascript:void(0)">← 戻る</a></div>' + sgStepsHtml_()) +
@@ -11376,7 +11376,7 @@ function uriageBody_(d, dev) {
     '</ol></div>' : '');
 }
 
-// 転記ボタン：命令置き場に依頼→事務所PCが処理→uiStatusでpoll表示（部屋移動と同じ仕組み）。
+// 転記ボタン：命令のフォルダに依頼→事務所PCが処理→uiStatusでpoll表示（部屋移動と同じ仕組み）。
 // ＋金額(.uv)がカード幅からはみ出す時だけ自動で文字を縮めて必ず1行に収める
 // （最大100万元台＝「1,000,000元」のような桁数でも折り返さない想定）。
 var URIAGESCRIPT_ =
@@ -11583,7 +11583,7 @@ function unaCard_(r, kind, dev) {
     .filter(Boolean).join('　/　');
   var full = esc_(JSON.stringify(r.full || []));
   var when = unaWhen_((r.full && r.full.length) ? r.full[r.full.length - 1].t : r.t);
-  // ★2026-07-25：会話の小窓に「その場返信」を出すため、相手(cid)と「返信してよいか(canR)」を渡す。
+  // ★2026-07-25：会話のポップアップに「その場返信」を出すため、相手(cid)と「返信してよいか(canR)」を渡す。
   //   canR は開発者(dev)かつ事務所PCが返信OK(r.reply)にした会話の時だけ "1"。他の人・他の会話では空。
   var canR = (r.reply && r.cid && dev) ? '1' : '';
   var detail = '<button type="button" class="unadetail" data-nm="' + esc_(name) +
@@ -11695,7 +11695,7 @@ function renderUnansweredPage_(d, base, staff, dev) {
       '</div>' +
     '</div>' +
     '<div class="unamlog" id="unaMlog"></div>' +
-    // ★2026-07-25：会話の下にその場返信欄を出す置き場所（開発者かつ返信OKの会話の時だけ中身が入る）。
+    // ★2026-07-25：会話の下にその場返信欄を出す場所（開発者かつ返信OKの会話の時だけ中身が入る）。
     '<div class="unamreply" id="unaMreply"></div>' +
   '</div>' +
 '</div>' +
@@ -11823,7 +11823,7 @@ var UNASCRIPT_ =
 '          "<textarea class=\\"unartrtext\\" readonly placeholder=\\"ここに中国語訳が出ます\\"></textarea>"+' +
 '          "<button type=\\"button\\" class=\\"unartrsend\\">この中文を送る</button></div>"+' +
 '      "</div>":"";' +
-// 自作スタンプ（画像）を返信欄の置き場所に並べる。カード側と同じ処理をそのまま呼ぶ。
+// 自作スタンプ（画像）を返信欄の場所に並べる。カード側と同じ処理をそのまま呼ぶ。
 '    if(canR&&cid) paintStamps_();' +
 '  }' +
 '  unaApplyFs(unaGetFs());' +   // 覚えている文字の大きさをこの会話にも当てる
@@ -11839,7 +11839,7 @@ var UNASCRIPT_ =
 'var mx=document.getElementById("unaMx"); if(mx) mx.addEventListener("click",closeDetail);' +
 'document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeDetail(); });' +
 // ―― アプリの中からLINEを返す（打つ→確認→事務所PCが送る→結果を出す）――
-// Google側は中身を判断しない窓口なので、op と中身(fields)に分けて命令置き場へ積むだけ。
+// Google側は中身を判断しない窓口なので、op と中身(fields)に分けて命令のフォルダへ積むだけ。
 // 本当に送ってよい相手かは、事務所PCの送信役(send_reply.py)が単独で判断する。
 'var EXEC_UNA_="https://script.google.com/macros/s/AKfycbzSxho3e4CHyAuoymGlzcVwGnLshGoCg53zY18laLrHMq5Cun_pBv8XgRsNxKMDxlKwUA/exec";' +
 'var KEY_UNA_="kx7Q2p9mVt4Zr8";' +
@@ -12223,7 +12223,7 @@ var UNACSS_ =
 '  .unamsub{ font-size:14px; color:var(--sub); margin-top:3px; }' +
 '  .unamx{ appearance:none; border:0; background:none; font-size:28px; line-height:1;' +
 '    color:var(--sub); cursor:pointer; padding:2px 6px; }' +
-// 文字サイズ切り替え（小・中・大）＝小窓の右上
+// 文字サイズ切り替え（小・中・大）＝ポップアップの右上
 '  .unamhr{ display:flex; align-items:center; gap:8px; flex:none; }' +
 '  .unafs{ display:flex; gap:2px; background:var(--line); border-radius:9px; padding:2px; }' +
 '  .unafsb{ appearance:none; border:0; background:none; font:inherit; font-weight:800; cursor:pointer;' +
@@ -12286,7 +12286,7 @@ function renderProcellError_(msg, base, staff, dev) {
 // ========== プロセル頭キャリスト（2026-09-17 まるちゃん依頼・社長版と開発版） ==========
 // プロセル頭をやったことがあり今もLINEがつながっている人を1行ずつ並べ、「キャ案内する？」を
 // しない／する／旅人タグにする の3つのボタンで選んで送る。一覧(procamp_list.json)と前回の選択
-// (procamp_choice.json)は事務所PCが置き場に出す（プロセル頭キャ案内\programs\procamp.py）。
+// (procamp_choice.json)は事務所PCが保存先に出す（プロセル頭キャ案内\programs\procamp.py）。
 // 送信は受付係(op=procamp_save)が共有DBへ残すだけ（タイムツリーにもLINEにも触らない）。
 var PROCAMPCSS_ =
   '.home{max-width:1100px;}' +   /* 表が4列あるので、この画面だけホームより広く使う */
@@ -12655,8 +12655,8 @@ function renderProcStockPage_(base, staff, dev) {
 //  できること＝①売上の行ごとに支払方法を選ぶ ②発票の出し間違いの行を消す（左の売上だけ上に詰めて総計をつなぎ直す）
 //   ③売上を手で1行足す ④その他（レシート発行しない分）に1行足す ⑤小銭の枚数とお札を入れる。
 //  支払方法毎の売上は表の式が自動で出す（2026-11-07 ★元データに式を入れた）＝この画面は見せるだけ。
-//  中身＝事務所PC側の係（発票から売上表\programs\売上帳簿の係.py）が uriagebook.json を置き場へ送る→ここは描くだけ。
-//  書く＝依頼置き場へ op=uriagebook（fields＝{action,…}）→受付係→係が表に書いて読み直す。
+//  中身＝事務所PC側の係（発票から売上表\programs\売上帳簿の係.py）が uriagebook.json を保存先へ送る→ここは描くだけ。
+//  書く＝依頼保存先へ op=uriagebook（fields＝{action,…}）→受付係→係が表に書いて読み直す。
 //  ★テスト期間（2026-11-07〜）は「2026_帳簿_テスト」に書く（本番の売上表には一切ふれない・まるちゃん決定）。
 var UBCSS_ =
   '.ub{width:100%;box-sizing:border-box;max-width:1200px;margin:0 auto;padding:0 6px 70px;text-align:left;}' +
@@ -12933,8 +12933,8 @@ var UBPAYCSS_ =
 
 // ── 裏の書き込みの結果を、ズコのどの画面にいても箱で知らせる見張り（2026-11-07 まるちゃん） ──
 //  「書き込みが成功したら通知して、ズコを開いている限りどこの画面にいてもBOXで出す」。
-//  頼んだ書き込みの控え（依頼の番号）をこのズコの中（localStorage）に残し、どの画面でも数秒おきに結果を見に行く。
-//  終わったら箱を出して控えから消す。閉じても、次に開いた時に結果の箱が出る。箱が重なる時は1つずつ。
+//  頼んだ書き込みのバックアップ（依頼の番号）をこのズコの中（localStorage）に残し、どの画面でも数秒おきに結果を見に行く。
+//  終わったら箱を出してバックアップから消す。閉じても、次に開いた時に結果の箱が出る。箱が重なる時は1つずつ。
 //  ★画面を移るとページが読み直される作りなので、code.js が読まれた時に毎回ここが動き出す（下の一番最後の1行）。
 var UB_PEND_KEY_ = 'sz_ub_pending';
 var UB_EXEC_ = 'https://script.google.com/macros/s/AKfycbzSxho3e4CHyAuoymGlzcVwGnLshGoCg53zY18laLrHMq5Cun_pBv8XgRsNxKMDxlKwUA/exec';
@@ -12990,7 +12990,7 @@ function ubWatchTick_() {
   if (!a.length && !ubPopQ_.length) { clearInterval(ubWatchTimer_); ubWatchTimer_ = null; return; }
   a.forEach(function (o) {
     if (ubChecking_[o.id]) return;
-    // 30分たっても終わらない＝何か起きている（受付係の制限は5分）。失敗として知らせて控えから外す。
+    // 30分たっても終わらない＝何か起きている（受付係の制限は5分）。失敗として知らせてバックアップから外す。
     if (Date.now() - (o.at || 0) > 30 * 60 * 1000) { ubDone_(o, false, ''); return; }
     ubChecking_[o.id] = 1;
     ubJsonp_({ action: 'status', key: UB_KEY_, id: o.id }, function (s) {
@@ -13025,13 +13025,13 @@ function uriageBookScript_(C) {
   window.addEventListener('resize', ubFitMenu_);   // ★2026-11-20 スプレッドシート再現だけ画面の横いっぱいに使う
   var D = null, busy = false, loading = false;
   // ★2026-12-02 まるちゃん「開いた瞬間は10時頃の時間がでた。開いた時に最新のだしてよ　売上帳簿全般」
-  //   ＝開いた時は前回の控え（置き場の uriagebook.json）を先に出さない。最新の読み直しが終わってから出す。
-  //   読み直しに失敗した時だけ控えを出し、時点の横に「最新を読み込めませんでした」と書く（古い物を最新のように見せない）。
+  //   ＝開いた時は前回のバックアップ（保存先の uriagebook.json）を先に出さない。最新の読み直しが終わってから出す。
+  //   読み直しに失敗した時だけバックアップを出し、時点の横に「最新を読み込めませんでした」と書く（古い物を最新のように見せない）。
   var WAITFRESH = true, STALE = null, LOADFAIL = false;
   // ★2026-11-07 まるちゃん「修正するをOKしたとき、かきこみおわるまでまつとうざいので、バックグラウンドで書き込みします…
   //   のBOXを出す。失敗した時だけポップアップで通知」＝書く用事は裏で進める。書き終わるまで、その行は薄く出す。
   var PEND = [];          // 書き込み中の用事（{fields}）。画面には先に反映して見せる
-  // ★画面を開き直しても、まだ終わっていない書き込み（見張りの控え）は数える
+  // ★画面を開き直しても、まだ終わっていない書き込み（見張りのバックアップ）は数える
   function pendAll() { return PEND.concat(ubPendList_()); }
   // ★2026-11-08 まるちゃん「複数の修正作業を同時にまかせたい　裏でプログラムが順番調整すればいいだけ」
   //   ＝待たせない。受付係が届いた順に1件ずつ片付け、係が行を中身で探し直す（消して行がずれても正しい行に書く）。
@@ -13238,7 +13238,7 @@ function uriageBookScript_(C) {
       // ★2026-11-16 まるちゃん「この發票を作廢にすると　の文はいらない　大き目の文字で、作廢の理由を選択してください😊でいい」
       (note ? '<div class="s">' + esc(note) + '</div>' : '') +
       // ★2026-11-16 まるちゃん「一行で表示できる最大の文字の大きさに」「打ち間違いとお客様の取り消しを上下に並べて大きなボタンに。
-      //   確定させるのボタンはいらない」＝確定のボタンを消し、理由のボタンを押すと確認の小窓（作廢する／戻る）が出る。
+      //   確定させるのボタンはいらない」＝確定のボタンを消し、理由のボタンを押すと確認のポップアップ（作廢する／戻る）が出る。
       '<div class="s ubvoidq">作廢の理由を選択してください😊</div>';
     var m = document.createElement('div'); m.className = 'ubmask'; m.id = 'ubMask';
     m.innerHTML = '<div class="ubpick">' + head + '<div class="ubrsn ubrsn1"><button type="button" data-r="打ち間違い">打ち間違い</button><button type="button" data-r="お客様の取り消し">お客様の取り消し</button></div>' +
@@ -13253,13 +13253,13 @@ function uriageBookScript_(C) {
       rsn = b.getAttribute('data-r');
       closePick();
       // ★2026-11-16 まるちゃん「ボタン押したときに確認のメッセージ出なかったからこうなった」（押し間違いで800番を作廢した）
-      //   ＝理由を押したら、共通の確認の小窓で「作廢する／戻る」を聞いてから記録する。
+      //   ＝理由を押したら、共通の確認のポップアップで「作廢する／戻る」を聞いてから記録する。
       popup('發票' + z.no + '番（' + (((z.num || '') + ' ' + (z.name || '')).trim() || '番号なし') + '・' + yen(z.amount) + '）を\n「' + rsn + '」で作廢します。\nよろしいでしょうか？😊', {
         icon: '🚫', cancel: true, noLabel: '戻る', yesLabel: '作廢する',
         onYes: function () {
           ask({ action: 'void', no: z.no, number: z.number, amount: z.amount, reason: rsn, _k: 'v:' + z.no }, '作廢を記録しています');
         },
-        onNo: function () { openVoid(z, note); }      // 戻る＝理由を選ぶ小窓に戻る
+        onNo: function () { openVoid(z, note); }      // 戻る＝理由を選ぶポップアップに戻る
       });
     });
   }
@@ -13274,8 +13274,8 @@ function uriageBookScript_(C) {
   }
   function fetchData(after) {
     jsonp({ action: 'data', name: 'uriagebook.json' }, function (p) {
-      // ★2026-12-02 開いた直後の最新の読み直しが終わるまでは、控えを取っておくだけで画面には出さない
-      // ★2026-12-18 まるちゃん「読み込みが毎回遅い」→「そうする」＝前の控えを先に出し、時点の横に「最新を読んでいます…」。
+      // ★2026-12-02 開いた直後の最新の読み直しが終わるまでは、バックアップを取っておくだけで画面には出さない
+      // ★2026-12-18 まるちゃん「読み込みが毎回遅い」→「そうする」＝前のバックアップを先に出し、時点の横に「最新を読んでいます…」。
       //   最新を読み終わったら入れ替える（12/2の「古い物を最新のように見せない」は、時点と「読んでいます」の表示で守る）。
       if (WAITFRESH) {
         if (p && p.rows && !(D && D.rows)) { STALE = p; D = p; applyPend(); draw(); staleWhen(); if (typeof CP !== 'undefined' && !coinTouched) fillCoins(); else try { coinBtns(); } catch (e) {} }
@@ -13290,7 +13290,7 @@ function uriageBookScript_(C) {
 
   // ── 頼む ──
   //  読み直し（quiet）＝黙って読む。書く用事＝裏で進める：「バックグラウンドで書き込みします」の箱（OK）を出して
-  //  すぐ戻れる。画面には先に反映して見せ（その行は薄く）、失敗した時だけ知らせの小窓を出す（まるちゃん 2026-11-07）。
+  //  すぐ戻れる。画面には先に反映して見せ（その行は薄く）、失敗した時だけ知らせのポップアップを出す（まるちゃん 2026-11-07）。
   function ask(fields, title, onOk, quiet) {
     // ★2026-11-14 作廢の一覧（voidlist）は売上表の読み直しとは別に頼む（重なっても捨てない）
     var lq = quiet && fields.action !== 'voidlist';
@@ -13317,7 +13317,7 @@ function uriageBookScript_(C) {
       //   受付係が理由を付けて断った時（msg あり）は頼み直しても同じなので、すぐ失敗にする。
       if (lq && tries < 2 && !msg) { tries++; try { console.warn('売上帳簿の読み直しを頼み直します', tries, msg || ''); } catch (e) {} setTimeout(go, 3000); return; }
       settle();
-      if (lq) { WAITFRESH = false; LOADFAIL = true; }   // ★2026-12-02 読み直しに失敗＝控えを出し、時点の横に「最新を読み込めませんでした」
+      if (lq) { WAITFRESH = false; LOADFAIL = true; }   // ★2026-12-02 読み直しに失敗＝バックアップを出し、時点の横に「最新を読み込めませんでした」
       if (fields.voids) { VOIDS_INFLIGHT = false; if (AUTHWAIT) reloadAuth(); }
       if (fields.action === 'voidlist') authFailed();
       if (fields.action === 'voidsend') { ubVsSet_(fields.number, false); drawAuth(); }   // 送れなかった時はボタンを戻す
@@ -13404,13 +13404,13 @@ function uriageBookScript_(C) {
   };
   window.addEventListener('ubdone', window.__ubDoneH);
 
-  // ── 数字の欄の共通部品（★売上帳簿全体の決まり）──
+  // ── 数字の欄の共通モジュール（★売上帳簿全体の決まり）──
   // ★2026-11-08 まるちゃん「数字や顧客番号を直す時は、売上追加と同じやり方。この売上帳簿全体のルールにして　共通モジュール」
-  //   売上帳簿の中で数字・顧客番号を入れる所は、必ずこの部品を使う（キーボードの入れ口を作らない）。
+  //   売上帳簿の中で数字・顧客番号を入れる所は、必ずこのモジュールを使う（キーボードの入力欄を作らない）。
   //   欄（.ubbox data-pk="名前"）を押すと、すぐ下にいつもの数字ボタンが出る。右に「入力OK」（data-pok="名前"）を置けば閉じるボタン。
   //   決め方 spec[名前]：kind＝num（顧客番号：M・F・文字なしの切り替え付き）／int（数字だけ）／sint（プラス・マイナス付き＝その他の経費など）
   //     max＝けた数／auto＝入れきったら閉じる（發票番号）／next＝入れきったら次の欄へ（時→分）／lim＝それより大きい数は入れない（時23・分59）
-  //     comma＝金額（3けたごとに区切って見せる・頭の0を消す）／open＝ずっと開いておく（直す小窓）
+  //     comma＝金額（3けたごとに区切って見せる・頭の0を消す）／open＝ずっと開いておく（直すポップアップ）
   //   欄を押した直後の最初の数字は入れ直し（入っている数字を消す手間をなくす）。
   //   onchg(名前)＝欄の中身が変わった時に呼ぶ（顧客番号→顧客名の自動表示に使う・2026-11-09）。
   function padKit(cont, spec, onchg) {
@@ -13553,7 +13553,7 @@ function uriageBookScript_(C) {
       body = '<div class="ubpay">' + body + '</div>';
     } else {
       var cur = { B: x.num, C: x.name, E: x.detail, F: (x.amount == null ? '' : String(x.amount)) }[col] || '';
-      var isPad = (col === 'B' || col === 'F');   // ★数字・顧客番号は売上追加と同じ数字ボタン（共通部品）
+      var isPad = (col === 'B' || col === 'F');   // ★数字・顧客番号は売上追加と同じ数字ボタン（共通モジュール）
       body = (isPad ? '<div class="ubrow"><div class="ubbox" data-pk="v" data-ph="数字を押してください😊"></div></div>' +
           (col === 'B' ? '<div class="ubpn" id="ubPickName" style="display:none"></div>' : '')
         : col === 'E' ? '<textarea id="ubEd" rows="3"></textarea>' : '<input id="ubEd">') +
@@ -13707,7 +13707,7 @@ function uriageBookScript_(C) {
 
   // ── 手で1行足す ──
   // ★2026-11-07 まるちゃん「時計はいらん 欄 時 欄 分 でいい」「欄を押すと数字のパネルが出てくる」
-  //   時・分・發票番号・顧客番号（M・F付き）・金額＝数字の欄の共通部品。開いた時は今の時刻が入っている。
+  //   時・分・發票番号・顧客番号（M・F付き）・金額＝数字の欄の共通モジュール。開いた時は今の時刻が入っている。
   //   時刻は売上表には書かず、画面の時刻の列にだけ出す（係が控える）。發票番号は3けたで閉じる・顧客番号と金額は「入力OK」で閉じる。
   function p2(n) { return ('0' + n).slice(-2); }
   // ── 顧客番号→顧客名（★2026-11-09 まるちゃん「顧客番号を入れたら、自動で入った顧客名をそこに表示させよう。じゃないとわかんない」
@@ -13715,7 +13715,7 @@ function uriageBookScript_(C) {
   //   一覧はパソコン側が作って送る（customer_names.json＝共通部品 szName_ 経由・帳簿でその番号を最後に使った時の書き方。帳簿に無い新しい方は名簿の名前）。
   //   今日の売上表に同じ番号があれば、そちらを先に使う（今日書いた一番新しい書き方）。番号を入れた瞬間に探す（待たせない）。
   //   自動で入った名前はそのまま修正できる。手で入力した名前は、番号を変えても上書きしない。
-  //   ★探し方・一覧はズコ全体の共通部品 szName_（ほかの画面と同じ答え）。ここは今日の売上表の行を先に見るだけ足す。
+  //   ★探し方・一覧はズコ全体の共通モジュール szName_（ほかの画面と同じ答え）。ここは今日の売上表の行を先に見るだけ足す。
   var NAMEW = [];
   var numKey = szName_.key;
   function nameOf(num) {
@@ -13781,7 +13781,7 @@ function uriageBookScript_(C) {
   // ── その他に1行足す ──
   // ★2026-12-18 まるちゃん「内容に その他 を加える。入力欄は消して、どれかのボタンを押すとポップが開く。ホホバとグミ以外は
   //   入力修正欄と『この内容でOK』ボタン。次にそのまま金額を入力させる。次にそのまま支払方法を入力させて、確認画面を出させて
-  //   その場で登録させちゃう」＝画面は顧客番号・氏名・内容のボタンだけ。ボタンからは1つの小窓の中で
+  //   その場で登録させちゃう」＝画面は顧客番号・氏名・内容のボタンだけ。ボタンからは1つのポップアップの中で
   //   内容 → 金額 → 支払方法 → 確認 → 登録 と進む（戻るで1つ前に戻れる）。
   var OK2 = padKit($('ubOther'), { num: { kind: 'num', max: 4 } },
     function (k) { if (k === 'num' && OW) OW.run(); });
@@ -14137,7 +14137,7 @@ function uriageBookScript_(C) {
     }
     $('ubPays').innerHTML = h;
   }
-  // お会計の画面：お客様1人分の作業用の写し（候補の行・次回分・ほか）
+  // お会計の画面：お客様1人分の作業用のコピー（候補の行・次回分・ほか）
   function openCheckout(p) {
     var lines = [];
     (p.lines || []).forEach(function (x) { lines.push(cp(x)); });
@@ -14246,7 +14246,7 @@ function uriageBookScript_(C) {
       closePick(); drawCheckout();
     });
   }
-  // 1行を直す小窓：本日分／次回分／体験／まとめ買い・金額（数字ボタン）・割引・外す
+  // 1行を直すポップアップ：本日分／次回分／体験／まとめ買い・金額（数字ボタン）・割引・外す
   function editLine(i) {
     var l = CUR.lines[i], m = document.createElement('div'); m.className = 'ubmask'; m.id = 'ubMask';
     var w = { timing: l.timing, unit: l.unit, qty: l.qty || 1, note: l.note, base: l.unit };
@@ -14406,7 +14406,7 @@ function uriageBookScript_(C) {
   $('ubGoPay').addEventListener('click', function () { if (!PDAY) PDAY = payDayStr(new Date()); show('ubPay'); loadPay(); });
 
   // ── スプレッドシート再現（2026-11-20・開発の時だけ・表示のみ）──
-  //   裏の係が売上表のそのタブを「グーグルの表が自分で作る見た目」（色・枠・幅・選択肢の形）のまま読んで置き場へ置く
+  //   裏の係が売上表のそのタブを「グーグルの表が自分で作る見た目」（色・枠・幅・選択肢の形）のまま読んで保存先へ置く
   //   （uriagebook_sheet.json）。画面はそれを枠の中にそのまま出すだけ（中の仕掛けは動かさない）。
   if ((window.__SZ_ROLE_ || '') === '開発') $('ubGoSheet').style.display = '';   // ★同日まるちゃん「開発のがめんにはだしてよ」＝開発の画面だけに出す（スタッフ・受付には出ない）
   var SHDAY = '', SHREQ = 0, SHGOT = 0;
@@ -14499,7 +14499,7 @@ function uriageBookScript_(C) {
   $('ubShReload').addEventListener('click', function () { loadSheet(SHDAY); });
 
   // ── 🔍 過去売上の検索（2026-11-20 まるちゃん・読むだけ）──
-  //   裏の係（発票から売上表\programs\過去売上の検索.py）が共有DBの売上の帳面から探し、この端末用の置き場（ubpast_<端末>.json）に置く。
+  //   裏の係（発票から売上表\programs\過去売上の検索.py）が共有DBの売上の記録から探し、この端末用の保存先（ubpast_<端末>.json）に置く。
   if (SZSTAFF_.isEveryone()) $('ubGoPast').style.display = '';   // ★2026-11-20 まるちゃん「過去検索ボタン　全員に出して」＝全員の決まり（SZSTAFF_.EVERYONE）
   var PSREQ = 0;
   function psMsg(t) { var m = $('ubPastMsg'); m.textContent = t || ''; m.style.fontSize = ''; }
@@ -14645,7 +14645,7 @@ function uriageBookScript_(C) {
       if (p && p.rows) { WAL = p; walDraw(); }
     });
   }
-  // 読み直し＝裏の係に頼んで最新を置き場へ置いてもらい、置き場から読む（黙って）
+  // 読み直し＝裏の係に頼んで最新を保存先へ置いてもらい、保存先から読む（黙って）
   function walLoad() {
     devKey(function (ex) {
       var fl = { action: 'walletload' }; for (var ek in ex) fl[ek] = ex[ek];
@@ -14716,7 +14716,7 @@ function uriageBookScript_(C) {
   $('ubWalIn').addEventListener('click', function () { walOpenF('入金'); });
   $('ubWalOut').addEventListener('click', function () { walOpenF('出金'); });
   $('ubWalReload').addEventListener('click', function () { walLoad(); });
-  // ★印刷テスト（本番・2026-11-19）＝確認の小窓のあとだけ送る。結果（発票番号・印刷済みか）は小窓で出す。
+  // ★印刷テスト（本番・2026-11-19）＝確認のポップアップのあとだけ送る。結果（発票番号・印刷済みか）はポップアップで出す。
   if ((window.__SZ_ROLE_ || '') === '開発') $('ubPayPrint').style.display = '';
   $('ubPayPrint').addEventListener('click', function () {
     var b = $('ubPayPrint');
@@ -14856,7 +14856,7 @@ function renderUriageBookPage_(base, staff, dev) {
       '<div id="ubPast" style="display:none">' +
         '<div class="ubtop">' + inBack('ubPastBack') + '<span class="bname ubttl">🔍 お客様の売上履歴の検索</span></div>' +
         // ★2026-11-20 まるちゃん「スマホのバージョンは番号をタップで入れられないようにしないと」→「1」
-        //   ＝顧客番号は共通の数字ボタン（M・F付き・入れるとお名前が出る）、お名前の一部はキーボード。売上一行追加と同じ部品。
+        //   ＝顧客番号は共通の数字ボタン（M・F付き・入れるとお名前が出る）、お名前の一部はキーボード。売上一行追加と同じモジュール。
         '<div class="ubf">' +
           '<label>顧客番号</label><div class="ubrow"><div class="ubnumrow"><div class="ubbox" data-pk="num" data-ph="押して入力"></div>' +
             '<button type="button" data-pok="num" class="ubok" style="display:none">入力OK</button></div></div>' +
@@ -15029,7 +15029,7 @@ function shomeishoScript_(C) {
       cb({ zdv: dv, zdh: h });
     }, function () { cb({}); });
   }
-  // 係に頼む → 済んだら答え（{ok,result}）を受け取る。長い答え（画面・紙）は置き場に別に置いた所を読みに行く。
+  // 係に頼む → 済んだら答え（{ok,result}）を受け取る。長い答え（画面・紙）は保存先に別に置いた所を読みに行く。
   function ask(fn, args, done) {
     devKey(function (ex) {
       var f = { fn: fn, args: args || [] }; for (var k in ex) f[k] = ex[k];
@@ -15090,11 +15090,11 @@ function shomeishoScript_(C) {
   // ★★スマホには何も覚えない（2026-11-10 まるちゃん「はんえいされてない」「なんどもおなじこと」＝同じ日に3回）。
   //   前の作り＝画面とまとめた答えをスマホに覚えて、開いた瞬間にそれを出し、裏で最新を取って差し替える。
   //   → 中身を直した直後は、差し替わるまでの8〜13秒、必ず古い内容が見えていた（押せば古いまま進む）。
-  //   今の作り＝働いている機械が、画面とまとめた答えを置き場の shomeisho_view.json に最新で出しておく
+  //   今の作り＝働いている機械が、画面とまとめた答えを保存先の shomeisho_view.json に最新で出しておく
   //   （中身が変わるたびに出し直す・zuko_shomeisho.publish）。ここは開くたびにそれを窓口から1回で読む
   //   （約2〜3秒・係を通らない）。読めるまでは待つ画面＝古い内容が出る道が無い。
   //   ・念のため、出したあと係にも今の指紋を聞く（fn=stamp）。食い違っていたら読み直し、まだ何も入力していなければ差し替える。
-  //   ・置き場から読めない時だけ、今までどおり係に画面とまとめた答えを聞く（遅いが必ず最新）。
+  //   ・保存先から読めない時だけ、今までどおり係に画面とまとめた答えを聞く（遅いが必ず最新）。
   var LSK = 'sz_shomeisho_page', VIEW = 'shomeisho_view.json', shown = '';
   function showPage(h) { frame.srcdoc = h; frame.style.display = ''; $('smMsg').style.display = 'none'; }
   // まとめた答え（bundle）＝画面が「まとめて取って」と頼んできたら、持っている物をそのまま渡す
@@ -15122,7 +15122,7 @@ function shomeishoScript_(C) {
     $('smMsg').style.display = ''; frame.style.display = 'none';
     $('smRetry').onclick = load; $('smExit').onclick = exit;
   }
-  // 置き場から読めなかった時だけ：係に画面とまとめた答えを聞く
+  // 保存先から読めなかった時だけ：係に画面とまとめた答えを聞く
   function viaClerk() {
     ask('bundle', [], bundleSet);
     ask('page', [], function (err, r) { if (err || !r || !r.html) failed(err); else showPage(r.html); });
@@ -15175,7 +15175,7 @@ function shomeishoScript_(C) {
 }
 // ★📖マニュアル（2026-11-19 まるちゃん「ここに マニュアル ボタンつくって これいれて。でトップのページ番号押すとそのページに飛ぶようにして」）
 //   ＝マニュアルの一覧 → 押すと画像を表紙から順に上から下へ見る。表紙の「◯ページへ」の行を押すと、そのページまで動く。
-//   中身は置き場の manual/<名前>/ にある画像（p00.jpg＝表紙・p01〜）と index.json（ページ数・版・表紙の押せる所の位置）。
+//   中身は保存先の manual/<名前>/ にある画像（p00.jpg＝表紙・p01〜）と index.json（ページ数・版・表紙の押せる所の位置）。
 //   作り直す時は AI自動プログラム\マニュアル一覧\<マニュアル>\ズコに載せる.py を回して tt を保存するだけ＝この画面は直さなくてよい。
 //   マニュアルを足す時は MANUALS_ に1行足す。
 var MANUALS_ = [
@@ -15288,7 +15288,7 @@ function manualScript_(C) {
 }
 // ★📶お店のWi-Fiの設定（2026-11-19 まるちゃん）＝中華電信ルーターの設定の説明書を、表紙から順に上から下へ見る画面。
 // ★2026-11-19 まるちゃん「ページ押すとそのページ飛ぶって機能入れてよ」＝📖マニュアルと同じ画面（renderManualPage_ の1冊だけの形）にした。
-//   表紙の「◯ページ」を押すとそのページへ飛ぶ。中身＝置き場の manual/wifi/p00〜p11.jpg と index.json
+//   表紙の「◯ページ」を押すとそのページへ飛ぶ。中身＝保存先の manual/wifi/p00〜p11.jpg と index.json
 //   （位置は AI自動プログラム\マニュアル一覧\お店のWi-Fiの設定（中華電信ルーター）\ズコに載せる.py で作る・写真のWi-Fiの名前はぼかしてある）。
 function renderWifiManualPage_(base, staff, dev) {
   return renderManualPage_(base, staff, dev, { key: 'wifi', icon: '📶', title: 'お店のWi-Fiの設定' });
@@ -15345,7 +15345,7 @@ var CHATCSS_ =
 // ========== 🍯ハチミツちゃん（2026-11-11 まるちゃん決定） ==========
 // トマトさん（社長）の相談と画像作りの相手。打った文と写真を op=hachimitsu で受付係へ送り、返事と絵をこの画面に出す。
 //  本体＝AI自動プログラム\ハチミツちゃん\programs\honey.py。AIはパソコンの物に一切触れない作り（道具も外部連携も0個）。
-//  会話の控えは受付係から受け取る（本人確認を通った人にだけ返す）。絵は置き場の名前を受け取ってから読みに行く。
+//  会話のバックアップは受付係から受け取る（本人確認を通った人にだけ返す）。絵は保存先の名前を受け取ってから読みに行く。
 var HONEYCSS_ =
   '.hnimg{display:block;width:100%;max-width:420px;border-radius:12px;margin-top:8px;background:#e2e8f0;min-height:120px;}' +
   '.hnqimg{display:block;width:120px;border-radius:10px;margin-top:6px;background:#e2e8f0;min-height:60px;}' +
@@ -15422,7 +15422,7 @@ var HONEYCSS_ =
   '.hnth button{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border:0;border-radius:50%;background:#0f172a;color:#fff;font-size:14px;line-height:24px;padding:0;cursor:pointer;}' +
   // ★2026-11-18 まるちゃん「画像を添付すると、その右側にPDF変換というボタン。押すと白黒というボタンが出て、
   //   それを押すと、ハチミツちゃんにその画像でPDFを作って返す命令が自動で送信される」
-  // ★同日 まるちゃん「それは大きなボタンにして」＝写真の右の残りの幅いっぱい・写真と同じ高さ（押すと小窓で白黒・カラーを選ぶ）
+  // ★同日 まるちゃん「それは大きなボタンにして」＝写真の右の残りの幅いっぱい・写真と同じ高さ（押すとポップアップで白黒・カラーを選ぶ）
   '.hnthumbs .hnpdf{flex:1 1 150px;display:flex;flex-direction:column;gap:8px;background:none;padding:0;box-shadow:none;border-radius:0;}' +
   // ★同日 まるちゃん「PDF変換がボタンに見えない。もっとボタンっぽい色に」＝背景の青緑と同じ色をやめ、赤（PDFの色）＋下に厚み
   '.hnpdf button{width:100%;height:72px;margin-bottom:4px;border:0;border-radius:12px;background:linear-gradient(180deg,#ef4444,#dc2626);color:#fff;font:inherit;font-size:22px;font-weight:800;padding:0 12px;cursor:pointer;white-space:nowrap;box-shadow:0 4px 0 #991b1b,0 6px 12px rgba(0,0,0,.25);}' +
@@ -15461,11 +15461,11 @@ function honeyScript_(C) {
   function ask(fields, busy, done, onProg) {
     devKey(function (ex) { for (var k in ex) fields[k] = ex[k]; ask0(fields, busy, done, onProg); });
   }
-  // ★★2026-11-15 まるちゃん「本番にして」：近道＝Cloudflareのトンネル（zuko.staaa.jp）でサーバーへ直接送る。
+  // ★★2026-11-15 まるちゃん「本番にして」：ショートカット＝Cloudflareのトンネル（zuko.staaa.jp）でサーバーへ直接送る。
   //   前はグーグルの窓口に積んで、サーバーが2秒おき・スマホが1.5秒おきに見に行っていた（受け渡しだけで約5秒）。
-  //   近道は1往復約0.1秒。サーバーは最大25秒その場で待って答えをそのまま返す（長い仕事は番号を返し、/w で待ち直す）。
+  //   ショートカットは1往復約0.1秒。サーバーは最大25秒その場で待って答えをそのまま返す（長い仕事は番号を返し、/w で待ち直す）。
   //   通行証＝窓口が許可済みの鍵（dv+dk）を確かめて出す10分の札（窓口の tpass）。本人確認は受付係で今までと同じ物を通る。
-  //   ★近道が使えない時（札がもらえない・つながらない・すぐ失敗）は、今まで通りグーグルの窓口の道で送る。
+  //   ★ショートカットが使えない時（札がもらえない・つながらない・すぐ失敗）は、今まで通りグーグルの窓口の道で送る。
   //   ★受け付けられた後に切れた時は、窓口の道で送り直さない（同じ頼みを二重に出さない）＝「もう一度」を返す。
   //   ★自宅PC（op=hachimitsu_pc）は今まで通り窓口の道だけ（自宅PCにトンネルは無い）。
   var DIRECT = 'https://zuko.staaa.jp';
@@ -15537,9 +15537,9 @@ function honeyScript_(C) {
           if (s === 401) { try { sessionStorage.removeItem('zk_tpass'); } catch (e) {} again(300); return; }
           if (!j) {
             if (leaving) return;      // 画面を閉じる・開き直す途中で切れた＝覚えた番号を残しておく（開き直した後に続きを待つ）
-            // 送ってすぐ・画面を見ている時に届かない＝近道が使えない→窓口の道へ。それ以外（画面ロック・別のアプリ）はあきらめずに聞き直す
+            // 送ってすぐ・画面を見ている時に届かない＝ショートカットが使えない→窓口の道へ。それ以外（画面ロック・別のアプリ）はあきらめずに聞き直す
             if (first && !document.hidden && Date.now() - t0 < 8000) { finish('fallback'); return; }
-            // 画面を見ているのに何度も届かない＝近道そのものが止まっている。開き直した後なら会話を読み直す（窓口の道でも読める）
+            // 画面を見ているのに何度も届かない＝ショートカットそのものが止まっている。開き直した後なら会話を読み直す（窓口の道でも読める）
             if (!document.hidden) {
               fails++;
               if (!body && fails >= 6) { finish('notfound'); return; }
@@ -15573,7 +15573,7 @@ function honeyScript_(C) {
     if (busy && typeof szOvShow_ === 'function') szOvShow_(szBusyHtml_(busy, false), '#2C7A99');
     var end = function (err, d) { if (busy && typeof szOvHide_ === 'function') szOvHide_(); done(err, d); };
     var me = idn();
-    // ★2026-11-17 まるちゃん「段階を出す」＝ハチミツちゃんが今している作業を、作業中の画面の下に出す（近道の時）。
+    // ★2026-11-17 まるちゃん「段階を出す」＝ハチミツちゃんが今している作業を、作業中の画面の下に出す（ショートカットの時）。
     // ★2026-11-18：送信は作業中の画面を出さず、返事の吹き出しに打ち込むように出す（onProg が受け取る）。
     var prog = onProg || function (t) { if (busy && typeof szOvShow_ === 'function') szOvShow_(szBusyHtml_(busy, '<span style="word-break:keep-all;overflow-wrap:anywhere">' + esc(stageOf(t)) + '</span>'), '#2C7A99'); };
     direct(fields, me, function (err, d) {
@@ -15618,7 +15618,7 @@ function honeyScript_(C) {
   }
   // ★2026-11-11 まるちゃん「スマホに残す形にすれば？」＝一度見た絵はこのスマホの中（IndexedDB）に残し、次からはそこから出す
   //   （通信しない）。残すのは新しい30枚まで（古い物から消す＝スマホが重くならない・約20MB）。
-  //   置き場の入れ物は上書きされるので、名前と版の印（v）の組で覚える＝別の絵と取り違えない。
+  //   保存先の入れ物は上書きされるので、名前と版の印（v）の組で覚える＝別の絵と取り違えない。
   //   読むのは新しい絵から1枚ずつ順番（いっぺんに全部読まない）。
   //   ★見えている所だけ読む形（IntersectionObserver）は、ズコの拡大表示と合わずに読み込みが始まらなかった（2026-11-11 実際に試して）＝使わない。
   var DBN = 'zk_honey', ST = 'img', KEEP = 30, dbp = null;      // ★2026-11-11 まるちゃん「上限30枚でいいよ」
@@ -15631,7 +15631,7 @@ function honeyScript_(C) {
         rq.onsuccess = function () {
           var d = rq.result;
           if (d.objectStoreNames.contains(ST)) { ok(d); return; }
-          // 置き場が無い（壊れた）時は版を上げて作り直す
+          // 保存先が無い（壊れた）時は版を上げて作り直す
           var v = d.version + 1; d.close();
           var r2 = indexedDB.open(DBN, v);
           r2.onupgradeneeded = function () { if (!r2.result.objectStoreNames.contains(ST)) r2.result.createObjectStore(ST); };
@@ -15670,8 +15670,8 @@ function honeyScript_(C) {
       } catch (e) {}
     });
   }
-  // ★2026-11-15 まるちゃん「する」：できた絵も近道（トンネル）で取り寄せる。サーバーの手元に無い絵（前に作った絵・自宅PCの絵）や
-  //   つながらない時は、今まで通りグーグルの置き場から取る。
+  // ★2026-11-15 まるちゃん「する」：できた絵もショートカット（トンネル）で取り寄せる。サーバーの手元に無い絵（前に作った絵・自宅PCの絵）や
+  //   つながらない時は、今まで通りグーグルの保存先から取る。
   function getImg(n, cb) {
     var viaPipe = function () { jsonp({ action: 'data', key: C.key, name: n }, cb); };
     if (!window.fetch) { viaPipe(); return; }
@@ -15721,7 +15721,7 @@ function honeyScript_(C) {
     return h;
   }
   // ★2026-11-17 まるちゃん「PDFを作れるようにして」＝ハチミツちゃんが作ったPDFは「PDFを保存」のボタンで出す。
-  //   押した時だけ取り寄せる（絵と同じ置き場・近道）。スマホの中には残さない（大きいため）。
+  //   押した時だけ取り寄せる（絵と同じ保存先・ショートカット）。スマホの中には残さない（大きいため）。
   function pdfs(list) {
     return (list || []).map(function (x) {
       return '<button type="button" class="hnpdf" data-pn="' + esc(x.n) + '" data-pf="' + esc(x.fname || 'hachimitsu.pdf') + '">📄 PDFを保存<br><span>' + esc(x.fname || '') + '</span></button>';
@@ -15782,7 +15782,7 @@ function honeyScript_(C) {
   }
   // ★2026-11-11 まるちゃん「スマホに文字データを保存してるはずなのに、読み取るのが長い」＝会話の文字は開くたびにサーバーへ取りに行っていた（約18秒）。
   //   会話の文字もこのスマホに残し、開いた瞬間に出す。サーバーの最新は裏で確かめ、違っていた時だけ描き直す。
-  //   残すのは会話の控えと同じ最大50通（数十KB）。
+  //   残すのは会話のバックアップと同じ最大50通（数十KB）。
   var lastJson = '';
   function HK() { return 'zk_honey_hist' + (where === 'pc' ? '_pc' : ''); }      // 会話は機械ごとに別（サーバー／自宅PC）
   function histGet() { try { return JSON.parse(localStorage.getItem(HK()) || 'null'); } catch (e) { return null; } }
@@ -15801,7 +15801,7 @@ function honeyScript_(C) {
     fillAll();
     prefetchPdfs();
   }
-  // ★2026-11-18 まるちゃん：画像を添付したら、その右に大きな「PDF変換」。押すと小窓で「どちらにしますか？」と
+  // ★2026-11-18 まるちゃん：画像を添付したら、その右に大きな「PDF変換」。押すとポップアップで「どちらにしますか？」と
   //   「白黒」「カラー」のボタンが出て、押すとPDFを作る依頼をそのまま送る。
   // ★同日 まるちゃん「白黒にできてないよ」＝前の文（背景は真っ白・文字は黒）だと、箱や手を消して文字だけにしてしまった。
   //   白黒＝写真ごと色だけを抜く（グレー）。何も消さない。
@@ -15828,7 +15828,7 @@ function honeyScript_(C) {
     $('hnText').value = PDF_ASK[kind] + (nm ? 'PDFのファイル名は「' + nm + '」にしてください。' : '') + (typed ? '\n' + typed : '');
     $('hnSend').click();
   }
-  function askPdf() {      // 共通の小窓（左＝白黒・右＝カラー）。外側を押したら何もせず閉じる
+  function askPdf() {      // 共通のポップアップ（左＝白黒・右＝カラー）。外側を押したら何もせず閉じる
     var m = szPopup_('どちらにしますか？😊', { icon: '📄️', cancel: true, noLabel: '白黒', yesLabel: 'カラー',
       onNo: function () { sendPdf('bw'); }, onYes: function () { sendPdf('cl'); } });
     var no = m.querySelector('.szpopno');
@@ -17161,7 +17161,7 @@ function hanbaiScript_(C) {
     drawList();
   }
   // ★2026-12-19 まるちゃん「日本の分もだそう」＝スタッフの見え方では切り替えを出さず、今日の台湾の表の下に今日の日本の表を並べる。
-  //   行には data-c（どちらの国の表か）を付け、押した時にその国に合わせる（修・削・小窓が正しい表の行を使う）。
+  //   行には data-c（どちらの国の表か）を付け、押した時にその国に合わせる（修・削・ポップアップが正しい表の行を使う）。
   function drawList() {
     var a = LCACHE[LM];
     if (a && (!FULL || a.staff_view) && P.jp) {
@@ -17256,7 +17256,7 @@ function hanbaiScript_(C) {
         // ★2026-10-17 まるちゃん「入力：パソコン版はいらない。氏名の右にスタッフのマーク（二行はスペースがもったいない）」
         // ★2026-10-17 まるちゃん「複数行にしないで」＝1件は必ず1行。お客様の欄は横に並べ、入りきらない分は「…」。
         //   ★2026-12-18 まるちゃん「上手く全部表示しないと」で変更＝「修」「削」の分だけ行が高くなったので、お客様の欄は折り返して全部出す。
-        //   行を押すと、その行の中身（備考の全文など）を小窓で出す。
+        //   行を押すと、その行の中身（備考の全文など）をポップアップで出す。
         //   ★日は「20日」だけ（月は上に出ている）。担当のマークは氏名のすぐ右（まるちゃんの最初の指定）＝列を減らして幅をあける。
         //   全期間の時は月が上に無いので「10/20」（去年より前は「25/10/20」）。
         var dTxt = !isAll ? (+dp[2]) + '日' : (dp[0] !== thisY ? dp[0].slice(2) + '/' : '') + (+dp[1]) + '/' + (+dp[2]);
@@ -17413,7 +17413,7 @@ function renderHanbaiPage_(base, staff, dev, product) {
       '</div>' +
       '<div id="hbNum" style="display:none">' + inBack + head('🔢', 'お客様番号検索') + sum +
         '<div class="exbox psbox" id="hbNumBox"></div>' +
-        '<div id="hbNumName" style="display:none"></div>' +   // ★2026-11-09 番号を入れた瞬間に顧客名（共通部品 szName_）
+        '<div id="hbNumName" style="display:none"></div>' +   // ★2026-11-09 番号を入れた瞬間に顧客名（共通モジュール szName_）
         '<div class="hbseg" id="hbNumSeg"><button type="button" data-v="F">F（女性）</button><button type="button" data-v="M">M（男性）</button></div>' +
         pad('hbNumPad') +
         '<button type="button" class="exgo" id="hbNumGo">検索</button>' +
@@ -17751,7 +17751,7 @@ function yformScript_(C) {
               if (x.status === 'pending' || x.status === 'running' || x.status === 'queued' || x.status === '') { setTimeout(poll, 700); return; }
               if (x.status !== 'done') { end(x.result || 'エラーが発生しました。りゅうさんに連絡してください🙇'); return; }
               var d = null; try { d = JSON.parse(x.result || '{}'); } catch (e) {}
-              if (d && d.__bigres) {   // 答えが長い時は置き場に別に置いた場所だけが届く（受付係の共通の手当て）
+              if (d && d.__bigres) {   // 答えが長い時は保存先に別に置いた場所だけが届く（受付係の共通の手当て）
                 jsonp({ action: 'data', key: C.key, name: d.__bigres }, function (y) {
                   var v = null; try { v = JSON.parse(y && y.result); } catch (e) {}
                   if (!v) { end('答えを読み込めませんでした。もう一度試してもらえると嬉しいです🙇'); return; }
@@ -18332,7 +18332,7 @@ function threadsTeaser_(staff, dev) {
 
 function renderThreadsPage_(base, staff, dev) {
   // ★2026-11-05 まるちゃん「スレッズを表示の部分からは、本物のスレッズを再現したい。最近どうを押すと新しいスレッドが出る」
-  //   ＝アカウントのボタンの下は本物のThreadsのプロフィール画面そのもの。投稿の入力は「新しいスレッド」の小窓の中。
+  //   ＝アカウントのボタンの下は本物のThreadsのプロフィール画面そのもの。投稿の入力は「新しいスレッド」のポップアップの中。
   var head = '<div class="hhead"><span class="bmark">' + THREADS_LOGO_ + '</span><span class="bname">スレッズコ</span></div>';
   if (threadsTeaser_(staff, dev)) {
     return '<style>' + HOMECSS_ + EXPADCSS_ + HANBAICSS_ + THREADSCSS_ + '</style>' +
@@ -18404,7 +18404,7 @@ function renderThreadsPage_(base, staff, dev) {
           '</div></div>' +
           '<div class="s"><button type="button" id="thApprove">返信を確認して承認<span class="sw"><i></i></span></button></div>' +
           // ★2026-11-12 インスタのストーリーズへの同時シェアは、Threadsは「出せた（SUCCESS）」と答えるのに、インスタに出てこない（本番で2回確かめた）
-          //   ＝押しても何も起きないので、この欄ごと出さない（display:none を外せば戻る。受付・画面の部品は残してある）。
+          //   ＝押しても何も起きないので、この欄ごと出さない（display:none を外せば戻る。受付・画面のモジュールは残してある）。
           '<div class="s" style="display:none"><div class="h">オーディエンス</div><button type="button" id="thShareBtn">他のシェア先...<span class="r"></span></button>' +
             '<div id="thShareRow" style="display:none"><button type="button" id="thIgs">Instagramのストーリーズ<span class="sw"><i></i></span></button></div></div>' +
         '</div>' +
@@ -18477,7 +18477,7 @@ function threadsScript_(C) {
   var RC = 'everyone', LAST = null, DATA = null;
   var idn = function () { return { who: window.__SZ_WHO_ || '', role: window.__SZ_ROLE_ || '', device: window.__SZ_DEVICE_ || '' }; };
   var warn = function (m) { if (typeof szPopup_ === 'function') szPopup_(m); else alert(m); };
-  // ★文字の数え方はThreadsと同じ（2026-11-05 実測：😊は1文字・肌の色つき👍🏻は2文字＝文字の部品の数）。
+  // ★文字の数え方はThreadsと同じ（2026-11-05 実測：😊は1文字・肌の色つき👍🏻は2文字＝文字のモジュールの数）。
   function tlen(t) { return Array.from(t).length; }
 
   function jsonp(p, cb) {
@@ -18516,7 +18516,7 @@ function threadsScript_(C) {
           if (x.status === 'pending' || x.status === 'running' || x.status === 'queued' || x.status === '') { setTimeout(tick, 1000); return; }
           if (x.status !== 'done') { end(x.result || 'エラーが発生しました。りゅうさんに連絡しました。'); return; }
           var d = null; try { d = JSON.parse(x.result || '{}'); } catch (e) {}
-          // 答えが長い時は、置き場に別に置いた場所だけが届く（受付係の共通の手当て）＝そこを読みに行く
+          // 答えが長い時は、保存先に別に置いた場所だけが届く（受付係の共通の手当て）＝そこを読みに行く
           if (d && d.__bigres) {
             jsonp({ action: 'data', key: C.key, name: d.__bigres }, function (y) {
               var v = null; try { v = JSON.parse(y && y.result); } catch (e) {}
@@ -18567,7 +18567,7 @@ function threadsScript_(C) {
     if (DATA) { DATA.cur = CUR; cacheSet(DATA); }
   });
 
-  // ── 「新しいスレッド」の小窓（★2026-11-09 まるちゃん「本物と完璧に同じに」＝本物を裏のブラウザで開いて測り、並び・動きを合わせた）──
+  // ── 「新しいスレッド」のポップアップ（★2026-11-09 まるちゃん「本物と完璧に同じに」＝本物を裏のブラウザで開いて測り、並び・動きを合わせた）──
   //   ・道具の絵は本物の線の絵（C.ico）。公式の仕組みで使えない物も本物と同じ色で出し、押すと案内だけ出す。
   //   ・残りの文字数は本物と同じく「残り50文字から」右下に出す（超えたら赤）。何も書いていない時・超えた時は「投稿」を押せない。
   //   ・下書きは公式の仕組みに無いので、この端末に覚えておく（アカウントごと）。
@@ -18590,7 +18590,7 @@ function threadsScript_(C) {
   }
 
   // ── 投稿の欄（★2026-11-12 まるちゃん「全部作って」で作り直した）──
-  //   1つ目の投稿も続きの投稿も、同じ部品（.tblk）で、写真・動画・アンケート・添付テキスト（文字の飾りつき）・引用を持てる。
+  //   1つ目の投稿も続きの投稿も、同じモジュール（.tblk）で、写真・動画・アンケート・添付テキスト（文字の飾りつき）・引用を持てる。
   //   中身は欄ごとに el.S に持つ（1つ目＝thBlk0）。位置情報・予約・インスタのストーリーズへの同時シェアは投稿全体で1つ。
   var B0 = $('thBlk0');
   var LOC = null, SCHED = 0, IGS = false;   // 位置情報 {id,name}／予約の日時（ミリ秒）／インスタのストーリーズにも出す
@@ -18610,7 +18610,7 @@ function threadsScript_(C) {
     blk = blk || B0;
     var S = st(blk), first = blk === B0, h;
     // ★2026-11-12 位置情報は、メタの審査を通るまで本物の場所を検索できない（どの言葉でも「Menlo Park」などアメリカの見本の場所だけが返る）
-    //   ＝間違った場所を付けないよう、ボタンを出さない。審査が通ったら下の false を外す（受付・画面の部品は残してある）。
+    //   ＝間違った場所を付けないよう、ボタンを出さない。審査が通ったら下の false を外す（受付・画面のモジュールは残してある）。
     var loc = (false && first) ? icBtn('loc', 'loc', '位置情報', 18) : '';
     var qt = S.quote ? '' : icBtn('quote', 'quote', '引用投稿');
     if (S.media.length) h = mediaBtn('追加') + icBtn('emo', 'emoji', '絵文字を追加') + qt + loc;
@@ -19088,7 +19088,7 @@ function threadsScript_(C) {
     } });
   });
 
-  // ── スレッドに追加（続きの投稿・5つまで。1つ目と同じ部品＝写真・アンケート・添付テキスト・引用も付けられる） ──
+  // ── スレッドに追加（続きの投稿・5つまで。1つ目と同じモジュール＝写真・アンケート・添付テキスト・引用も付けられる） ──
   var PARTS = '<div class="tqc" style="display:none"></div><div class="tmed"></div><div class="tmed tgifb" style="display:none"></div>' +
     '<div class="tpoll" style="display:none"><input class="tp1" maxlength="25" placeholder="はい"><input class="tp2" maxlength="25" placeholder="いいえ">' +
     '<input class="tp3 add" maxlength="25" placeholder="別の選択肢を追加"><input class="tp4 add" maxlength="25" placeholder="別の選択肢を追加" style="display:none">' +
@@ -19139,7 +19139,7 @@ function threadsScript_(C) {
   $('thIgs').addEventListener('click', function () { IGS = !IGS; drawOpt(); });
   $('thSchedMenu').addEventListener('click', function () { closeMenus(); openSched(); });
 
-  // ── 小窓の中の押す・入力をまとめて受ける ──
+  // ── ポップアップの中の押す・入力をまとめて受ける ──
   $('thCompose').addEventListener('click', function (e) {
     var t = e.target;
     var off = t.closest('[data-off]');
@@ -19389,7 +19389,7 @@ function threadsScript_(C) {
     } });
   });
 
-  // ── 小窓を開く・閉じる ──
+  // ── ポップアップを開く・閉じる ──
   function hasDraft() {
     return allBlks().some(function (b) { var S = st(b); return !blkEmpty(b) || S.long || S.quote || (S.poll && pollVals(b).some(function (x) { return x; })); }) ||
       !!$('thTopicText').value.trim() || !!LOC || !!SCHED;
@@ -19672,7 +19672,7 @@ function threadsScript_(C) {
   try { WEB = JSON.parse(localStorage.getItem(WKEY) || '{}') || {}; INS = JSON.parse(localStorage.getItem(IKEY) || '{}') || {}; } catch (e) {}
   function webOf(a, d) { return WEB[a + '_' + d] || (d === 30 ? null : null); }
   // ★2026-11-09：同じ端末でこの画面を2つ開いていると、あとから覚えた方が丸ごと上書きして、もう片方が読んだ物を消していた
-  //   （試し用の窓で実際に起きた）。覚える前に端末の中身と合わせ、期間ごとに新しく読んだ方を残す。
+  //   （テスト用の窓で実際に起きた）。覚える前に端末の中身と合わせ、期間ごとに新しく読んだ方を残す。
   function mergeNewer(mine, key) {
     var st = {};
     try { st = JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch (e) {}
@@ -19684,7 +19684,7 @@ function threadsScript_(C) {
     try { localStorage.setItem(IKEY, JSON.stringify(mergeNewer(INS, IKEY))); } catch (e) {}
   }
   // ★2026-11-09：7・14・90日の分は、期間で変わる数字（閲覧者など）だけを覚える。フォロワー一覧・投稿の数・再投稿は
-  //   どの期間でも同じ＝30日の分だけ持つ（ズコ全体で端末に覚えられる量は約5MB。ほかの画面の控えを押し出さないため）。
+  //   どの期間でも同じ＝30日の分だけ持つ（ズコ全体で端末に覚えられる量は約5MB。ほかの画面のバックアップを押し出さないため）。
   function slim(r, d) { return d === 30 ? r : { ok: r.ok, ins: r.ins || {}, login: r.login || '', _t: r._t }; }
   // 届いた物が今出ている画面に関係する時だけ描き直す（裏の読み込みのたびに、開いているコメント欄などが閉じないように）。
   function redrawFor(kind, a, d) {
@@ -20347,7 +20347,7 @@ function fbScript_(C) {
               if (x.status === 'pending' || x.status === 'running' || x.status === 'queued' || x.status === '') { setTimeout(tick, 1000); return; }
               if (x.status !== 'done') { done(x.result || 'エラーが発生しました。りゅうさんに連絡しました。'); return; }
               var d = null; try { d = JSON.parse(x.result || '{}'); } catch (e) {}
-              if (d && d.__bigres) {   // 答えが長い時は置き場に別に置いた場所だけが届く（受付係の共通の手当て）
+              if (d && d.__bigres) {   // 答えが長い時は保存先に別に置いた場所だけが届く（受付係の共通の手当て）
                 jsonp({ action: 'data', key: C.key, name: d.__bigres }, function (y) {
                   var v = null; try { v = JSON.parse(y && y.result); } catch (e) {}
                   if (!v) { done('答えを読み込めませんでした。もう一度試してもらえると嬉しいです🙇'); return; }
@@ -20602,7 +20602,7 @@ function fbScript_(C) {
       if (cm) {
         if (!can('reply')) { warn(NOPERM); return; }
         var cid2 = cm.getAttribute('data-cmenu');
-        // ★2026-11-10 本物の試し：お店自身のコメントはメタが非表示にさせない（#200）＝お客様のコメントだけ非表示を出す
+        // ★2026-11-10 本物のテスト：お店自身のコメントはメタが非表示にさせない（#200）＝お客様のコメントだけ非表示を出す
         sheet((cOf(cid2).page ? [] : [
           { t: 'コメントを非表示', go: function () { simple({ kind: 'chide', acct: CUR, post: id, cid: cid2, hide: true }, 'コメントを非表示にしています', function (err) { if (err) { warn(err); return; } doneShow('コメントを非表示にしました', reload); }); } },
           { t: '非表示を解除', go: function () { simple({ kind: 'chide', acct: CUR, post: id, cid: cid2, hide: false }, 'コメントを表示に戻しています', function (err) { if (err) { warn(err); return; } doneShow('コメントを表示に戻しました', reload); }); } }
@@ -20618,7 +20618,7 @@ function fbScript_(C) {
         confirmGo((REP ? REP.who + 'さんに返信' : pageName() + 'としてコメント') + 'しますか？😊', function () {
           simple(f, REP ? '返信しています' : 'コメントしています', function (err) {
             if (err) { warn(err); return; }
-            // ★2026-11-10 本物の試し：書いた直後はメタの一覧に数秒出てこない＝先に画面へ足し、少し待ってから読み直す
+            // ★2026-11-10 本物のテスト：書いた直後はメタの一覧に数秒出てこない＝先に画面へ足し、少し待ってから読み直す
             CM[id] = CM[id] || []; CM[id].push({ id: 'tmp' + Date.now(), msg: tx, at: Date.now() / 1000, page: true, who: pageName(), lk: 0, parent: REP ? REP.id : '' });
             REP = null; p.c = (p.c || 0) + 1; cacheSet(DATA); doneShow(f.kind === 'reply' ? '返信が完了しました' : 'コメントが完了しました', function () { draw(); setTimeout(reload, 5000); });
           });
@@ -20687,7 +20687,7 @@ function fbScript_(C) {
         send, function () { done('写真・動画を送れませんでした。数を減らして、もう一度試してもらえると嬉しいです🙇'); });
     });
   }
-  // 下から出る選択の小窓（本物のFacebookのメニューと同じ形）
+  // 下から出る選択のポップアップ（本物のFacebookのメニューと同じ形）
   function sheet(items) {
     var d = document.createElement('div'); d.className = 'fbsh';
     d.innerHTML = '<div class="bg"></div><div class="pn">' + items.map(function (it, i) {
@@ -21261,7 +21261,7 @@ function fbScript_(C) {
     ask({ kind: 'perm_get' }, function (err, d) { if (err) { e.remove(); warn(err); return; } T = d; T.people = T.people || {}; draw(); });
   }
 
-  // ── 読み直す（受付係は控えが10分以内なら読み直さずに控えを返す。⟳は今すぐ）──
+  // ── 読み直す（受付係はバックアップが10分以内なら読み直さずにバックアップを返す。⟳は今すぐ）──
   function loadWeb(acct, force) {
     if (!acct) return;
     if (BUSY[acct]) { if (force) AGAIN[acct] = true; return; }
@@ -21402,7 +21402,7 @@ var INSTACSS_ =
   '.ignav .on{width:72px;height:40px;border-radius:20px;background:#f0f2f5;display:flex;align-items:center;justify-content:center;}' +
   '.ignav .on .me{box-shadow:0 0 0 2px #000;}' +
   '.igp>.ignav{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;border-top:0;}' +
-  // ── 作成（＋）の小窓＝本物のインスタの「作成」と同じ並び ──
+  // ── 作成（＋）のポップアップ＝本物のインスタの「作成」と同じ並び ──
   '.igsheet{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;}' +
   '.igsheet .in{background:#fff;color:#000;width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:8px 0 24px;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",Roboto,"Noto Sans JP",sans-serif;}' +
   '.igsheet .bar{width:40px;height:4px;border-radius:2px;background:#c7c7c7;margin:4px auto 10px;}' +
@@ -21781,7 +21781,7 @@ function instaScript_(C) {
               if (x.status === 'pending' || x.status === 'running' || x.status === 'queued' || x.status === '') { setTimeout(tick, 1000); return; }
               if (x.status !== 'done') { done(x.result || 'エラーが発生しました。りゅうさんに連絡しました。'); return; }
               var d = null; try { d = JSON.parse(x.result || '{}'); } catch (e) {}
-              if (d && d.__bigres) {   // 答えが長い時は置き場に別に置いた場所だけが届く（受付係の共通の手当て）
+              if (d && d.__bigres) {   // 答えが長い時は保存先に別に置いた場所だけが届く（受付係の共通の手当て）
                 jsonp({ action: 'data', key: C.key, name: d.__bigres }, function (y) {
                   var v = null; try { v = JSON.parse(y && y.result); } catch (e) {}
                   if (!v) { done('答えを読み込めませんでした。もう一度試してもらえると嬉しいです🙇'); return; }
@@ -22009,7 +22009,7 @@ function instaScript_(C) {
     b.style.display = '';
     b.innerHTML = '<span>' + (APVL[CUR] ? '下書き・変更' + w + '件' + (ng ? '（差し戻し' + ng + '件）' : '') : '下書きを読み込んでいます…') + '</span><button type="button" id="igApvList">' + (ISADMIN ? '承認作業' : '一覧') + '</button>';   // ★2026-11-14 まるちゃん「右側の一覧を承認という文字にしてボタンに」
   }
-  // 承認待ちを重ねた完成形（本番の中身は書き換えない＝写しを作る）
+  // 承認待ちを重ねた完成形（本番の中身は書き換えない＝コピーを作る）
   function apvView(v0) {
     var v = {}; for (var k in v0) v[k] = v0[k];
     var p = {}; for (var k2 in (v0.prof || {})) p[k2] = v0.prof[k2];
@@ -22055,7 +22055,7 @@ function instaScript_(C) {
   //   リンク・音楽・スタンプは、本番ではインスタの形で付く＝ここでは何が付くかを同じ位置に出すだけ。
   function apvIsStory(it) { return it.kind === 'phone_story' || (it.kind === 'post' && (it.light || {}).type === 'story'); }
   var APV_MEDIA = {}, APV_ORD = [];      // 下書きの番号ごとの大きな写真・動画（★2026-12-02 動画の入った物は新しい3件だけ覚える＝iPhoneの記憶あふれで真っ黒になるのを防ぐ）
-  function apvBlobUrl(src) {      // 動画の data: の文字を、記憶の軽い置き場（blob）の住所に替える
+  function apvBlobUrl(src) {      // 動画の data: の文字を、記憶の軽い保存先（blob）の住所に替える
     try {
       var i = src.indexOf(','), mt = src.slice(5, src.indexOf(';')), bin = atob(src.slice(i + 1)), n = bin.length, a = new Uint8Array(n);
       for (var j = 0; j < n; j++) a[j] = bin.charCodeAt(j);
@@ -23149,7 +23149,7 @@ function instaScript_(C) {
     });
   }
   function restoreDraft(c, dr) {
-    CMEDIA = (dr.media || []).map(function (m) { var q = {}; for (var k in m) q[k] = m[k]; if (m.video) q.url = apvBlobUrl('data:video/mp4;base64,' + m.b64); return q; });   // ★2026-12-02 動画は軽い置き場の住所で（iPhoneの真っ黒対策）
+    CMEDIA = (dr.media || []).map(function (m) { var q = {}; for (var k in m) q[k] = m[k]; if (m.video) q.url = apvBlobUrl('data:video/mp4;base64,' + m.b64); return q; });   // ★2026-12-02 動画は軽い保存先の住所で（iPhoneの真っ黒対策）
     CHIDE = dr.hide == null ? null : dr.hide; CLOC = dr.loc || null; CMUS = dr.mus || null; CSTK = dr.stk || []; CPEN = dr.pen || []; CEFF = dr.eff || '';
     var sv = function (id, x) { var o = document.getElementById(id); if (o && x != null) { if (o.type === 'checkbox') o.checked = !!x; else o.value = x; } };
     sv('igcCap', dr.cap); sv('igcLink', dr.link); sv('igcLinkT', dr.linkt); sv('igcSCap', dr.scap); sv('igcCF', dr.cf); sv('igcTags', dr.tags);
@@ -23886,7 +23886,7 @@ function instaScript_(C) {
     var acct = CUR, p = prof();
     var el = document.createElement('div'); el.className = 'igp igsr'; el.id = 'igFl';
     var title = which === 'following' ? 'フォロー中' : 'フォロワー';
-    // ★2026-11-10 エミュレーターの本物：名前の下に「フォロワー◯人｜フォロー中◯人」のタブ（押すと切り替わる）と検索の入れ口
+    // ★2026-11-10 エミュレーターの本物：名前の下に「フォロワー◯人｜フォロー中◯人」のタブ（押すと切り替わる）と検索の入力欄
     var head = '<div class="w"><div class="igph"><button type="button" data-flback="1">' + IC.back + '</button><b>' + esc(p.user || '') + '</b><span></span></div>' +
       '<div class="igfltab"><button type="button" data-flsw="followers"' + (which === 'following' ? '' : ' class="on"') + '>フォロワー' + num(p.followers) + '人</button>' +
       '<button type="button" data-flsw="following"' + (which === 'following' ? ' class="on"' : '') + '>フォロー中' + num(p.following) + '人</button></div>' +
@@ -23927,7 +23927,7 @@ function instaScript_(C) {
   }
   // ── プロフィールの「＋追加」＝バナー（2026-11-09 まるちゃん「３ついかつくる」）──
   //   本物のアプリと同じ「バナー」の画面：上＝プロフィールに表示中（外せる）／下＝追加できる（スレッズ・フェイスブック）。
-  //   アプリにしか無い＝疑似スマホの用事（phone_banners／phone_banner）。前に読んだ一覧は置き場 instaphone_banners_<acct>.json からすぐ出す。
+  //   アプリにしか無い＝疑似スマホの用事（phone_banners／phone_banner）。前に読んだ一覧は保存先 instaphone_banners_<acct>.json からすぐ出す。
   function openBanners() {
     if (!can('profile')) { warn(NOPERM); return; }
     var acct = CUR;
@@ -23978,7 +23978,7 @@ function instaScript_(C) {
       if (v && (v.on || v.add)) draw(v); else load();
     });
   }
-  // ズコでアーカイブした投稿の一覧（疑似スマホのある機械がグーグルの置き場に置く instaphone_archived_<acct>.json）
+  // ズコでアーカイブした投稿の一覧（疑似スマホのある機械がグーグルの保存先に置く instaphone_archived_<acct>.json）
   function openArch() {
     if (!can('post')) { warn(NOPERM); return; }
     var acct = CUR;
@@ -23992,7 +23992,7 @@ function instaScript_(C) {
       if (e.target.closest('[data-arall]')) {
         phone({ kind: 'phone_archive_list', acct: acct }, 'インスタのアーカイブを読み込んでいます（1件30秒ほどかかります）', function (err) {
           if (err) { warn(err); return; }
-          readList();      // 一覧は大きいので答えには入れず、置き場に置いてある（2026-11-09）
+          readList();      // 一覧は大きいので答えには入れず、保存先に置いてある（2026-11-09）
         });
         return;
       }
@@ -24336,7 +24336,7 @@ function instaScript_(C) {
           szPopup_('この下書きを削除しますか？😊（本番には出ません）', { cancel: true, onYes: function () {
             busyAsk({ kind: 'apv_del', aid: aid }, false, '削除しています', '', function (err) {
               if (err) { warn(err); return; }
-              // ★2026-11-12 試しで分かった：読み直しが終わるまで約10秒、消した下書きが並びに残っていた＝先に手元の一覧から外して描き直す
+              // ★2026-11-12 テストで分かった：読み直しが終わるまで約10秒、消した下書きが並びに残っていた＝先に手元の一覧から外して描き直す
               closePost(); APVL[CUR] = (APVL[CUR] || []).filter(function (x) { return x.id !== aid; }); apvBar(); drawApp(); apvLoad(CUR); doneBox('削除が完了しました');
             });
           } });
@@ -24883,7 +24883,7 @@ function instaScript_(C) {
       }
       if (t.id === 'igheCv') {
         // ★2026-11-09：ブラウザ版の画面では、もともと入っているストーリーをカバーにできないが、
-        //   受付係が保存の時にカバーの指定を添える作りにした（試しのハイライトで確認）＝選んだ物から全部選べる。
+        //   受付係が保存の時にカバーの指定を添える作りにした（テストのハイライトで確認）＝選んだ物から全部選べる。
         // ★2026-11-16 本物のアプリと同じく、カバーは「選んだストーリーズ」か「写真（スマホのアルバム）」から選べる。
         //   写真は丸い枠の中で、指で動かして位置を、下のバーで大きさを合わせる→「完了」で正方形に切り抜く。
         if (!SEL.length) { warn('先にストーリーズを選択してください😊'); return; }
@@ -25012,7 +25012,7 @@ function instaScript_(C) {
     });
   }
 
-  // ── 本物の画面から読み直す（受付係は控えが30分以内なら読み直さずに控えを返す。⟳は今すぐ）──
+  // ── 本物の画面から読み直す（受付係はバックアップが30分以内なら読み直さずにバックアップを返す。⟳は今すぐ）──
   var AGAIN = {};
   function loadWeb(acct, force) {
     // ★2026-11-09：読み込み中に⟳を押すと黙って無視されていた＝終わったあとに今すぐの読み直しをもう1回行う
@@ -25068,7 +25068,7 @@ function instaScript_(C) {
   //        → ここから専用ブラウザを使う重い物：お知らせ → ストーリーズ → フォロワー・フォロー中 → ハイライトの中身。今のアカウントから、ほかのアカウントへ。
   //   ★一度に1つだけ頼む。専用ブラウザを使う物は1つ読み終わるごとに20秒あける（サーバーはメモリに余裕が無い）。30分以内に読んだ物は読まない。
   //   ★まだ一度も読んでいない物を先に読む。失敗した種類（アカウントごと）はその回はもう頼まない（失敗はりゅうさんのLINEに届くので何度も送らない）。
-  //   ★覚える場所は IndexedDB（大きく使える）。ズコ全体で約5MBの localStorage は使わない＝ほかの画面の控えを押し出さない。
+  //   ★覚える場所は IndexedDB（大きく使える）。ズコ全体で約5MBの localStorage は使わない＝ほかの画面のバックアップを押し出さない。
   //     7日より前に読んだ物は開いた時に消す（たまり続けない）。権限が無い物は頼まない。
   //   ★2026-11-21 まるちゃん「推奨どおり修正」：11/21 12:02 に2台の裏の読み込みが重なり、メタ公式のアプリ全体の1時間の上限に達した。
   //     ① 裏の読み込みの依頼には pf:1 を付ける＝サーバーは30分以内にどの端末かが読んだ答えを返す（インスタに聞かない・Instagram投稿\programs\insta_zuko.py _compute_shared）。
@@ -25189,14 +25189,14 @@ function instaScript_(C) {
       if (!IDB) { PF.on = false; return; }   // 覚える場所が使えない端末では裏の読み込みをしない
       var it = pfNext(T);
       if (!it) { PF.on = false; return; }
-      var q = JSON.parse(JSON.stringify(it.f)); q.pf = 1;   // 裏の読み込みの印＝サーバーの共通の控えを使ってよい
+      var q = JSON.parse(JSON.stringify(it.f)); q.pf = 1;   // 裏の読み込みの印＝サーバーの共通のバックアップを使ってよい
       ask(q, function (err, d) {
         PF.on = false; PF.done[it.key] = 1;
         if (err && pfIsLimit(err)) { pfStop(); return; }   // 回数の上限＝この回の裏の読み込みを全部止める
         if (err || !d) PF.bad[it.t + '_' + it.a] = 1;
         else {
           pfPut(it.key, d);
-          if (it.t === 'dm_list') { try { localStorage.setItem('ig_dm_v1_' + it.a, JSON.stringify(d)); } catch (e) {} }   // メッセージの画面が先に出す控え
+          if (it.t === 'dm_list') { try { localStorage.setItem('ig_dm_v1_' + it.a, JSON.stringify(d)); } catch (e) {} }   // メッセージの画面が先に出すバックアップ
         }
         igProg(T);
         setTimeout(pfRun, it.heavy ? 20000 : 300);
@@ -25213,7 +25213,7 @@ function instaScript_(C) {
 
   var _c = cacheGet();
   // ★2026-11-13 まるちゃん「インズコを開いて表示しても、DMも、次回また一からになる」＝原因を記録で調べる（画面は変えない）。
-  //   開いた時に「前の中身があったか（文字数）・何分前に保存した物か・アカウントの数・DMの一覧の控えがあるか・
+  //   開いた時に「前の中身があったか（文字数）・何分前に保存した物か・アカウントの数・DMの一覧のバックアップがあるか・
   //   端末の保存の使用量・保存に失敗した印」を、開くまでの秒数の記録（共有DB superzuko_boot_timing の raw の ig）に足す。
   try {
     var _ls = 0;
@@ -25256,7 +25256,7 @@ var KAESHICSS_ =
 // ★独立画面（2026-11-21 まるちゃん）＝パソコン版ズコのボタンが「別の窓で開くか・ズコの中で開くか」を見るだけ。
 //   ★同日 まるちゃん「むちゃくちゃわかりにくい。一覧で並べられても理解できない」＝ホームと同じフォルダの形・同じ絵で並べ、
 //     別の窓で開くボタンにだけ「🪟 独立画面」の印を付ける（文字の表はやめた・同日まるちゃん「別の窓じゃなくて独立画面にして」）。
-//   中身＝置き場の dokuritsu.json（PC版スーパーズコ\programs\独立画面の一覧を作る.py が、パソコン版のボタンの決まりと
+//   中身＝保存先の dokuritsu.json（PC版スーパーズコ\programs\独立画面の一覧を作る.py が、パソコン版のボタンの決まりと
 //   共通\画面\ホームのフォルダ.js のフォルダ分けから作る＝ここで書き写さない）。
 function renderDokuritsuPage_(base, staff, dev) {
   return '<style>' + HOMECSS_ +
@@ -25429,7 +25429,7 @@ function kyakuStatScript_(C) {
 }
 // ★🔗 Claudeと接続（2026-11-24 まるちゃん決定・全体の決まり0-14）＝自宅PCのClaudeアプリの会話を一覧で出し、押すとその会話を
 //   スマホのClaudeアプリから話しかけられるようにする（スマホ接続＝Remote Control をオンにする）。
-//   受けるのは自宅PC（AI自動プログラム\Claudeと接続\programs\claude_connect.py・op=claude_connect）。窓口の道だけ（近道は使わない）。
+//   受けるのは自宅PC（AI自動プログラム\Claudeと接続\programs\claude_connect.py・op=claude_connect）。窓口の道だけ（ショートカットは使わない）。
 //   使えるのは、まるちゃんのスマホと自宅PCのパソコン版ズコだけ（本人確認は自宅PC側）。りゅうツール・開発者だけ。PC版 super_pc.py も同じ画面を窓で開く。
 function renderClaudeConnPage_(base, staff, dev) {
   var C = {
@@ -25500,7 +25500,7 @@ function claudeConnScript_(C) {
               if (!v || !v.ok) { done((v && v.error) || '答えを読み込めませんでした。もう一度試してもらえると嬉しいです🙇'); return; }
               done(null, v);
             };
-            // 大きい答え（会話の一覧など）は置き場のファイルで届く（🍯ハチミツちゃんと同じ受け取り方）
+            // 大きい答え（会話の一覧など）は保存先のファイルで届く（🍯ハチミツちゃんと同じ受け取り方）
             if (d && d.__bigres) {
               jsonp({ action: 'data', key: C.key, name: d.__bigres }, function (y) {
                 var v = null; try { v = JSON.parse(y && y.result); } catch (e) {}
@@ -26493,7 +26493,7 @@ function renderAkijikanPage_(d, base, staff, dev) {
     : '';
 
   return '' +
-'<style>' + EXPADCSS_ + AKICSS_ + '</style>' +   /* 数字ボタンは共通の部品（「◯分」で使う・2026-11-15） */
+'<style>' + EXPADCSS_ + AKICSS_ + '</style>' +   /* 数字ボタンは共通のモジュール（「◯分」で使う・2026-11-15） */
 '<div class="akiwrap">' +
   '<div class="akibar">' +
     (soloWin_() ? '' : '<a class="akihome" href="' + (base || '') + '?view=home' + roleSfx_(staff, dev) + '" target="_top">← 戻る</a>') +   // ★2026-11-21 独立画面の一番上は戻るを出さない
@@ -27030,7 +27030,7 @@ var AKICSS_ =
 '    background:var(--akicard); border:1px solid var(--akiline); border-radius:10px;' +
 '    padding:11px clamp(9px,4.2vw,16px); cursor:pointer; }' +
 '  .akiwd.on{ color:#fff; background:var(--akiprimary); border-color:var(--akiprimary); }' +
-// ★2026-11-15 長さの絞り込みボタンと「◯分」の数字ボタンの置き場所＝共通の部品（AKIDURCSS_・施術後の予約と同じ物）。
+// ★2026-11-15 長さの絞り込みボタンと「◯分」の数字ボタンの場所＝共通のモジュール（AKIDURCSS_・施術後の予約と同じ物）。
 AKIDURCSS_ +
 '  .akirow.akidurhide, .akislot.akidurhide{ display:none; }' +
 // ★2026-11-23 完全版（時間割）の空きの帯は消さずに薄く出す＝施術後の予約と同じ見せ方（時間割の形を崩さない）。
@@ -27117,9 +27117,9 @@ function renderLinksError_(err, base, staff, dev) {
 
 /** 自作Claudeツール＝別のチャットのClaudeに言う「合言葉」を並べる画面（純JS）。タップかコピーで写して、
  *  そのまま別のチャットに貼れば、説明なしでその作業ができる。開発URL(?dev=1)専用・管理者用グループ。
- *  ★合言葉を増やす時は下の KOTOBA 配列に1行足すだけ（t=合言葉／d=何ができるか）。 */
+ *  ★パスワードを増やす時は下の KOTOBA 配列に1行足すだけ（t=合言葉／d=何ができるか）。 */
 function renderClaudeToolsPage_(base, staff, dev) {
-  // t=画面に出す名前／d=説明／c=コピーする合言葉（省略時は t をコピー）。
+  // t=画面に出す名前／d=説明／c=コピーするパスワード（省略時は t をコピー）。
   var KOTOBA = [
     { t: 'インスタを操作したい',
       d: 'インスタのDM返信・投稿・ストーリーズ・投稿のアーカイブなどを操作（3アカウント／ログイン使い回し）' },
@@ -27156,7 +27156,7 @@ function renderClaudeToolsPage_(base, staff, dev) {
   var cards = '';
   for (var i = 0; i < KOTOBA.length; i++) {
     var k = KOTOBA[i];
-    var copyText = k.c || k.t;   // コピーする合言葉（無ければ表示名をそのまま）
+    var copyText = k.c || k.t;   // コピーするパスワード（無ければ表示名をそのまま）
     cards += '<div class="cttcard" onclick="cttCopy(this)" data-t="' + esc_(copyText) + '">' +
       '<div class="cttt">' + esc_(k.t) + '</div>' +
       '<div class="cttd">' + esc_(k.d) + '</div>' +
@@ -27253,7 +27253,7 @@ lkImgScript_(base || '');
 // スーパーズコは外枠(iframe)の中ではない静的ページなので、コピー/共有/保存はそのまま効く。
 function lkImgScript_(base) {
   return '<script>(function(){' +
-    'var BASE="' + base + '";' +   // ★名前リスト(images.json)はアプリと同じ速い置き場から取る（グーグル窓口の2〜3秒を避ける）
+    'var BASE="' + base + '";' +   // ★名前リスト(images.json)はアプリと同じ速い保存先から取る（グーグル窓口の2〜3秒を避ける）
     'var CATS=null,imgLoading=false;' +   // ★画像データ。各種LINKを開いた瞬間に裏で先に取り始める（URL表示は待たない）
     'var hub=document.getElementById("lkhub");' +
     'var urlsec=document.getElementById("lkurlsec");' +
@@ -27388,7 +27388,7 @@ function lkTopicBlock_(topic) {
 //   開けず「画像しか出ない」と指摘を受けた。枠の中のURLを全部拾い、1本ごとにプレビューを出す。
 //   2本以上ある時だけ「プレビュー①②…」と番号を付ける（順番＝枠の中に出てくる順）。
 // ★2026-09-16まるちゃん：URLだけの枠は今まで通りプレビューでURLを開く。文章も入っている枠は
-//   プレビュー1つにして、押すと中身の全文を小窓で見せる（文の中のURLはそのまま押して開ける）。
+//   プレビュー1つにして、押すと中身の全文をポップアップで見せる（文の中のURLはそのまま押して開ける）。
 // 枠の中身にURL以外の文章があるか（URLと空白を取り除いて何か残るか）。
 function lkHasText_(v) {
   return String(v == null ? '' : v).replace(/https?:\/\/[^\s"'<>]+/g, '').replace(/\s+/g, '') !== '';
@@ -27460,7 +27460,7 @@ var LKSCRIPT_ =
 '    });' +
 '  });' +
 '}); ' +
-// ★文章入りの枠のプレビュー＝全文を共通の小窓で見せる（左寄せ・読みやすい大きさ・URLは押せる）。
+// ★文章入りの枠のプレビュー＝全文を共通のポップアップで見せる（左寄せ・読みやすい大きさ・URLは押せる）。
 'function escH_(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }' +
 '[].slice.call(document.querySelectorAll(".lkprevfull")).forEach(function(b){' +
 '  b.addEventListener("click", function(){' +
@@ -27555,7 +27555,7 @@ var LKIMGCSS_ =
  * ★TimeTree（2026-09-15 まるちゃん「ズコでタイムツリーが見れるようにしたい。毎回開くのは面倒」）
  *   月のカレンダー → 日付を押す → その日の予定（タイムツリーと同じ並び：終日が上、時刻の順）
  *   → 予定を押す → 中身（タイトル・日時・カレンダー・メモ全文・作った人・作った日/直した日）。
- *   データは事務所パソコンが予定表の写しから月ごとに作って置く ttview_<位置>.json
+ *   データは事務所パソコンが予定表のコピーから月ごとに作って置く ttview_<位置>.json
  *   （b1＝先月／0＝今月／1〜5＝先の月。作る所＝TimeTree表示\programs\export_timetree_view.py）。
  *   読むだけ。TimeTreeには一切書き込まない。開発URL(?dev=1)専用（共通ルール16）。
  *   画面は描くだけ（renderTimeTreePage_）＋動き（ttviewStart_）。index.html の showTimeTree が両方を呼ぶ。
@@ -27703,7 +27703,7 @@ function renderTimeTreePage_(base, staff, dev) {
       'resize:none;min-height:200px;}' +
     '.tvsave{display:block;width:calc(100% - 32px);margin:0 16px 12px;border:0;border-radius:12px;background:#2bad6f;color:#fff;' +
       'font-size:18px;font-weight:800;padding:16px;cursor:pointer;}' +
-    /* ── 年と月を選ぶ小窓 ── */
+    /* ── 年と月を選ぶポップアップ ── */
     '.tvpmask{position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.45);display:flex;align-items:center;' +
       'justify-content:center;padding:20px;}' +
     '.tvpbox{background:#fff;color:#222;border-radius:16px;padding:16px;width:100%;max-width:400px;box-shadow:0 14px 44px rgba(0,0,0,.3);}' +
@@ -27917,7 +27917,7 @@ function ttviewStart_(exec, base, staff, dev) {
     }, 600);
   }
 
-  /* ── 年月をえらぶ小窓（見出しの「2026年11月 ▾」を押すと出る） ── */
+  /* ── 年月をえらぶポップアップ（見出しの「2026年11月 ▾」を押すと出る） ── */
   function openPicker() {
     var cur = monthOf(st.k), year = cur.getFullYear();
     var lo = range ? monthOf(range.lo) : monthOf(-1), hi = range ? monthOf(range.hi) : monthOf(5);
@@ -28271,7 +28271,7 @@ function ttviewStart_(exec, base, staff, dev) {
   /* ── 予定の検索（2026-11-14 まるちゃん「順番に機能を追加して全部やって」の1つ目＝本物の検索と同じ） ──
      題名・予約メモ・カレンダー名・部屋名から探す。空白で区切ると、全部の言葉を含む予定だけ出す。
      半角・全角、大文字・小文字の違いは同じに扱う。探す範囲は最初「先月〜5か月先」
-     （月ごとの写しを受け取るため）。「もっと前の月も検索する」で半年ずつ過去へ広げる。
+     （月ごとのコピーを受け取るため）。「もっと前の月も検索する」で半年ずつ過去へ広げる。
      今日から先の予定を日付の順に上へ、過去の予定はその下に新しい順で並べる。読むだけ。 */
   function norm(s) {
     s = String(s == null ? '' : s);
@@ -28521,7 +28521,7 @@ function ttviewStart_(exec, base, staff, dev) {
         szPopup_('先に予約メモを修正した人がいます。\n最新の予約メモを表示しました。\nもう一度修正してから保存してください😊');
         return;
       }
-      /* 保存できた＝この画面で持っているメモも新しくする（写しに戻ってくるのは約15秒後） */
+      /* 保存できた＝この画面で持っているメモも新しくする（コピーに戻ってくるのは約15秒後） */
       st.ev.n = text;
       st.ev.up = Date.now();
       if (st.ev.h) st.ev.h.push([2, (PERSON_LABEL_[window.__SZ_WHO_] || 'Ryu'), Date.now()]);
@@ -28766,7 +28766,7 @@ var MOVESCRIPT_ =
 '      else { setTimeout(chk,250); } });' +
 '  }' +
 '  setTimeout(chk,250); }' +
-// ★（旧・楽観的更新の部品。現在は未使用だが残置）小さなトースト＋裏での確定確認＋失敗時のロールバック。
+// ★（旧・楽観的更新のモジュール。現在は未使用だが残置）小さなトースト＋裏での確定確認＋失敗時のロールバック。
 // ―― 担当の異動：部屋移動と全く同じ流れ（全画面「変更中」→完了「✓」＋戻る→最新一覧）――
 'function mvStaffOverlay_(who,mtime,of,onm,nf,nm){ var ov=document.getElementById("mvWaitOverlay");' +
 '  if(!ov){ ov=document.createElement("div"); ov.id="mvWaitOverlay";' +
@@ -29112,7 +29112,7 @@ var HOMECSS_ =
 '  .tile.telsearch::before { background:#0891b2; }' +
 '  .tile.yform::before { background:#06c755; }' +
 '  .tile.mita::before { background:#0f766e; }' +
-'  .tile.foldertest::before { background:#94a3b8; }' +   // ★2026-11-13 フォルダの試し（PC版 super_pc.py と同じ色）
+'  .tile.foldertest::before { background:#94a3b8; }' +   // ★2026-11-13 フォルダのテスト（PC版 super_pc.py と同じ色）
 '  .tile.yoyaku::before { background:#16a34a; }' +
 '  .tile.sejutsugo::before { background:#0ea5e9; }' +
 '  .tile.kizon::before { background:#7c3aed; }' +
@@ -29382,7 +29382,7 @@ var CSS_ =
 //   monitor.json には「答え」が入っている）＝PC/GASの二重管理を作らない。
 // ★操作(ON/OFF・今すぐ実行)は必ずサーバー側の関門(_submitToQueue_ の op='kanshi_ctl')を通す
 //   ＝登録した1台のスマホか(kanshiGate_)と、触ってよい項目かの確認はサーバーだけが行う。
-// ★2026-07-17：**この画面は登録した1台のスマホだけが開ける**（合言葉は廃止）。詳細は kanshiGate_。
+// ★2026-07-17：**この画面は登録した1台のスマホだけが開ける**（パスワードは廃止）。詳細は kanshiGate_。
 function renderKanshi_(base, staff, dev, device) {
   var gate = kanshiGate_(device);
   if (!gate.ok) return renderKanshiLocked_(gate.error, base, staff, dev);
@@ -29548,7 +29548,7 @@ var KANSHISCRIPT_ =
 'var EXEC_="https://script.google.com/macros/s/AKfycbzSxho3e4CHyAuoymGlzcVwGnLshGoCg53zY18laLrHMq5Cun_pBv8XgRsNxKMDxlKwUA/exec";' +
 'var KEY_="kx7Q2p9mVt4Zr8";' +
 'var STALE_SEC_=180;' +
-// ★2026-07-17（ユーザー決定）：合言葉は**完全に廃止**し、「登録した1台のスマホだけ」に変えた
+// ★2026-07-17（ユーザー決定）：パスワードは**完全に廃止**し、「登録した1台のスマホだけ」に変えた
 //   （経緯と理由は上の kanshiGate_ の説明。社長は何も入力しない）。
 //   端末の見分け＝②静的アプリが作る `sz_device`（index.html と**同じ鍵**を読む＝同じスマホなら
 //   名前選択と同じIDになる）。①GAS直リンクで開いた時のために、無ければここで作る。
@@ -29756,7 +29756,7 @@ var KANSHISCRIPT_ =
 // ★作法どおり「判定・保存はPC側」：ここは表を描いて、押された結果を1つの依頼にして送るだけ。
 //   保存の実処理は事務所PCの tile_settings.save_perms/set_password/add_person/reset_device
 //   （＝PCの設定画面が呼ぶのと同じ関数）が行う＝PC版とApp版で結果が食い違わない。
-// ★合言葉だけは「今の値」を画面に出さない（②静的アプリは誰でも開けるURLのため。変える事はできる）。
+// ★パスワードだけは「今の値」を画面に出さない（②静的アプリは誰でも開けるURLのため。変える事はできる）。
 'var EP_={}, EO_=[], EPEOPLE_=[], ELAB_={}, ECLAIM_={}, EPCHIDDEN_=[];' +
 'function tileDefs_(){' +
 '  var r=TILEROW_||{}; var out=[];' +
@@ -29922,7 +29922,7 @@ var KANSHISCRIPT_ =
 '  if(t.closest("#kTilesSave")){ saveTiles_(); return true; }' +
 '  return false;' +
 '}' +
-// 依頼を送る。合言葉は無い＝**登録した1台のスマホ**であることをサーバー側が見る（kanshiGate_）。
+// 依頼を送る。パスワードは無い＝**登録した1台のスマホ**であることをサーバー側が見る（kanshiGate_）。
 'function send_(key, act, val, busy, mach){' +
 '  if(busy){ szOvShow_(szBusyHtml_(busy.title, "書き終わったら自動で切り替わりますので、少し待っててくださいね🥺"),"#2C7A99"); }' +
 '  else { toast_("受け付けました。自宅PCが実行します（最大1分）…"); }' +
@@ -30354,7 +30354,7 @@ function bcCampCode_() {
   }
   function campLeave() { campUnswap(); CMODE = false; }
 
-  // ── 途中の作業を覚える（予約可能枠案内とは別の置き場）──
+  // ── 途中の作業を覚える（予約可能枠案内とは別の保存先）──
   function campSave() {
     if (!WIPON) return;
     if (CWIPT) clearTimeout(CWIPT);

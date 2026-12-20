@@ -1,7 +1,7 @@
 /**
  * 施術室被り 判定コア（detect_core.py の JS 移植 / GAS・Node 両対応）
  *
- * ★これは detect_core.py の“写し”。片方を直したら両方直すこと。
+ * ★これは detect_core.py の“コピー”。片方を直したら両方直すこと。
  *   照合テスト parity_check.js が Python版と出力一致を自動確認する。
  *
  * GAS では function 宣言がそのままグローバル関数になる。
@@ -17,12 +17,12 @@ var NAIL_LABEL = { 7: 'NAIL' };
 var IGNORE_STAFF = '🥝';   // うちのスタッフじゃない → 無視
 var RESERVE_MARK = '預約';  // これを含むタイトルだけを予約とみなす
 var SPLIT_MARK = '分施';    // 分施＝意図的な同時進行＝被りではない
-// 担当マーク(タイトル先頭の果物) → 名前。config.STAFF の写し（施術者被りの表示名用）。
+// 担当マーク(タイトル先頭の果物) → 名前。config.STAFF のコピー（施術者被りの表示名用）。
 var STAFF_NAMES = { '🍅': 'トマト', '🍊': 'みかん', '🫒': 'オリーブ', '🥭': 'マンゴー', '🍍': 'パイン' };
 // label_id → 部屋名（施術室＋NAILも含む。施術者被りは部屋を問わないので各予約の部屋名表示に使う）。
 var ALL_ROOM_LABELS = { 1: 'FREEDOM', 2: 'COSMOS', 6: 'HAPPY', 9: 'LUCKY', 10: 'STAR/福/🇫🇷', 7: 'NAIL' };
 
-// ★デザイン眉・まつエク専用カレンダー（担当パイン🍍・2026-07-31追加／同日 実態に合わせ改訂）。config.py の写し（片方直したら両方）。
+// ★デザイン眉・まつエク専用カレンダー（担当パイン🍍・2026-07-31追加／同日 実態に合わせ改訂）。config.py のコピー（片方直したら両方）。
 //   このカレンダーの予約は「部屋を取らない（どの施術室も占有しない）」＝被り検出の対象外。
 //   パインに専用部屋は無く必ず施術室を借りるが、その“借りた部屋”は本物の部屋カレンダーに別枠で
 //   記入される（例：ラッキーに「エクステ使用中」）＝そちらが部屋を占有する。タイトルの「◯◯使います」はメモ。
@@ -35,7 +35,7 @@ var ROOM_NAME_TO_LABEL = {  // 現在 roomLabelOf では未使用（将来の照
   'フリーダム': 1, 'コスモス': 2, 'ハッピー': 6, 'ラッキー': 9, 'スター': 10,
   'FREEDOM': 1, 'COSMOS': 2, 'HAPPY': 6, 'LUCKY': 9, 'STAR': 10
 };
-// 予定の“実際の部屋ラベル”（部屋でなければ null）。config.room_label_of の写し。
+// 予定の“実際の部屋ラベル”（部屋でなければ null）。config.room_label_of のコピー。
 function roomLabelOf(calendarId, labelId, title, roomLabels, dateIso) {
   var labels = roomLabels || ROOM_LABELS;
   if (String(calendarId) === DESIGN_MAYU_CAL) {
@@ -50,7 +50,7 @@ function roomLabelOf(calendarId, labelId, title, roomLabels, dateIso) {
 
 // ★2026-11-13 先頭の0を落とさない（reservation_text.CODE_RE と同じ＝F01はF01のまま・2026-08-27まるちゃん決定）。
 var CODE_RE_G = /([MFDNP])\s?(\d{1,4})/g;
-// ★2026-12-11 電話番号の読み方＝共通\phone_util.py の写し（必ず同じ動きにする・run_parity と全メモの照合で確認）。
+// ★2026-12-11 電話番号の読み方＝共通\phone_util.py のコピー（必ず同じ動きにする・run_parity と全メモの照合で確認）。
 //   古いiPhoneは後ろ読み (?<!\d) を読めないので、手で前の文字を見る。
 var PHONE_ALTS = [
   [true,  /0\d[\d\- ]{7,11}\d/y, false],
@@ -84,7 +84,7 @@ function phoneHits_(s) {
 // ★2026-12-11 暗号化の第2段階：予約メモの記号（☎XXXX-XXXX）も読む。スマホ側は対応表を持たないので番号には戻さず、
 //   そろえた記号そのものを返す（同じ番号はいつも同じ記号＝二重入力の疑いは今までどおり見つかる）。
 //   パソコン側（phone_util.first_digits）は記号を番号に戻して返す。どちらも「書いてある位置が先の物」を返す。
-var PHONE_TOKEN_RE = /☎ ?([ΑΒΓΔΕΖΗΘΚΛΜΝΞΠΡΣΤΥΦΧΨΩ]{4})[\-－]?([ΑΒΓΔΕΖΗΘΚΛΜΝΞΠΡΣΤΥΦΧΨΩ]{4})(?![Α-Ωα-ω])/;  // phone_token.TOKEN_RE の写し（ギリシャ文字）
+var PHONE_TOKEN_RE = /☎ ?([ΑΒΓΔΕΖΗΘΚΛΜΝΞΠΡΣΤΥΦΧΨΩ]{4})[\-－]?([ΑΒΓΔΕΖΗΘΚΛΜΝΞΠΡΣΤΥΦΧΨΩ]{4})(?![Α-Ωα-ω])/;  // phone_token.TOKEN_RE のコピー（ギリシャ文字）
 function phoneFirstDigits(text) {
   text = text || '';
   var h = phoneHits_(text);
@@ -129,7 +129,7 @@ function roomHoldStaff(title) {
   return '';
 }
 
-// ★2026-11-13 まるちゃん「直して」：予約の題名から通し番号を読む。共通\customer_code.extract の写し
+// ★2026-11-13 まるちゃん「直して」：予約の題名から通し番号を読む。共通\customer_code.extract のコピー
 //   （パソコン側の reservation_text.code_of は 2026-08-18 からこれを使う）。前はスマホ側だけ古い読み方のままで、
 //   先頭の0を落とし（M06→M6・F01→F1）、号機の印（8️⃣9️⃣）を番号の一部と読み（M90＋8️⃣→M908）、
 //   預約の直後が昔のメニュー番号（D/N/P）でもそれを番号にしていた。片方を直したら両方直す（run_parity で照合）。

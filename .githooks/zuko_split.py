@@ -7,8 +7,8 @@
   開いてから画面が出るまで（スタッフのスマホの真ん中の値）＝10月中旬 0.46秒 → 11月第1週 0.74秒。
   しかも直して出すたびに、スタッフのスマホは約400KB（縮めた後）を全部取り直していた（1日10回以上直す日もある）。
   増えた分の多くは、まだ開発者しか開けない画面（売上帳簿・お知らせ見てくれた？等）。
-  → **開いた画面に要る部品だけを読む**ようにする。ホームは本体の約1割で済む。
-    ある画面を直しても、他の画面の部品は取り直さなくてよい。
+  → **開いた画面に要るモジュールだけを読む**ようにする。ホームは本体の約1割で済む。
+    ある画面を直しても、他の画面のモジュールは取り直さなくてよい。
 
 【大事な決まり】
   ・**人（AI）が直すのは今までどおり code.js だけ。** parts/ の中は機械が作る物＝手で直さない。
@@ -17,18 +17,18 @@
     押し出す直前（pre-push）と見張り（共通\スーパーズコApp_版の番号の見張り.py）は --check で食い違いを止める／直す。
   ・**分け方を間違えたら安全側に倒れる**：
       - 分けた結果をnode（JavaScriptの実行役）で確かめ、少しでもおかしければ「全部を読む」形の一覧を書く。
-      - 入口は、一覧に無い画面・前に部品が足りなかった端末では、今までどおり code.js を丸ごと読む。
-      - 動いている最中に部品が足りないと分かったら（「〜が見つからない」）、その場で code.js を丸ごと読み足し、
+      - 入口は、一覧に無い画面・前にモジュールが足りなかった端末では、今までどおり code.js を丸ごと読む。
+      - 動いている最中にモジュールが足りないと分かったら（「〜が見つからない」）、その場で code.js を丸ごと読み足し、
         その端末は次から丸ごと読む（版が変わるまで）。
 
 【分け方】
-  1. code.js の一番外側の `function 名前(…) {…}` を1つの部品とする（中の字句を数えて正しい終わりを探す）。
-     部品と部品の間にある文（var …＝読み込んだ時に動く物）は全部「どの画面でも要る部品」に、元の順番のまま残す。
-  2. 部品の中に出てくる名前（文字列の中も含める＝ボタンの onclick 等も拾う）を「使っている」とみなす。
-  3. 入口(index.html)の各画面の show〜() の中から使われる物＝その画面の部品。
-     入口のそれ以外の所・他のファイル・部品の間の文から使われる物＝どの画面でも要る部品。
-  4. どこからも使われていない部品（グーグル側で動いていた時の名残り等）も念のため「どの画面でも要る部品」に置く。
-  5. 2つ以上の画面で使う部品は、使う画面の組ごとに1つのファイルにまとめる。
+  1. code.js の一番外側の `function 名前(…) {…}` を1つのモジュールとする（中の字句を数えて正しい終わりを探す）。
+     モジュールとモジュールの間にある文（var …＝読み込んだ時に動く物）は全部「どの画面でも要る部品」に、元の順番のまま残す。
+  2. モジュールの中に出てくる名前（文字列の中も含める＝ボタンの onclick 等も拾う）を「使っている」とみなす。
+  3. 入口(index.html)の各画面の show〜() の中から使われる物＝その画面のモジュール。
+     入口のそれ以外の所・他のファイル・モジュールの間の文から使われる物＝どの画面でも要るモジュール。
+  4. どこからも使われていないモジュール（グーグル側で動いていた時の名残り等）も念のため「どの画面でも要る部品」に置く。
+  5. 2つ以上の画面で使うモジュールは、使う画面の組ごとに1つのファイルにまとめる。
 
 実行：python -X utf8 .githooks/zuko_split.py          （作り直す・変わった時だけ書く）
       python -X utf8 .githooks/zuko_split.py --check  （作り直した結果と食い違えば 1 で終わる。何も書かない）
@@ -292,9 +292,9 @@ def scan_safe(text):
         return [], [], []
 
 
-# ── どこから読むか（作業中の置き場／コミットに入る分／最後のコミット）──────────────
+# ── どこから読むか（作業中の保存先／コミットに入る分／最後のコミット）──────────────
 class Source:
-    """mode="work"＝置き場のファイルそのまま／"staged"＝今回のコミットに入る分（git add 済みの中身）／
+    """mode="work"＝保存先のファイルそのまま／"staged"＝今回のコミットに入る分（git add 済みの中身）／
     "head"＝最後のコミットの中身。★コミットの直前は staged で作る＝ほかの会話の書きかけ（まだ add していない分）を混ぜない。"""
 
     def __init__(self, mode: str = "work"):
@@ -351,7 +351,7 @@ def build(S: Source = None):
     src = raw.decode("utf-8")
     nl = (chr(13) + chr(10)) if (chr(13) + chr(10)) in src else chr(10)
     funcs, comments, vars_ = scan(src)
-    # 部品＝一番外側の function 1つ、または一番外側の var 文 1つ（名前の無い var 文は「部品の間の文」扱い）
+    # モジュール＝一番外側の function 1つ、または一番外側の var 文 1つ（名前の無い var 文は「部品の間の文」扱い）
     units = [([nm], a, b, "f") for nm, a, b in funcs] + [(ns, a, b, "v") for ns, a, b in vars_ if ns]
     units.sort(key=lambda u: u[1])
     allnames = [x for u in units for x in u[0]]
@@ -362,12 +362,12 @@ def build(S: Source = None):
     unit_of = {x: i for i, u in enumerate(units) for x in u[0]}
 
     def refs(text):
-        """text の中に出てくる部品の番号（名前→部品）。"""
+        """text の中に出てくるモジュールの番号（名前→モジュール）。"""
         return {unit_of[x] for x in set(IDENT.findall(text)) & nameset}
 
     uref = {i: refs(strip_ranges(src, comments, a, b)) - {i} for i, (ns, a, b, k) in enumerate(units)}
 
-    # 部品と部品の間（読み込んだ時に動く文）＝どの画面でも要る
+    # モジュールとモジュールの間（読み込んだ時に動く文）＝どの画面でも要る
     gaps, pos = [], 0
     for ns, a, b, k in units:
         gaps.append((pos, a)); pos = b
@@ -537,7 +537,7 @@ def main() -> int:
         files, why, sizes, full_size = {}, str(e), {}, 0
         info = None
     if why:
-        # ★安全側：分けられない時は「全部を読む」一覧にする（部品のファイルは作らない）
+        # ★安全側：分けられない時は「全部を読む」一覧にする（モジュールのファイルは作らない）
         print("！本体を画面ごとに分けられませんでした。今回は全部を読む形にします：" + why, file=sys.stderr)
         fid = blob_id(S.read_bytes("code.js"))
         info = {"id": fid, "full": "code.js?v=" + fid}
@@ -564,7 +564,7 @@ def main() -> int:
                   "、".join((diff + gone)[:8] + (["入口の一覧"] if html_diff else [])), file=sys.stderr)
             return 1
         return 0
-    # 書く＝置き場の parts/ を作る物とそろえる（parts/ は機械だけが書く所）
+    # 書く＝保存先の parts/ を作る物とそろえる（parts/ は機械だけが書く所）
     work_have = {p.name: p.read_text(encoding="utf-8") for p in PARTS.glob("*.js")} if PARTS.exists() else {}
     wdiff = [f for f in files if f not in work_have or not same(work_have[f], files[f])]
     wgone = [f for f in work_have if f not in files]
@@ -575,7 +575,7 @@ def main() -> int:
         (PARTS / f).write_text(files[f], encoding="utf-8", newline="")
     for f in wgone:
         (PARTS / f).unlink()
-    # 入口：置き場のファイルは「一覧の所だけ」書き換える（ほかの書きかけはそのまま）
+    # 入口：保存先のファイルは「一覧の所だけ」書き換える（ほかの書きかけはそのまま）
     wh = INDEX.read_text(encoding="utf-8")
     if BEGIN in wh and END in wh:
         wh2 = re.sub(pat, lambda m: render_block(info), wh, flags=re.S)
