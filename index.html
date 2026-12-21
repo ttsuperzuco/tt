@@ -609,6 +609,20 @@
   var nt = ''; try { var n0 = performance.getEntriesByType('navigation')[0]; nt = n0 ? n0.type : ''; } catch (e) {}
   var id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   var t0 = Date.now(), acts = [], gone = false, nEv = 0, seen = {};
+  // ★2026-12-21 誤検知を直した（まるちゃん「推奨で作って」）：12/1〜16の「止まった」170回のうち152回は、
+  //   ボタンを押して別の画面へふつうに移っただけの回だった（移った先＝押したボタンの行き先）。iPhoneでは画面を移る時に
+  //   自分の分を消す処理（bye）が書き残されないことがあり、次の画面がそれを「落ちた」と数えていた。
+  //   → 同じタブで直前に開いていた画面（sessionStorage に覚える）が、今と違う画面なら「ふつうに移った」として黙って消す。
+  //     同じ画面が開き直された時（真っ黒の後の開き直し）は今までどおり「止まった」として残す。
+  var LS_CUR = 'sz_live_cur', handed = {};
+  function claim() {   // このタブの「今開いている画面」を自分にする。直前の画面を覚える
+    try {
+      var p = sessionStorage.getItem(LS_CUR);
+      if (p && p !== id) handed[p] = 1;
+      sessionStorage.setItem(LS_CUR, id);
+    } catch (e) {}
+  }
+  claim();
   function up() { return Math.round((Date.now() - t0) / 1000); }
   function media() {   // 画面にある写真（読み終わった物）の枚数・合計の大きさ（百万画素）・動画の数
     var n = 0, px = 0, vd = 0;
@@ -650,6 +664,7 @@
       var p = map[o];
       if (!p || now - (p.t || 0) < 12000) continue;   // まだ生きているかもしれない（別の窓）
       delete map[o];
+      if (handed[o] && p.v !== view) continue;   // ★同じタブで別の画面へふつうに移った回（上の claim の説明）
       // 最後に画面が見えていた＝画面ごと落ちた／固まったまま閉じられた。裏に回っていた回は、
       // 開き直し（reload）で同じ画面に戻った時だけ「裏で終了」（iPhoneが裏で画面を捨てた）として残す。
       if (p.vis === 'v' || (nt === 'reload' && p.v === view)) {
@@ -665,14 +680,28 @@
     gone = true;
     try { var map = JSON.parse(g(LS_LIVE) || '{}') || {}; delete map[id]; s(LS_LIVE, JSON.stringify(map)); } catch (e) {}
   }
+  var lastVis = Date.now(), tick = Date.now();
+  // ★2026-12-21：見回りの時計を今に合わせ直す（止まっていたのが画面の外の理由の時に「固まった」と数えないため）
+  function resetTick() { tick = Date.now(); lastVis = tick; }
   window.addEventListener('pagehide', bye);
-  window.addEventListener('pageshow', function (e) { if (e.persisted) { gone = false; beat(); } });
-  var lastVis = Date.now();
+  // ★2026-12-21：別の画面から「← 戻る」で戻った時、iPhoneは前の画面を凍らせて取っておき、そのまま戻す。
+  //   戻した直後の見回りが、離れていた時間（12月の真ん中16秒）を「固まった」と数えていた（12/1〜16の71回の大半）。→ 戻した時に時計を合わせ直す。
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { gone = false; resetTick(); claim(); beat(); } });
   document.addEventListener('visibilitychange', function () { lastVis = Date.now(); beat(); });
+  // ★2026-12-21：印刷の画面（購入証明書）や、alert・confirm の確認が出ている間は、画面の中の動きが止まるのがふつう＝数えない
+  window.addEventListener('beforeprint', resetTick);
+  window.addEventListener('afterprint', resetTick);
+  ['alert', 'confirm', 'prompt'].forEach(function (k) {
+    try {
+      var orig = window[k];
+      if (typeof orig !== 'function') return;
+      window[k] = function () { try { return orig.apply(window, arguments); } finally { resetTick(); } };
+    } catch (e) {}
+  });
   // 固まった検出：1秒ごとの見回りが3秒以上遅れた（画面が見えたまま）＝その間ボタンを押しても動かなかった
-  var tick = Date.now();
   setInterval(function () {
     var now = Date.now(), d = now - tick; tick = now;
+    if (gone) return;   // ★2026-12-21：画面を離れた後（凍らせて取っておかれている間）は数えない
     if (d > 3000 && d < 120000 && document.visibilityState === 'visible' && now - lastVis > d) ev('固まった', { ms: d });
   }, 1000);
   setInterval(beat, 5000);
