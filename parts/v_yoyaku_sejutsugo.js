@@ -646,22 +646,25 @@ function renderAfterTreatmentPage_(base, staff, dev, who, mode) {
           'next:nx?{event_id:nx.event_id||"",title:nx.title||"",date:nx.date||"",start:nx.start||"",memo:nx.memo||"",' +
             'first_dat:(seqv().indexOf(11)>=0&&FDANS)?(FDANS==="yes"?1:0):""}:""})},' +
       'function(r){if(!r||!r.ok||!r.id){lnFail();return;}' +
-        'var poll=function(){n++;if(n>LIMITS.tries("sgline_send",600)){lnFail("時間切れです。もう一度試してもらえると嬉しいです🙇");return;}' +
+        'lsending=false;' +
+        'var evid=CUST.id;if(YDM&&YD&&YD.items){YD.items=YD.items.filter(function(x){return (x.event||{}).event_id!==evid;});}' +
+        'var only=(!k.length&&!nx);' +
+        'szOvShow_(szDoneHtml_(only?"記録しました😊<br>ホホバ・グミ茶の使い方は、自動で別の1通で送られます。":' +
+          '"自動送信をセットしました。<br><span id=\\"lnAt\\">送信の時刻を確認しています…</span>","TOP画面に戻る"),"#16a34a");' +
+        'var bb=document.getElementById("szDoneBack");' +
+        'if(bb)bb.addEventListener("click",function(){szOvHide_();var ta=document.querySelector("#sgtopbar a");' +
+          'if(ta){ta.click();}else{goPick();}});' +
+        'if(only)return;' +
+        'var poll=function(){n++;if(n>LIMITS.tries("sgline_send",600))return;' +
           'jsonp({action:"status",key:KEY,id:r.id},function(x){' +
-            'if(!x||!x.ok){lnFail();return;}' +
+            'if(!x||!x.ok)return;' +
             'if(x.status==="pending"||x.status==="running"||x.status==="queued"||x.status===""){setTimeout(poll,600);return;}' +
-            'if(x.status!=="done"){lnFail();return;}' +
+            'var el=document.getElementById("lnAt");if(!el)return;' +
             'var d=null;try{d=JSON.parse(x.result||"{}");}catch(e){}' +
-            'if(!d||!d.ok){lnFail((d&&d.reason)||"送れませんでした。");return;}' +
-            'lsending=false;' +
-            'if(YDM&&YD&&YD.items){YD.items=YD.items.filter(function(x){return (x.event||{}).event_id!==CUST.id;});}' +
+            'if(x.status!=="done"||!d||!d.ok){var why=String((d&&d.reason)||x.result||"送れませんでした。");' +
+              'el.innerHTML=esc(why).replace(/\\n/g,"<br>")+((why.indexOf("すでに送信済み")<0&&why.indexOf("連絡しました")<0)?"<br>りゅうさんに連絡しました。":"");return;}' +
             'var at=String(d.send_at||"").slice(11,16);' +
-            'if(d.count===0){szOvShow_(szDoneHtml_("記録しました😊<br>ホホバ・グミ茶の使い方は、自動で別の1通で送られます。","TOP画面に戻る"),"#16a34a");' +
-              'var b0=document.getElementById("szDoneBack");if(b0)b0.addEventListener("click",function(){szOvHide_();var ta=document.querySelector("#sgtopbar a");if(ta){ta.click();}else{goPick();}});return;}' +
-            'szOvShow_(szDoneHtml_("自動送信をセットしました。"+(d.practice?"（練習）":"")+"<br>"+(at?at+"に送信されます。":"15分後に送信されます。"),"TOP画面に戻る"),"#16a34a");' +
-            'var bb=document.getElementById("szDoneBack");' +
-            'if(bb)bb.addEventListener("click",function(){szOvHide_();var ta=document.querySelector("#sgtopbar a");' +
-              'if(ta){ta.click();}else{goPick();}});});};' +
+            'el.innerHTML=(d.practice?"（練習）":"")+(at?at+"に送信されます。":"15分後に送信されます。");});};' +
         'setTimeout(poll,900);});}' +
     'function repStart(){var d=new Date(),p2=function(n){return (n<10?"0":"")+n;};' +
       'TODAY=d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());' +
