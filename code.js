@@ -17497,8 +17497,8 @@ function renderHanbaiPage_(base, staff, dev, product) {
         (P.jp ? '<button type="button" class="hbbig" id="hbGoJP"><span class="i">🇯🇵</span>日本販売入力</button>' : '') +
         // ★2026-10-21 まるちゃん「三つ目に No31お店在庫入力 ボタンを付けたい。内容はプロセルの在庫入力と同じ」
         '<button type="button" class="hbbig" id="hbGoStock"><span class="i">📦</span>' + P.name + ' 在庫調整</button>' +
-        // ★2026-12-22 まるちゃん「取り置きっていう本数も入れて」＝取り置きの一覧・追加・取り消し（新しいボタンは開発者だけ＝ルール16）
-        ((dev && product !== 'gumicha') ? '<button type="button" class="hbbig" id="hbGoHold"><span class="i">🔖</span>取り置き</button>' : '') +
+        // ★2026-12-22 まるちゃん「取り置きっていう本数も入れて」＝取り置きの一覧・追加・取り消し（同日 まるちゃん「みなにだす」＝全員に出す）
+        ((product !== 'gumicha') ? '<button type="button" class="hbbig" id="hbGoHold"><span class="i">🔖</span>取り置き</button>' : '') +
         '<button type="button" class="hbbig" id="hbGoList"><span class="i">📋</span>販売管理表</button>' +
       '</div>' +
       '<div id="hbDate" style="display:none">' + inBack + head('📅', '', 'hbDateHead') +

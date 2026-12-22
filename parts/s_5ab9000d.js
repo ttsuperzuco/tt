@@ -1027,7 +1027,7 @@ function renderHanbaiPage_(base, staff, dev, product) {
         '<button type="button" class="hbbig" id="hbGoTW"><span class="i">🇹🇼</span>台湾販売入力</button>' +
         (P.jp ? '<button type="button" class="hbbig" id="hbGoJP"><span class="i">🇯🇵</span>日本販売入力</button>' : '') +
         '<button type="button" class="hbbig" id="hbGoStock"><span class="i">📦</span>' + P.name + ' 在庫調整</button>' +
-        ((dev && product !== 'gumicha') ? '<button type="button" class="hbbig" id="hbGoHold"><span class="i">🔖</span>取り置き</button>' : '') +
+        ((product !== 'gumicha') ? '<button type="button" class="hbbig" id="hbGoHold"><span class="i">🔖</span>取り置き</button>' : '') +
         '<button type="button" class="hbbig" id="hbGoList"><span class="i">📋</span>販売管理表</button>' +
       '</div>' +
       '<div id="hbDate" style="display:none">' + inBack + head('📅', '', 'hbDateHead') +
