@@ -16313,6 +16313,12 @@ var HANBAICSS_ =
   '.hbleft{background:#ecfccb;color:#1a2e05;border:2px solid #65a30d;border-radius:14px;padding:10px 14px;margin:0 0 10px;font-weight:900;font-size:18px;text-align:center;}' +
   '.hbleft b{font-size:26px;margin:0 2px;}' +
   '.hbleft small{display:block;font-size:13px;font-weight:700;color:#3f6212;margin-top:2px;}' +
+  '.hbleft small.hd{color:#7c2d12;}' +
+  '.hbhold{background:#fff;color:#0f172a;border-radius:14px;padding:12px 14px;margin:0 0 10px;box-shadow:0 4px 14px rgba(0,0,0,.15);display:flex;align-items:center;gap:10px;}' +
+  '.hbhold .t{flex:1;font-weight:900;font-size:17px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere;}' +
+  '.hbhold .t small{display:block;font-size:13px;font-weight:700;color:#64748b;}' +
+  '.hbhold .t b{color:#b45309;white-space:nowrap;}' +
+  '.hbhold button{background:#fee2e2;color:#b91c1c;border:0;border-radius:10px;padding:10px 12px;font:inherit;font-size:15px;font-weight:900;cursor:pointer;white-space:nowrap;}' +
   '.hbtot{background:#fff;color:#0f172a;border-radius:14px;padding:12px 14px;margin:0 0 10px;font-weight:900;font-size:18px;display:flex;justify-content:space-around;flex-wrap:wrap;gap:6px;}' +
   '.hbtbl{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.15);}' +
   '.hbtbl table{width:100%;border-collapse:collapse;table-layout:fixed;color:#0f172a;font-size:15px;}' +
@@ -16364,7 +16370,8 @@ function hanbaiScript_(C) {
   var U = P.unit, UN = P.unitName;
   function $on(id, ev, fn) { var el = $(id); if (el) el.addEventListener(ev, fn); }
   var SECS = ['hbMenu', 'hbDate', 'hbJKind', 'hbJNew', 'hbKana', 'hbCands', 'hbTKind', 'hbToday', 'hbNum', 'hbShop', 'hbOut', 'hbEdit',
-    'hbQty', 'hbGift', 'hbPlace', 'hbPay', 'hbAmt', 'hbNote', 'hbConf', 'hbList', 'hbWho', 'hbStPlace', 'hbStDir', 'hbStWhy', 'hbStock', 'hbStockConf'];
+    'hbQty', 'hbGift', 'hbPlace', 'hbPay', 'hbAmt', 'hbNote', 'hbConf', 'hbList', 'hbWho', 'hbStPlace', 'hbStDir', 'hbStWhy', 'hbStock', 'hbStockConf',
+    'hbHold', 'hbHoldNum', 'hbHoldQty', 'hbHoldConf'];
   var hist = [], cur = 'hbMenu';
   function show(id, noPush) {
     if (!noPush && cur && cur !== id) hist.push(cur);
@@ -16388,7 +16395,11 @@ function hanbaiScript_(C) {
     var el = $('hbMenuStock'); if (!el) return;
     if (!d) { el.innerHTML = '🏪 お店の在庫　<small>確認しています…</small>'; el.style.display = ''; return; }
     var sh = d.shop, hm = d.home;
-    el.innerHTML = (sh ? '🏪 お店の在庫　<b>' + sh.left + '</b>' + U : '🏪 お店の在庫は、まだ数えていません') +
+    // ★2026-12-22 まるちゃん「家の在庫のところの隣かなんかに取り置きっていう本数も入れて」「お店の在庫の本数は減らさない」
+    //   ＝取り置きがある時、お店の在庫は「取り置きを除いた本数」（受け取って販売を記録すると、全体と取り置きが同じだけ減る＝この数は変わらない）。
+    var hd = sh && sh.held ? sh.held : 0;
+    el.innerHTML = (sh ? '🏪 お店の在庫　<b>' + (hd ? sh.free : sh.left) + '</b>' + U : '🏪 お店の在庫は、まだ数えていません') +
+      (hd ? '<small class="hd">🔖 取り置き　' + hd + U + '（<span style="white-space:nowrap">お店に保管中</span>）</small>' : '') +
       (hm ? '<small>🍅 自宅の在庫　' + hm.left + U + '</small>' : '');
     el.style.display = '';
   }
@@ -16624,6 +16635,102 @@ function hanbaiScript_(C) {
       $('hbMenuMsg').style.display = '';
       hist = []; show('hbMenu', true);
     }, '登録が終わったら自動で画面が切り替わりますので、少し待っててくださいね🥺');
+  });
+
+  // ── 取り置き（★2026-12-22 まるちゃん「家の在庫のところの隣かなんかに取り置きっていう本数も入れて、
+  //   取り置きのやつは…販売の実際の実績のデータに入れて、かつ取り置きの本数を減らして、でもお店の在庫の本数は減らさない」）
+  //   ＝ここでは取り置きの一覧・追加・取り消しだけ。受け取った時は今までどおり販売を記録すれば、受付係が取り置きを自動で減らす。
+  var HNPRE = '', HNDIG = '', HQ = '', HSEND = false, HNAME = '';
+  function holdOpen() {
+    $('hbHoldTop').innerHTML = '確認しています…'; $('hbHoldRows').innerHTML = '';
+    show('hbHold');
+    ask({ kind: 'hold_list', product: P.id }, null, function (err, d) {
+      if (err || !d || !d.ok) { $('hbHoldTop').innerHTML = '読み込めませんでした🙇'; return; }
+      var hs = d.holds || { total: 0, list: [] }, sh = d.shop;
+      $('hbHoldTop').innerHTML = '🔖 取り置き　<b>' + hs.total + '</b>' + U +
+        (sh ? '<small>お店の在庫　全部で' + sh.left + U + '（<span style="white-space:nowrap">取り置きを除くと' + sh.free + U + '</span>）</small>' : '');
+      var h = '';
+      for (var i = 0; i < hs.list.length; i++) {
+        var x = hs.list[i];   // [番号, お客様番号, お名前, 取り置き本数, 残り, 登録日, 備考]
+        h += '<div class="hbhold"><div class="t">' + esc(x[1]) + ' ' + esc(x[2]) + '<br><b>残り' + x[4] + U + '</b>' +
+          (x[4] !== x[3] ? ' <small style="display:inline">（' + x[3] + U + 'のうち）</small>' : '') +
+          '<small>' + esc(String(x[5]).slice(5).replace('-', '/')) + ' 登録' + (x[6] ? '　📝' + esc(x[6]) : '') + '</small></div>' +
+          '<button type="button" data-f="' + esc(x[1]) + '" data-n="' + esc(x[2]) + '">取り消し</button></div>';
+      }
+      $('hbHoldRows').innerHTML = h || '<div class="hbempty">取り置きはありません</div>';
+    });
+  }
+  $on('hbGoHold', 'click', function () { clearMsg(); holdOpen(); });
+  $('hbHoldRows').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-f]'); if (!b) return;
+    var f = b.getAttribute('data-f'), n = b.getAttribute('data-n');
+    var go = function () {
+      ask({ kind: 'hold_cancel', product: P.id, fnum: f, staff: who() }, '取り消しています', function (err, d) {
+        if (err || !d || !d.ok) { popup('取り消しできませんでした：' + (err || '不明')); return; }
+        holdOpen();
+      });
+    };
+    var q = f + ' ' + n + 'の取り置きを取り消しますか？😊';
+    szPopup_(q, { cancel: true, onYes: go });
+  });
+  function hNumDraw() {
+    $('hbHNumBox').innerHTML = (HNPRE || HNDIG) ? esc(HNPRE + HNDIG) : '<span class="ph">お客様番号を入力してください😊</span>';
+    var sg = $('hbHNumSeg').querySelectorAll('button');
+    for (var j = 0; j < sg.length; j++) sg[j].className = (sg[j].getAttribute('data-v') === HNPRE) ? 'on' : '';
+    szName_.show($('hbHNumName'), (HNPRE && HNDIG) ? HNPRE + HNDIG : '');
+  }
+  function hQDraw() {
+    $('hbHQBox').innerHTML = HQ ? esc(HQ) + '<span class="u">' + U + '</span>' : '<span class="ph">数字を入力してください😊</span>';
+  }
+  function padKey(e, cb) {
+    var b = e.target.closest('button'); if (!b) return;
+    cb(b.getAttribute('data-k') || b.textContent);
+  }
+  function digits(v, k) {
+    if (k === 'clr') return '';
+    if (k === 'del') return v.slice(0, -1);
+    if (/^[0-9]$/.test(k) && v.length < 4) return (v === '0') ? k : v + k;
+    return v;
+  }
+  $('hbHoldAdd').addEventListener('click', function () { HNPRE = ''; HNDIG = ''; HNAME = ''; hNumDraw(); show('hbHoldNum'); });
+  $('hbHNumSeg').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    HNPRE = b.getAttribute('data-v'); hNumDraw();
+  });
+  $('hbHNumPad').addEventListener('click', function (e) { padKey(e, function (k) { HNDIG = digits(HNDIG, k); hNumDraw(); }); });
+  $('hbHNumGo').addEventListener('click', function () {
+    if (!HNPRE) { popup('F か M を選択してください😊'); return; }
+    if (!HNDIG) { popup('お客様番号を入力してください😊'); return; }
+    ask({ kind: 'lookup', fnum: HNPRE + HNDIG, product: P.id }, '検索しています', function (err, d) {
+      if (err || !d) { popup('検索できませんでした：' + (err || '不明')); return; }
+      if (!d.ok) { popup(d.reason || 'お客様が見つかりません🙇'); return; }
+      HNAME = d.name || ''; HQ = '';
+      $('hbHQName').textContent = d.fnum + ' ' + HNAME;
+      hQDraw(); show('hbHoldQty');
+    });
+  });
+  $('hbHQPad').addEventListener('click', function (e) { padKey(e, function (k) { HQ = digits(HQ, k); hQDraw(); }); });
+  $('hbHQGo').addEventListener('click', function () {
+    var n = parseInt(HQ || '0', 10);
+    if (!n) { popup(UN + 'を入力してください😊（1以上）'); return; }
+    var rows = [['お客様', HNPRE + HNDIG + ' ' + HNAME], ['品物', P.stockItem], ['取り置き', n + ' ' + U], ['入力する人', who()]], h = '';
+    for (var i = 0; i < rows.length; i++) h += '<div><b>' + esc(rows[i][0]) + '</b><span>' + esc(rows[i][1]) + '</span></div>';
+    $('hbHCRows').innerHTML = h; $('hbHCSend').disabled = false;
+    show('hbHoldConf');
+  });
+  $('hbHCSend').addEventListener('click', function () {
+    if (HSEND) return;
+    HSEND = true; $('hbHCSend').disabled = true;
+    var n = parseInt(HQ, 10);
+    ask({ kind: 'hold', product: P.id, fnum: HNPRE + HNDIG, name: HNAME, qty: n, staff: who(), at: stamp(new Date()) },
+      '登録しています', function (err, d) {
+        HSEND = false; $('hbHCSend').disabled = false;
+        if (err || !d || !d.ok) { popup('登録できませんでした：' + (err || '不明')); return; }
+        $('hbMenuMsg').innerHTML = '✅ 取り置きを登録しました　' + esc(d.fnum + ' ' + (d.name || '')) + '　' + n + U;
+        $('hbMenuMsg').style.display = '';
+        for (var m in LCACHE) delete LCACHE[m];
+        hist = []; show('hbMenu', true);
+      }, '登録が終わったら自動で画面が切り替わりますので、少し待っててくださいね🥺');
   });
 
   // ── 日付 ──
@@ -16948,9 +17055,10 @@ function hanbaiScript_(C) {
 
   // パソコンはキーボードの数字・Enter・BackSpaceでも入れられる（番号・本数・金額）。
   document.addEventListener('keydown', function (e) {
-    var pad = cur === 'hbNum' ? 'hbNumPad' : cur === 'hbAmt' ? 'hbAmtPad' : (CNT[cur] && CNT[cur].isMore()) ? CNT[cur].pad : '';
+    var pad = cur === 'hbNum' ? 'hbNumPad' : cur === 'hbAmt' ? 'hbAmtPad' : cur === 'hbHoldNum' ? 'hbHNumPad' : cur === 'hbHoldQty' ? 'hbHQPad' :
+      (CNT[cur] && CNT[cur].isMore()) ? CNT[cur].pad : '';
     if (!pad) return;
-    var go = cur === 'hbNum' ? 'hbNumGo' : cur === 'hbAmt' ? 'hbAmtGo' : CNT[cur].go;
+    var go = cur === 'hbNum' ? 'hbNumGo' : cur === 'hbAmt' ? 'hbAmtGo' : cur === 'hbHoldNum' ? 'hbHNumGo' : cur === 'hbHoldQty' ? 'hbHQGo' : CNT[cur].go;
     var hit = function (k) { var bs = $(pad).querySelectorAll('button'); for (var i = 0; i < bs.length; i++) if ((bs[i].getAttribute('data-k') || bs[i].textContent) === k) { bs[i].click(); return; } };
     if (/^[0-9]$/.test(e.key)) { hit(e.key); e.preventDefault(); }
     else if (e.key === 'Backspace') { hit('del'); e.preventDefault(); }
@@ -17242,7 +17350,8 @@ function hanbaiScript_(C) {
     if (lf && lf.move_in) lfParts.push('＋ 🍅自宅から' + lf.move_in + U);
     if (lf && lf.move_out) lfParts.push('− 🍅自宅へ' + lf.move_out + U);
     if (lf && lf.loss) lfParts.push('− 紛失' + lf.loss + U);
-    var h = (LC === 'TW' && lf) ? '<div class="hbleft">お店の在庫　残り<b>' + lf.left + '</b>' + U +
+    if (lf && lf.held) lfParts.push('− 取り置き' + lf.held + U);   // ★2026-12-22 取り置き（お店に保管中）を除いた数
+    var h = (LC === 'TW' && lf) ? '<div class="hbleft">お店の在庫　残り<b>' + (lf.held ? lf.free : lf.left) + '</b>' + U +
       '<small>（' + lfParts.join(' ') + '）</small>' + hmTx + '</div>' :
       (LC === 'TW' && hm) ? '<div class="hbleft">' + hmTx + '</div>' : '';
     // ★2026-12-18 まるちゃん「販売8袋」＝合計の袋数に「販売」を付けて、プレゼントと区別する
@@ -17388,6 +17497,8 @@ function renderHanbaiPage_(base, staff, dev, product) {
         (P.jp ? '<button type="button" class="hbbig" id="hbGoJP"><span class="i">🇯🇵</span>日本販売入力</button>' : '') +
         // ★2026-10-21 まるちゃん「三つ目に No31お店在庫入力 ボタンを付けたい。内容はプロセルの在庫入力と同じ」
         '<button type="button" class="hbbig" id="hbGoStock"><span class="i">📦</span>' + P.name + ' 在庫調整</button>' +
+        // ★2026-12-22 まるちゃん「取り置きっていう本数も入れて」＝取り置きの一覧・追加・取り消し（新しいボタンは開発者だけ＝ルール16）
+        ((dev && product !== 'gumicha') ? '<button type="button" class="hbbig" id="hbGoHold"><span class="i">🔖</span>取り置き</button>' : '') +
         '<button type="button" class="hbbig" id="hbGoList"><span class="i">📋</span>販売管理表</button>' +
       '</div>' +
       '<div id="hbDate" style="display:none">' + inBack + head('📅', '', 'hbDateHead') +
@@ -17496,6 +17607,28 @@ function renderHanbaiPage_(base, staff, dev, product) {
         '<div class="hbconf" id="hbStRows"></div>' +
         '<button type="button" class="exgo" id="hbStSend">これで登録</button>' +
         '<div class="psst" id="hbStSt"></div>' +
+      '</div>' +
+      '<div id="hbHold" style="display:none">' + inBack + head('🔖', '取り置き') +
+        '<div class="hbleft" id="hbHoldTop"></div>' +
+        '<div id="hbHoldRows"></div>' +
+        '<button type="button" class="exgo" id="hbHoldAdd">＋ 取り置きを追加</button>' +
+      '</div>' +
+      '<div id="hbHoldNum" style="display:none">' + inBack + head('🔖', '取り置きの追加') +
+        '<div class="hbhint">お客様番号</div>' +
+        '<div class="exbox psbox" id="hbHNumBox"></div>' +
+        '<div id="hbHNumName" style="display:none"></div>' +
+        '<div class="hbseg" id="hbHNumSeg"><button type="button" data-v="F">F（女性）</button><button type="button" data-v="M">M（男性）</button></div>' +
+        pad('hbHNumPad') +
+        '<button type="button" class="exgo" id="hbHNumGo">次へ</button>' +
+      '</div>' +
+      '<div id="hbHoldQty" style="display:none">' + inBack + head('🔖', '取り置きの' + P.unitName) +
+        '<div class="hbhint" id="hbHQName"></div>' +
+        '<div class="exbox psbox" id="hbHQBox"></div>' + pad('hbHQPad') +
+        '<button type="button" class="exgo" id="hbHQGo">これでOK → 確認へ</button>' +
+      '</div>' +
+      '<div id="hbHoldConf" style="display:none">' + inBack + head('🔖', 'この内容で登録します') +
+        '<div class="hbconf" id="hbHCRows"></div>' +
+        '<button type="button" class="exgo" id="hbHCSend">これで登録</button>' +
       '</div>' +
       '<div id="hbList" style="display:none">' + inBack + head('📋', '販売管理表') +
         '<div class="hbseg" id="hbListSeg"' + (P.jp ? '' : ' style="display:none"') + '><button type="button" class="on" data-v="TW">🇹🇼 台湾（元）</button><button type="button" data-v="JP">🇯🇵 日本（円）</button></div>' +
