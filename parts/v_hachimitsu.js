@@ -105,14 +105,15 @@ function honeyScript_(C) {
   function ask(fields, busy, done, onProg) {
     devKey(function (ex) { for (var k in ex) fields[k] = ex[k]; ask0(fields, busy, done, onProg); });
   }
-  var DIRECT = 'https://zuko.staaa.jp';
+  var DIRECT = '', DIRECT_OK = /^https:\/\/[a-z0-9-]+\.staaa\.jp$/;
   function tpass(cb) {
     var c = null;
     try { c = JSON.parse(sessionStorage.getItem('zk_tpass') || 'null'); } catch (e) {}
-    if (c && c.t && c.exp - Date.now() > 60000) { cb(c.t); return; }
+    if (c && c.t && c.u && DIRECT_OK.test(c.u) && c.exp - Date.now() > 60000) { DIRECT = c.u; cb(c.t); return; }
     jsonp({ action: 'tpass', key: C.key }, function (r) {
-      if (r && r.ok && r.t) {
-        try { sessionStorage.setItem('zk_tpass', JSON.stringify({ t: r.t, exp: r.exp })); } catch (e) {}
+      if (r && r.ok && r.t && r.u && DIRECT_OK.test(r.u)) {
+        try { sessionStorage.setItem('zk_tpass', JSON.stringify({ t: r.t, exp: r.exp, u: r.u })); } catch (e) {}
+        DIRECT = r.u;
         cb(r.t);
       } else cb(null);
     });

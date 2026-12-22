@@ -15472,21 +15472,24 @@ function honeyScript_(C) {
   function ask(fields, busy, done, onProg) {
     devKey(function (ex) { for (var k in ex) fields[k] = ex[k]; ask0(fields, busy, done, onProg); });
   }
-  // ★★2026-11-15 まるちゃん「本番にして」：ショートカット＝Cloudflareのトンネル（zuko.staaa.jp）でサーバーへ直接送る。
+  // ★★2026-11-15 まるちゃん「本番にして」：ショートカット＝Cloudflareのトンネルでサーバーへ直接送る。
   //   前はグーグルの窓口に積んで、サーバーが2秒おき・スマホが1.5秒おきに見に行っていた（受け渡しだけで約5秒）。
   //   ショートカットは1往復約0.1秒。サーバーは最大25秒その場で待って答えをそのまま返す（長い仕事は番号を返し、/w で待ち直す）。
   //   通行証＝窓口が許可済みの鍵（dv+dk）を確かめて出す10分の札（窓口の tpass）。本人確認は受付係で今までと同じ物を通る。
   //   ★ショートカットが使えない時（札がもらえない・つながらない・すぐ失敗）は、今まで通りグーグルの窓口の道で送る。
   //   ★受け付けられた後に切れた時は、窓口の道で送り直さない（同じ頼みを二重に出さない）＝「もう一度」を返す。
   //   ★自宅PC（op=hachimitsu_pc）は今まで通り窓口の道だけ（自宅PCにトンネルは無い）。
-  var DIRECT = 'https://zuko.staaa.jp';
+  // ★2026-12-23 まるちゃん「もう二度と、外にこちらの情報がもれるようなことはしないで」：ショートカットの住所はこの公開のファイルに書かない。
+  //   窓口が許可済みの端末にだけ、通行証と一緒に渡す（u）。もらえない時は通行証なし＝今まで通りグーグルの窓口の道で送る。
+  var DIRECT = '', DIRECT_OK = /^https:\/\/[a-z0-9-]+\.staaa\.jp$/;
   function tpass(cb) {
     var c = null;
     try { c = JSON.parse(sessionStorage.getItem('zk_tpass') || 'null'); } catch (e) {}
-    if (c && c.t && c.exp - Date.now() > 60000) { cb(c.t); return; }
+    if (c && c.t && c.u && DIRECT_OK.test(c.u) && c.exp - Date.now() > 60000) { DIRECT = c.u; cb(c.t); return; }
     jsonp({ action: 'tpass', key: C.key }, function (r) {
-      if (r && r.ok && r.t) {
-        try { sessionStorage.setItem('zk_tpass', JSON.stringify({ t: r.t, exp: r.exp })); } catch (e) {}
+      if (r && r.ok && r.t && r.u && DIRECT_OK.test(r.u)) {
+        try { sessionStorage.setItem('zk_tpass', JSON.stringify({ t: r.t, exp: r.exp, u: r.u })); } catch (e) {}
+        DIRECT = r.u;
         cb(r.t);
       } else cb(null);
     });
