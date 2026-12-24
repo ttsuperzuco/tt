@@ -56,6 +56,16 @@ function renderNewReservationPage_(base, staff, dev) {
     '.nrgo:disabled{opacity:.5;}' +
     '.nrread{display:block;width:100%;margin:12px 0 4px;padding:14px;font-size:17px;font-weight:800;border:0;border-radius:14px;background:#2563eb;color:#fff;box-shadow:0 3px 8px rgba(0,0,0,.16);}' +
     '.nrread:disabled{opacity:.5;}' +
+    '.nribtip{color:#fff;font-weight:800;font-size:16px;margin:0 4px 10px;}' +
+    '.nribc{display:block;width:100%;box-sizing:border-box;text-align:left;background:#fff;color:#0f172a;border:0;border-radius:16px;padding:12px 14px;margin:0 0 10px;font:inherit;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.12);word-break:keep-all;overflow-wrap:anywhere;}' +
+    '.nribc .w{float:right;color:#64748b;font-size:14px;font-weight:800;margin-left:8px;white-space:nowrap;}' +
+    '.nribc .n{font-size:19px;font-weight:900;}' +
+    '.nribc .t{display:inline-block;background:#e2e8f0;color:#334155;border-radius:8px;padding:1px 8px;font-size:13px;font-weight:900;margin-left:6px;}' +
+    '.nribc .d{display:block;font-size:17px;font-weight:900;margin-top:4px;}' +
+    '.nribc .m,.nribc .l{display:block;color:#475569;font-size:15px;font-weight:700;margin-top:2px;}' +
+    '.nribc .a{display:block;background:#fef3c7;color:#78350f;border-radius:10px;padding:6px 10px;font-size:14px;font-weight:800;margin-top:8px;line-height:1.5;}' +
+    '.nribnone{background:#fff;color:#0f172a;border-radius:16px;padding:14px 16px;font-weight:800;font-size:16px;line-height:1.6;margin:0 0 10px;word-break:keep-all;overflow-wrap:anywhere;}' +
+    '.nribre{display:block;width:100%;border:0;border-radius:14px;background:rgba(255,255,255,.18);color:#fff;font:inherit;font-size:17px;font-weight:900;padding:12px;margin:0 0 12px;cursor:pointer;}' +
     '#nrprev{width:100%;box-sizing:border-box;min-height:120px;font-size:19px;padding:12px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;color:#123;line-height:1.7;overflow:hidden;}' +
     '.nrstatus{font-weight:900;min-height:0;margin:16px 4px;font-size:23px;line-height:1.5;'
     + 'white-space:pre-line;border-radius:12px;padding:0;}' +
@@ -354,13 +364,14 @@ function renderNewReservationPage_(base, staff, dev) {
     'if(r.status==="pending"||r.status==="running"||r.status==="queued"||r.status===""){' +
     'var _es=prevT0?Math.round((Date.now()-prevT0)/1000):0;' +
     'var _mg=(_es<15)?"変換中です。通常は10秒以内に終わります。"' +
-    ':(_es<100)?"変換中です（"+_es+"秒）。貼り付けた内容が読み取りにくいため、AIで確認しています。数十秒かかる場合があります。"' +
+    ':(_es<100)?(_nrTok?"変換中です（"+_es+"秒）。もう少し待っててくださいね🥺":"変換中です（"+_es+"秒）。貼り付けた内容が読み取りにくいため、AIで確認しています。数十秒かかる場合があります。")' +
     ':"変換中です（"+_es+"秒）。時間がかかっています。終わらなければ、もう一度試してもらえると嬉しいです🙇";' +
     'status(_mg,false);' +
     'setTimeout(function(){pollPrev(id);},700);return;}readEl.disabled=false;' +
     'if(r.status!=="done"){status(r.result||"エラーが発生しました。",true);return;}' +
     'var d={};try{d=JSON.parse(r.result||"{}");}catch(e){}' +
     'if(!d.ok){status("読み取れませんでした："+(d.error||"日付・時刻が見つかりません"),true);return;}' +
+    'if(_nrTok&&d.text)txtEl.value=d.text;' +
     'var _fx=NR.fixNotice(d.memo||"");' +
     'prevEl.value=_fx.memo;selVal("dur",d.dur);if(d.staff)selVal("staff",d.staff);if(d.room)selVal("room",d.room);window.__rvdt={mm:d.mm,dd:d.dd,hh:d.hh,mi:d.mi};' +
     'window.__nrHasProcell=NR.procellAsk(_fx.memo).ask;window.__procellWord=d.procell_face_word||"トライアル";var _pp=document.querySelector(\'[data-procell="顔プロセルPro"]\');if(_pp)_pp.textContent="顔プロセルPro "+window.__procellWord;var _pm=document.querySelector(\'[data-procell="顔プロセルMD"]\');if(_pm)_pm.textContent="顔プロセルMD "+window.__procellWord;window.__nrCouns=d.counseling||{kind:"3",hint:false,memos:{}};' +
@@ -398,11 +409,31 @@ function renderNewReservationPage_(base, staff, dev) {
     'for(var _q=0;_q<_pab.length;_q++){_pab[_q].classList.toggle("sel",_pab[_q]===this);}' +
     'window.__nrSlotsMemo=prevEl.value;' +          
     'nrGoCheck();if(window.__nrSchedTitle){titleEdited=false;window.__nrSchedTitle("staff");}});}' +
-    'function readGo(){var text=(txtEl.value||"").trim();if(!text){status("先に予約フォームを貼り付けてください😊",true);return;}' +
-    'readEl.disabled=true;prevT0=Date.now();status("変換中です。通常は10秒以内に終わります。",false);' +
-    'jsonp({action:"submit",key:KEY,op:"preview_reservation",who:idn.who,role:idn.role,device:idn.device,fields:JSON.stringify({text:text})},' +
+    'var _nrTok="";' +   
+    'function readGo(){_nrTok="";var text=(txtEl.value||"").trim();if(!text){status("先に予約フォームを貼り付けてください😊",true);return;}readSend({text:text});}' +
+    'function readSend(_ff){readEl.disabled=true;prevT0=Date.now();status("変換中です。通常は10秒以内に終わります。",false);' +
+    'jsonp({action:"submit",key:KEY,op:"preview_reservation",who:idn.who,role:idn.role,device:idn.device,fields:JSON.stringify(_ff)},' +
     'function(r){if(!r||!r.ok||!r.id){status("依頼を送れませんでした："+((r&&r.error)||"不明"),true);readEl.disabled=false;return;}setTimeout(function(){pollPrev(r.id);},400);});}' +
     'readEl.addEventListener("click",readGo);' +
+    'var _ibEl=document.getElementById("nrInbox"),_ibL=[];' +
+    'function ibE(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}' +
+    'function ibMsg(t){_ibEl.innerHTML=\'<div class="nribnone">\'+ibE(t)+\'</div>\';}' +
+    'function ibFail(){_ibEl.innerHTML=\'<div class="nribnone">一覧を読み込めませんでした。下の欄への貼り付けは使えます🙇</div><button type="button" class="nribre">もう一度読み込む</button>\';}' +
+    'function ibDraw(){if(!_ibL.length){ibMsg("登録待ちのお客様はいません。");return;}var h="";' +
+    'for(var i=0;i<_ibL.length;i++){var c=_ibL[i],n=String(c.n||c.l||"").replace(/[\\s　]*(様|さま)$/,"");' +
+    'h+=\'<button type="button" class="nribc" data-ib="\'+i+\'"><span class="w">\'+ibE(c.r)+\' 受信</span><span class="n">\'+ibE(n)+\' 様</span>\'+(c.s?\'<span class="t">テスト</span>\':"")+' +
+    '\'<span class="d">📅 \'+ibE(c.d)+\'</span><span class="m">\'+ibE(c.m)+\'</span>\'+(c.l&&c.l!==n?\'<span class="l">LINEの名前：\'+ibE(c.l)+\'</span>\':"")+' +
+    '(c.a?\'<span class="a">このあとにLINEが届いています。変更がないか会話を確認してください😊</span>\':"")+\'</button>\';}' +
+    '_ibEl.innerHTML=h;}' +
+    'function ibLoad(){ibMsg("読み込み中です。少し待っててくださいね🥺");' +
+    'jsonp({action:"submit",key:KEY,op:"yform_inbox",who:idn.who,role:idn.role,device:idn.device,fields:"{}"},function(r){if(!r||!r.ok||!r.id){ibFail();return;}var n=0;' +
+    '(function pi(){n++;if(n>LIMITS.tries("yform_inbox",700)){ibFail();return;}jsonp({action:"status",key:KEY,id:r.id},function(x){' +
+    'if(!x||!x.ok){ibFail();return;}if(x.status==="pending"||x.status==="running"||x.status==="queued"||x.status===""){setTimeout(pi,700);return;}' +
+    'var d=null;try{d=JSON.parse(x.result||"");}catch(e){}if(x.status!=="done"||!d||!d.ok||!d.list){ibFail();return;}_ibL=d.list;ibDraw();});})();});}' +
+    'if(_ibEl&&idn.role==="開発"){document.getElementById("nrInboxSec").style.display="";ibLoad();' +
+    '_ibEl.addEventListener("click",function(ev){if(ev.target.closest(".nribre")){ibLoad();return;}' +
+    'var b=ev.target.closest("[data-ib]");if(!b||readEl.disabled)return;var c=_ibL[+b.getAttribute("data-ib")];if(!c)return;' +
+    '_nrTok=c.t;readSend({yform:c.t});stEl.scrollIntoView({block:"center"});});}' +
     'function buildFields(extra){var sl=null,S=window.__nrSlots;' +
     'if(S&&S.length>=2){sl=[];for(var q=0;q<S.length;q++){if(S[q].kind==="counsel"&&sel.needc==="no")continue;' +
     'sl.push({kind:(S[q].kind||"treat"),mark:(S[q].mark||""),label:(S[q].label||""),dur:sel["dur#"+q],staff:sel["staff#"+q],room:sel["room#"+q]});}if(sl.length<2)sl=null;}' +
@@ -465,6 +496,7 @@ function renderNewReservationPage_(base, staff, dev) {
     '<div class="hhead"><span class="bmark">📝</span><span class="bname">新規予約入力</span></div>' +
     '<div class="nr">' +
       '<div id="nrStep1">' +
+        '<div id="nrInboxSec" style="display:none;margin-bottom:22px"><div class="nrsec">予約情報が届いているお客様</div><div class="nribtip">登録するお客様を選択してください😊</div><div id="nrInbox"></div></div>' +
         '<div class="nrnote">お客様から送られた"お客様情報"を、下の欄にそのまま貼って完了ボタンを押すと、自動で予約メモの形式に変換されます</div>' +
         '<div class="nrsec">予約フォームを貼る</div>' +
         '<textarea id="nrtext" placeholder="予約フォームの内容をここに貼り付け"></textarea>' +
