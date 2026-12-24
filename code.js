@@ -9645,10 +9645,10 @@ function renderNewReservationPage_(base, staff, dev) {
     // ★★2026-12-24 まるちゃん「お客様の情報が送られてきてる人が一覧で出るようにしたい。その下にフォームを貼り付ける欄」
     //   ＝予約用紙（お客様がスマホで記入するページ）が届いていて、まだ予約が入っていない方の一覧。押すとコピー・貼り付け無しで読み取りに進む。
     //   答えるのは受付係（op=yform_inbox → 予約用紙の入力ページ）。2026-12-24 まるちゃん「スタッフにも出す」＝新規の予約を開ける人全員に出す。
-    'var _ibEl=document.getElementById("nrInbox"),_ibL=[];' +
+    'var _ibEl=document.getElementById("nrInbox"),_ibL=[],_ibKey="",_ibSeq=0,_ibAt=0,_ibMoved=0,_ibHold=null;' +
     'function ibE(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}' +
     'function ibMsg(t){_ibEl.innerHTML=\'<div class="nribnone">\'+ibE(t)+\'</div>\';}' +
-    'function ibFail(){_ibEl.innerHTML=\'<div class="nribnone">一覧を読み込めませんでした。下の欄への貼り付けは使えます🙇</div><button type="button" class="nribre">もう一度読み込む</button>\';}' +
+    'function ibFail0(){_ibEl.innerHTML=\'<div class="nribnone">一覧を読み込めませんでした。下の欄への貼り付けは使えます🙇</div><button type="button" class="nribre">もう一度読み込む</button>\';}' +
     // ★★2026-12-24 まるちゃん「ボタンどうしたらいいのか分かんなくない？スタッフの気持ちになって作れ」
     //   ＝お客様ごとに「何が書いてあるか（見出し付き）」と「押すボタン」を分けて出す。押すと何が起きるかも書く。
     'function ibDraw(){var tip=document.getElementById("nrInboxTip");if(!_ibL.length){tip.style.display="none";ibMsg("登録待ちのお客様はいません。");return;}tip.style.display="";var h="";' +
@@ -9663,15 +9663,25 @@ function renderNewReservationPage_(base, staff, dev) {
     'function ibCut(s){return String(s||"").replace(/[\\s　]*(様|さま)$/,"");}' +
     'function ibName(c){return ibCut(c.l||c.n);}' +
     'function ibForm(c){var f=ibCut(c.n);return f&&f!==ibName(c)?f:"";}' +
-    'function ibLoad(){ibMsg("読み込み中です。少し待っててくださいね🥺");' +
+    // ★★2026-12-24 まるちゃん「送信ボタンをトリガーにしてやれば一瞬でできない？」→「作り替える」
+    //   ＝お客様が用紙を送ると、受付係が合図（yform_new.json・中身なし）を出す → 開いたままの画面でも一覧を静かに読み直す（q=1）。
+    //   静かな読み直しは「読み込み中」を出さない・中身が同じなら描き直さない・貼り付け欄に入力している間は待つ。
+    //   描き直した直後（0.7秒）はボタンを効かせない＝カードがずれて、隣のお客様を押してしまわないように。
+    'function ibShow(l,q){var k=JSON.stringify(l);if(q&&k===_ibKey)return;if(q&&document.activeElement===txtEl){_ibHold=l;return;}_ibHold=null;_ibKey=k;_ibL=l;if(q)_ibMoved=Date.now();ibDraw();}' +
+    'function ibQuiet(){ibLoad(1);}' +
+    'function ibLoad(q){var sq=++_ibSeq;_ibAt=Date.now();if(q!==1){_ibKey="";ibMsg("読み込み中です。少し待っててくださいね🥺");}' +
+    'function ibFail(){if(sq!==_ibSeq)return;if(q===1&&_ibKey)return;ibFail0();}' +
     'jsonp({action:"submit",key:KEY,op:"yform_inbox",who:idn.who,role:idn.role,device:idn.device,fields:"{}"},function(r){if(!r||!r.ok||!r.id){ibFail();return;}var n=0;' +
     '(function pi(){n++;if(n>LIMITS.tries("yform_inbox",700)){ibFail();return;}jsonp({action:"status",key:KEY,id:r.id},function(x){' +
     'if(!x||!x.ok){ibFail();return;}if(x.status==="pending"||x.status==="running"||x.status==="queued"||x.status===""){setTimeout(pi,700);return;}' +
-    'var d=null;try{d=JSON.parse(x.result||"");}catch(e){}if(x.status!=="done"||!d||!d.ok||!d.list){ibFail();return;}_ibL=d.list;ibDraw();});})();});}' +
+    'var d=null;try{d=JSON.parse(x.result||"");}catch(e){}if(x.status!=="done"||!d||!d.ok||!d.list){ibFail();return;}if(sq===_ibSeq)ibShow(d.list,q===1);});})();});}' +
     'if(_ibEl){document.getElementById("nrInboxSec").style.display="";' +
     'document.getElementById("nrPasteHead").textContent="上にいないお客様は、ここに貼り付け";document.getElementById("nrPasteNote").style.display="none";document.getElementById("nrPasteTip").style.display="";ibLoad();' +
+    'if(window.__zkWatch){window.__zkWatch(["yform_new.json"],ibQuiet,"nrib");setTimeout(ibQuiet,6000);}' +   // 6秒後の1回＝開いてから合図を聞き始めるまでに届いた分を拾う
+    'document.addEventListener("visibilitychange",function(){if(!document.hidden&&Date.now()-_ibAt>10000)ibQuiet();});' +
+    'txtEl.addEventListener("blur",function(){if(_ibHold)ibShow(_ibHold,1);});' +
     '_ibEl.addEventListener("click",function(ev){if(ev.target.closest(".nribre")){ibLoad();return;}' +
-    'var b=ev.target.closest("[data-ib]");if(!b||readEl.disabled)return;var c=_ibL[+b.getAttribute("data-ib")];if(!c)return;' +
+    'var b=ev.target.closest("[data-ib]");if(!b||readEl.disabled||Date.now()-_ibMoved<700)return;var c=_ibL[+b.getAttribute("data-ib")];if(!c)return;' +
     '_nrTok=c.t;document.getElementById("nrWho").textContent=ibName(c)+" 様"+(ibForm(c)?"（"+ibForm(c)+" 様）":"")+"の予約";_ibBusy=true;' +
     'szOvShow_(szBusyHtml_(ibE(ibName(c))+" 様の<br>予約情報を<br>読み取り中です","終わると、開始時間の確認に進みます。少し待っててくださいね🥺"),"#2C7A99");readSend({yform:c.t});});}' +
     // 送る中身（貼った文＋選んだ担当/部屋/所要/性別/国籍。extra でタイトルの差し替えを足せる）。

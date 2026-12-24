@@ -424,10 +424,10 @@ function renderNewReservationPage_(base, staff, dev) {
     'jsonp({action:"submit",key:KEY,op:"preview_reservation",who:idn.who,role:idn.role,device:idn.device,fields:JSON.stringify(_ff)},' +
     'function(r){if(!r||!r.ok||!r.id){status("依頼を送れませんでした："+((r&&r.error)||"不明"),true);readEl.disabled=false;return;}setTimeout(function(){pollPrev(r.id);},400);});}' +
     'readEl.addEventListener("click",readGo);' +
-    'var _ibEl=document.getElementById("nrInbox"),_ibL=[];' +
+    'var _ibEl=document.getElementById("nrInbox"),_ibL=[],_ibKey="",_ibSeq=0,_ibAt=0,_ibMoved=0,_ibHold=null;' +
     'function ibE(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}' +
     'function ibMsg(t){_ibEl.innerHTML=\'<div class="nribnone">\'+ibE(t)+\'</div>\';}' +
-    'function ibFail(){_ibEl.innerHTML=\'<div class="nribnone">一覧を読み込めませんでした。下の欄への貼り付けは使えます🙇</div><button type="button" class="nribre">もう一度読み込む</button>\';}' +
+    'function ibFail0(){_ibEl.innerHTML=\'<div class="nribnone">一覧を読み込めませんでした。下の欄への貼り付けは使えます🙇</div><button type="button" class="nribre">もう一度読み込む</button>\';}' +
     'function ibDraw(){var tip=document.getElementById("nrInboxTip");if(!_ibL.length){tip.style.display="none";ibMsg("登録待ちのお客様はいません。");return;}tip.style.display="";var h="";' +
     'for(var i=0;i<_ibL.length;i++){var c=_ibL[i],n=ibName(c);' +
     'h+=\'<div class="nribc">\'+(c.l?\'<div class="k" style="margin-top:0">LINEの名前</div>\':"")+\'<div class="n">\'+ibE(n)+\' 様\'+(c.s?\'<span class="t">テスト</span>\':"")+\'</div>\'+(ibForm(c)?\'<div class="l">記入されたお名前：\'+ibE(ibForm(c))+\' 様</div>\':"")+' +
@@ -438,15 +438,21 @@ function renderNewReservationPage_(base, staff, dev) {
     'function ibCut(s){return String(s||"").replace(/[\\s　]*(様|さま)$/,"");}' +
     'function ibName(c){return ibCut(c.l||c.n);}' +
     'function ibForm(c){var f=ibCut(c.n);return f&&f!==ibName(c)?f:"";}' +
-    'function ibLoad(){ibMsg("読み込み中です。少し待っててくださいね🥺");' +
+    'function ibShow(l,q){var k=JSON.stringify(l);if(q&&k===_ibKey)return;if(q&&document.activeElement===txtEl){_ibHold=l;return;}_ibHold=null;_ibKey=k;_ibL=l;if(q)_ibMoved=Date.now();ibDraw();}' +
+    'function ibQuiet(){ibLoad(1);}' +
+    'function ibLoad(q){var sq=++_ibSeq;_ibAt=Date.now();if(q!==1){_ibKey="";ibMsg("読み込み中です。少し待っててくださいね🥺");}' +
+    'function ibFail(){if(sq!==_ibSeq)return;if(q===1&&_ibKey)return;ibFail0();}' +
     'jsonp({action:"submit",key:KEY,op:"yform_inbox",who:idn.who,role:idn.role,device:idn.device,fields:"{}"},function(r){if(!r||!r.ok||!r.id){ibFail();return;}var n=0;' +
     '(function pi(){n++;if(n>LIMITS.tries("yform_inbox",700)){ibFail();return;}jsonp({action:"status",key:KEY,id:r.id},function(x){' +
     'if(!x||!x.ok){ibFail();return;}if(x.status==="pending"||x.status==="running"||x.status==="queued"||x.status===""){setTimeout(pi,700);return;}' +
-    'var d=null;try{d=JSON.parse(x.result||"");}catch(e){}if(x.status!=="done"||!d||!d.ok||!d.list){ibFail();return;}_ibL=d.list;ibDraw();});})();});}' +
+    'var d=null;try{d=JSON.parse(x.result||"");}catch(e){}if(x.status!=="done"||!d||!d.ok||!d.list){ibFail();return;}if(sq===_ibSeq)ibShow(d.list,q===1);});})();});}' +
     'if(_ibEl){document.getElementById("nrInboxSec").style.display="";' +
     'document.getElementById("nrPasteHead").textContent="上にいないお客様は、ここに貼り付け";document.getElementById("nrPasteNote").style.display="none";document.getElementById("nrPasteTip").style.display="";ibLoad();' +
+    'if(window.__zkWatch){window.__zkWatch(["yform_new.json"],ibQuiet,"nrib");setTimeout(ibQuiet,6000);}' +   
+    'document.addEventListener("visibilitychange",function(){if(!document.hidden&&Date.now()-_ibAt>10000)ibQuiet();});' +
+    'txtEl.addEventListener("blur",function(){if(_ibHold)ibShow(_ibHold,1);});' +
     '_ibEl.addEventListener("click",function(ev){if(ev.target.closest(".nribre")){ibLoad();return;}' +
-    'var b=ev.target.closest("[data-ib]");if(!b||readEl.disabled)return;var c=_ibL[+b.getAttribute("data-ib")];if(!c)return;' +
+    'var b=ev.target.closest("[data-ib]");if(!b||readEl.disabled||Date.now()-_ibMoved<700)return;var c=_ibL[+b.getAttribute("data-ib")];if(!c)return;' +
     '_nrTok=c.t;document.getElementById("nrWho").textContent=ibName(c)+" 様"+(ibForm(c)?"（"+ibForm(c)+" 様）":"")+"の予約";_ibBusy=true;' +
     'szOvShow_(szBusyHtml_(ibE(ibName(c))+" 様の<br>予約情報を<br>読み取り中です","終わると、開始時間の確認に進みます。少し待っててくださいね🥺"),"#2C7A99");readSend({yform:c.t});});}' +
     'function buildFields(extra){var sl=null,S=window.__nrSlots;' +
