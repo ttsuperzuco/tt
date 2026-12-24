@@ -443,7 +443,7 @@ function renderNewReservationPage_(base, staff, dev) {
     '(function pi(){n++;if(n>LIMITS.tries("yform_inbox",700)){ibFail();return;}jsonp({action:"status",key:KEY,id:r.id},function(x){' +
     'if(!x||!x.ok){ibFail();return;}if(x.status==="pending"||x.status==="running"||x.status==="queued"||x.status===""){setTimeout(pi,700);return;}' +
     'var d=null;try{d=JSON.parse(x.result||"");}catch(e){}if(x.status!=="done"||!d||!d.ok||!d.list){ibFail();return;}_ibL=d.list;ibDraw();});})();});}' +
-    'if(_ibEl&&idn.role==="開発"){document.getElementById("nrInboxSec").style.display="";' +
+    'if(_ibEl){document.getElementById("nrInboxSec").style.display="";' +
     'document.getElementById("nrPasteHead").textContent="上にいないお客様は、ここに貼り付け";document.getElementById("nrPasteNote").style.display="none";document.getElementById("nrPasteTip").style.display="";ibLoad();' +
     '_ibEl.addEventListener("click",function(ev){if(ev.target.closest(".nribre")){ibLoad();return;}' +
     'var b=ev.target.closest("[data-ib]");if(!b||readEl.disabled)return;var c=_ibL[+b.getAttribute("data-ib")];if(!c)return;' +

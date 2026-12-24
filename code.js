@@ -9644,7 +9644,7 @@ function renderNewReservationPage_(base, staff, dev) {
     'readEl.addEventListener("click",readGo);' +
     // ★★2026-12-24 まるちゃん「お客様の情報が送られてきてる人が一覧で出るようにしたい。その下にフォームを貼り付ける欄」
     //   ＝予約用紙（お客様がスマホで記入するページ）が届いていて、まだ予約が入っていない方の一覧。押すとコピー・貼り付け無しで読み取りに進む。
-    //   答えるのは受付係（op=yform_inbox → 予約用紙の入力ページ）。まずは開発者だけに見せる（ルール16）。
+    //   答えるのは受付係（op=yform_inbox → 予約用紙の入力ページ）。2026-12-24 まるちゃん「スタッフにも出す」＝新規の予約を開ける人全員に出す。
     'var _ibEl=document.getElementById("nrInbox"),_ibL=[];' +
     'function ibE(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}' +
     'function ibMsg(t){_ibEl.innerHTML=\'<div class="nribnone">\'+ibE(t)+\'</div>\';}' +
@@ -9668,7 +9668,7 @@ function renderNewReservationPage_(base, staff, dev) {
     '(function pi(){n++;if(n>LIMITS.tries("yform_inbox",700)){ibFail();return;}jsonp({action:"status",key:KEY,id:r.id},function(x){' +
     'if(!x||!x.ok){ibFail();return;}if(x.status==="pending"||x.status==="running"||x.status==="queued"||x.status===""){setTimeout(pi,700);return;}' +
     'var d=null;try{d=JSON.parse(x.result||"");}catch(e){}if(x.status!=="done"||!d||!d.ok||!d.list){ibFail();return;}_ibL=d.list;ibDraw();});})();});}' +
-    'if(_ibEl&&idn.role==="開発"){document.getElementById("nrInboxSec").style.display="";' +
+    'if(_ibEl){document.getElementById("nrInboxSec").style.display="";' +
     'document.getElementById("nrPasteHead").textContent="上にいないお客様は、ここに貼り付け";document.getElementById("nrPasteNote").style.display="none";document.getElementById("nrPasteTip").style.display="";ibLoad();' +
     '_ibEl.addEventListener("click",function(ev){if(ev.target.closest(".nribre")){ibLoad();return;}' +
     'var b=ev.target.closest("[data-ib]");if(!b||readEl.disabled)return;var c=_ibL[+b.getAttribute("data-ib")];if(!c)return;' +
