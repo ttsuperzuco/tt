@@ -56,14 +56,18 @@ function renderNewReservationPage_(base, staff, dev) {
     '.nrgo:disabled{opacity:.5;}' +
     '.nrread{display:block;width:100%;margin:12px 0 4px;padding:14px;font-size:17px;font-weight:800;border:0;border-radius:14px;background:#2563eb;color:#fff;box-shadow:0 3px 8px rgba(0,0,0,.16);}' +
     '.nrread:disabled{opacity:.5;}' +
-    '.nribtip{color:#fff;font-weight:800;font-size:16px;margin:0 4px 10px;}' +
-    '.nribc{display:block;width:100%;box-sizing:border-box;text-align:left;background:#fff;color:#0f172a;border:0;border-radius:16px;padding:12px 14px;margin:0 0 10px;font:inherit;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.12);word-break:keep-all;overflow-wrap:anywhere;}' +
-    '.nribc .w{float:right;color:#64748b;font-size:14px;font-weight:800;margin-left:8px;white-space:nowrap;}' +
-    '.nribc .n{font-size:19px;font-weight:900;}' +
-    '.nribc .t{display:inline-block;background:#e2e8f0;color:#334155;border-radius:8px;padding:1px 8px;font-size:13px;font-weight:900;margin-left:6px;}' +
-    '.nribc .d{display:block;font-size:17px;font-weight:900;margin-top:4px;}' +
-    '.nribc .m,.nribc .l{display:block;color:#475569;font-size:15px;font-weight:700;margin-top:2px;}' +
-    '.nribc .a{display:block;background:#fef3c7;color:#78350f;border-radius:10px;padding:6px 10px;font-size:14px;font-weight:800;margin-top:8px;line-height:1.5;}' +
+    '.nribtip{color:#fff;font-weight:800;font-size:16px;margin:0 4px 10px;line-height:1.5;}.nribtip .nw{white-space:nowrap;}' +
+    '.nribc{background:#fff;color:#0f172a;border-radius:16px;padding:14px 16px;margin:0 0 14px;box-shadow:0 4px 14px rgba(0,0,0,.12);word-break:keep-all;overflow-wrap:anywhere;}' +
+    '.nribc .n{font-size:22px;font-weight:900;}' +
+    '.nribc .t{display:inline-block;background:#e2e8f0;color:#334155;border-radius:8px;padding:1px 8px;font-size:13px;font-weight:900;margin-left:8px;vertical-align:middle;}' +
+    '.nribc .l{color:#64748b;font-size:14px;font-weight:700;}' +
+    '.nribc .k{color:#2C7A99;font-size:14px;font-weight:900;margin-top:10px;}' +
+    '.nribc .d{font-size:20px;font-weight:900;}' +
+    '.nribc .m{font-size:16px;font-weight:700;line-height:1.6;}.nribc .m div{padding-left:1em;text-indent:-1em;}' +
+    '.nribc .a{background:#fef3c7;color:#78350f;border-radius:10px;padding:8px 10px;font-size:15px;font-weight:800;margin-top:12px;line-height:1.5;}' +
+    '.nribc .w{color:#64748b;font-size:13px;font-weight:700;text-align:center;margin-top:8px;}' +
+    '.nribgo{display:block;width:100%;margin-top:14px;padding:16px 8px;border:0;border-radius:14px;background:#2563eb;color:#fff;font:inherit;font-size:18px;font-weight:900;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.2);}' +
+    '.nrwho{background:#fff;color:#0f172a;border-radius:12px;padding:10px 14px;margin:6px 4px 4px;font-size:18px;font-weight:900;text-align:center;}' +
     '.nribnone{background:#fff;color:#0f172a;border-radius:16px;padding:14px 16px;font-weight:800;font-size:16px;line-height:1.6;margin:0 0 10px;word-break:keep-all;overflow-wrap:anywhere;}' +
     '.nribre{display:block;width:100%;border:0;border-radius:14px;background:rgba(255,255,255,.18);color:#fff;font:inherit;font-size:17px;font-weight:900;padding:12px;margin:0 0 12px;cursor:pointer;}' +
     '#nrprev{width:100%;box-sizing:border-box;min-height:120px;font-size:19px;padding:12px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;color:#123;line-height:1.7;overflow:hidden;}' +
@@ -81,6 +85,7 @@ function renderNewReservationPage_(base, staff, dev) {
     'window.__nrSteps=["paste"];window.__nrStepI=0;' +
     'function nrShowStep(i){var L=window.__nrSteps||["paste"];if(i<0)i=0;if(i>=L.length)i=L.length-1;' +
     'window.__nrStepI=i;var v=NR.stepView(L[i]),b;' +
+    'b=document.getElementById("nrWho");if(b)b.style.display=(i>0&&b.textContent)?"":"none";' +
     'b=document.getElementById("nrStep1");if(b)b.style.display=v.paste?"":"none";' +
     'b=document.getElementById("nrStepProcell");if(b)b.style.display=v.procell?"":"none";' +
     'b=document.getElementById("nrStepCouns");if(b)b.style.display=v.couns?"":"none";' +
@@ -165,7 +170,9 @@ function renderNewReservationPage_(base, staff, dev) {
     'window.__nrRebuildSteps=nrRebuildSteps;' +
     'function nrNext(){nrShowStep((window.__nrStepI||0)+1);}' +
     'function nrPrev(){nrShowStep((window.__nrStepI||0)-1);}' +
-    'function status(t,err){stEl.textContent=t;stEl.className="nrstatus"+(t?(err?" ng":" on"):"");}' +
+    'var _ibBusy=false;' +   
+    'function status(t,err){if(_ibBusy){if(t&&!err)return;_ibBusy=false;szOvHide_();if(t){szPopup_(t,{icon:"🙇"});return;}}' +
+    'stEl.textContent=t;stEl.className="nrstatus"+(t?(err?" ng":" on"):"");}' +
     'function esc(s){return (s==null?"":String(s)).replace(/[&<>\\"\\x27]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\\"":"&quot;","\\x27":"&#39;"}[c];});}' +
     'function selVal(g,v){if(!v)return;sel[g]=String(v);var sib=document.querySelectorAll(".nrpill[data-grp=\\""+g+"\\"]");for(var j=0;j<sib.length;j++)sib[j].classList.toggle("sel",sib[j].getAttribute("data-val")===String(v));}' +
     'function nrHideBusy(g,list){var pl=document.querySelectorAll(".nrpill[data-grp=\\""+g+"\\"]"),vals=[];' + 'for(var i=0;i<pl.length;i++){vals.push(pl[i].getAttribute("data-val"));}' + 'var r=NR.hideBusy(vals,list,sel[g]);' + 'for(var k=0;k<pl.length;k++){pl[k].style.display=r.hidden[k]?"none":"";}' + 'if(r.sel!==sel[g]){sel[g]=r.sel;for(var m=0;m<pl.length;m++){pl[m].classList.toggle("sel",pl[m].getAttribute("data-val")===r.sel);}}}' +
@@ -410,7 +417,7 @@ function renderNewReservationPage_(base, staff, dev) {
     'window.__nrSlotsMemo=prevEl.value;' +          
     'nrGoCheck();if(window.__nrSchedTitle){titleEdited=false;window.__nrSchedTitle("staff");}});}' +
     'var _nrTok="";' +   
-    'function readGo(){_nrTok="";var text=(txtEl.value||"").trim();if(!text){status("先に予約フォームを貼り付けてください😊",true);return;}readSend({text:text});}' +
+    'function readGo(){_nrTok="";document.getElementById("nrWho").textContent="";var text=(txtEl.value||"").trim();if(!text){status("先に予約フォームを貼り付けてください😊",true);return;}readSend({text:text});}' +
     'function readSend(_ff){readEl.disabled=true;prevT0=Date.now();status("変換中です。通常は10秒以内に終わります。",false);' +
     'jsonp({action:"submit",key:KEY,op:"preview_reservation",who:idn.who,role:idn.role,device:idn.device,fields:JSON.stringify(_ff)},' +
     'function(r){if(!r||!r.ok||!r.id){status("依頼を送れませんでした："+((r&&r.error)||"不明"),true);readEl.disabled=false;return;}setTimeout(function(){pollPrev(r.id);},400);});}' +
@@ -419,21 +426,25 @@ function renderNewReservationPage_(base, staff, dev) {
     'function ibE(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}' +
     'function ibMsg(t){_ibEl.innerHTML=\'<div class="nribnone">\'+ibE(t)+\'</div>\';}' +
     'function ibFail(){_ibEl.innerHTML=\'<div class="nribnone">一覧を読み込めませんでした。下の欄への貼り付けは使えます🙇</div><button type="button" class="nribre">もう一度読み込む</button>\';}' +
-    'function ibDraw(){if(!_ibL.length){ibMsg("登録待ちのお客様はいません。");return;}var h="";' +
-    'for(var i=0;i<_ibL.length;i++){var c=_ibL[i],n=String(c.n||c.l||"").replace(/[\\s　]*(様|さま)$/,"");' +
-    'h+=\'<button type="button" class="nribc" data-ib="\'+i+\'"><span class="w">\'+ibE(c.r)+\' 受信</span><span class="n">\'+ibE(n)+\' 様</span>\'+(c.s?\'<span class="t">テスト</span>\':"")+' +
-    '\'<span class="d">📅 \'+ibE(c.d)+\'</span><span class="m">\'+ibE(c.m)+\'</span>\'+(c.l&&c.l!==n?\'<span class="l">LINEの名前：\'+ibE(c.l)+\'</span>\':"")+' +
-    '(c.a?\'<span class="a">このあとにLINEが届いています。変更がないか会話を確認してください😊</span>\':"")+\'</button>\';}' +
+    'function ibDraw(){var tip=document.getElementById("nrInboxTip");if(!_ibL.length){tip.style.display="none";ibMsg("登録待ちのお客様はいません。");return;}tip.style.display="";var h="";' +
+    'for(var i=0;i<_ibL.length;i++){var c=_ibL[i],n=ibName(c);' +
+    'h+=\'<div class="nribc"><div class="n">\'+ibE(n)+\' 様\'+(c.s?\'<span class="t">テスト</span>\':"")+\'</div>\'+(c.l&&c.l!==n?\'<div class="l">LINEの名前：\'+ibE(c.l)+\'</div>\':"")+' +
+    '\'<div class="k">希望日時</div><div class="d">\'+ibE(c.d)+\'</div><div class="k">希望メニュー</div><div class="m">\'+(c.m||[]).map(function(x){return "<div>・"+ibE(x)+"</div>";}).join("")+\'</div>\'+' +
+    '(c.a?\'<div class="a">⚠️ このあとにもLINEが届いています。日時などに変更がないか、先にLINEを確認してください🙇</div>\':"")+' +
+    '\'<button type="button" class="nribgo" data-ib="\'+i+\'">この方の予約を入力する ▶</button><div class="w">\'+ibE(c.r)+\' に届きました</div></div>\';}' +
     '_ibEl.innerHTML=h;}' +
+    'function ibName(c){return String(c.n||c.l||"").replace(/[\\s　]*(様|さま)$/,"");}' +
     'function ibLoad(){ibMsg("読み込み中です。少し待っててくださいね🥺");' +
     'jsonp({action:"submit",key:KEY,op:"yform_inbox",who:idn.who,role:idn.role,device:idn.device,fields:"{}"},function(r){if(!r||!r.ok||!r.id){ibFail();return;}var n=0;' +
     '(function pi(){n++;if(n>LIMITS.tries("yform_inbox",700)){ibFail();return;}jsonp({action:"status",key:KEY,id:r.id},function(x){' +
     'if(!x||!x.ok){ibFail();return;}if(x.status==="pending"||x.status==="running"||x.status==="queued"||x.status===""){setTimeout(pi,700);return;}' +
     'var d=null;try{d=JSON.parse(x.result||"");}catch(e){}if(x.status!=="done"||!d||!d.ok||!d.list){ibFail();return;}_ibL=d.list;ibDraw();});})();});}' +
-    'if(_ibEl&&idn.role==="開発"){document.getElementById("nrInboxSec").style.display="";ibLoad();' +
+    'if(_ibEl&&idn.role==="開発"){document.getElementById("nrInboxSec").style.display="";' +
+    'document.getElementById("nrPasteHead").textContent="上にいないお客様は、ここに貼り付け";document.getElementById("nrPasteNote").style.display="none";document.getElementById("nrPasteTip").style.display="";ibLoad();' +
     '_ibEl.addEventListener("click",function(ev){if(ev.target.closest(".nribre")){ibLoad();return;}' +
     'var b=ev.target.closest("[data-ib]");if(!b||readEl.disabled)return;var c=_ibL[+b.getAttribute("data-ib")];if(!c)return;' +
-    '_nrTok=c.t;readSend({yform:c.t});stEl.scrollIntoView({block:"center"});});}' +
+    '_nrTok=c.t;document.getElementById("nrWho").textContent=ibName(c)+" 様の予約";_ibBusy=true;' +
+    'szOvShow_(szBusyHtml_(ibE(ibName(c))+" 様の<br>予約情報を<br>読み取り中です","終わると、開始時間の確認に進みます。少し待っててくださいね🥺"),"#2C7A99");readSend({yform:c.t});});}' +
     'function buildFields(extra){var sl=null,S=window.__nrSlots;' +
     'if(S&&S.length>=2){sl=[];for(var q=0;q<S.length;q++){if(S[q].kind==="counsel"&&sel.needc==="no")continue;' +
     'sl.push({kind:(S[q].kind||"treat"),mark:(S[q].mark||""),label:(S[q].label||""),dur:sel["dur#"+q],staff:sel["staff#"+q],room:sel["room#"+q]});}if(sl.length<2)sl=null;}' +
@@ -495,10 +506,12 @@ function renderNewReservationPage_(base, staff, dev) {
     '<div class="ubar"><a class="uhome" id="nrBack" href="' + base + '?view=yoyaku' + roleSfx_(staff, dev) + '" target="_top">← 戻る</a></div>' +
     '<div class="hhead"><span class="bmark">📝</span><span class="bname">新規予約入力</span></div>' +
     '<div class="nr">' +
+      '<div id="nrWho" class="nrwho" style="display:none"></div>' +
       '<div id="nrStep1">' +
-        '<div id="nrInboxSec" style="display:none;margin-bottom:22px"><div class="nrsec">予約情報が届いているお客様</div><div class="nribtip">登録するお客様を選択してください😊</div><div id="nrInbox"></div></div>' +
-        '<div class="nrnote">お客様から送られた"お客様情報"を、下の欄にそのまま貼って完了ボタンを押すと、自動で予約メモの形式に変換されます</div>' +
-        '<div class="nrsec">予約フォームを貼る</div>' +
+        '<div id="nrInboxSec" style="display:none;margin-bottom:26px;padding-bottom:12px;border-bottom:2px dashed rgba(255,255,255,.45)"><div class="nrsec">予約情報が届いているお客様</div><div class="nribtip" id="nrInboxTip" style="display:none"><span class="nw">青いボタンを押すと、</span><wbr><span class="nw">貼り付けなしで入力できます😊</span></div><div id="nrInbox"></div></div>' +
+        '<div class="nrnote" id="nrPasteNote">お客様から送られた"お客様情報"を、下の欄にそのまま貼って完了ボタンを押すと、自動で予約メモの形式に変換されます</div>' +
+        '<div class="nrsec" id="nrPasteHead">予約フォームを貼る</div>' +
+        '<div class="nribtip" id="nrPasteTip" style="display:none"><span class="nw">LINEで届いた予約情報の文を</span><wbr><span class="nw">コピーして、貼り付けてください😊</span></div>' +
         '<textarea id="nrtext" placeholder="予約フォームの内容をここに貼り付け"></textarea>' +
         '<button type="button" class="nrread" id="nrread">貼り付け完了（読み取る）</button>' +
       '</div>' +
