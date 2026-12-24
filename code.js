@@ -9132,7 +9132,9 @@ function renderNewReservationPage_(base, staff, dev) {
     '.nribc .k{color:#2C7A99;font-size:14px;font-weight:900;margin-top:10px;}' +
     '.nribc .d{font-size:20px;font-weight:900;}' +
     '.nribc .m{font-size:16px;font-weight:700;line-height:1.6;}.nribc .m div{padding-left:1em;text-indent:-1em;}' +
-    '.nribc .a{background:#fef3c7;color:#78350f;border-radius:10px;padding:8px 10px;font-size:15px;font-weight:800;margin-top:12px;line-height:1.5;}' +
+    '.nribc .a{background:#fef3c7;color:#78350f;border-radius:10px;padding:8px 10px;font-size:15px;font-weight:800;margin-top:12px;line-height:1.5;display:flex;align-items:center;gap:10px;}' +
+    '.nribc .ax{flex:1 1 auto;min-width:0;}.nribc .ax span{white-space:nowrap;}' +
+    '.nribc .ab{flex:0 0 auto;display:block;background:#06c755;color:#fff;text-decoration:none;text-align:center;white-space:nowrap;border-radius:12px;padding:10px 12px;font-size:15px;font-weight:900;line-height:1.4;box-shadow:0 2px 6px rgba(0,0,0,.2);}' +
     '.nribc .w{color:#64748b;font-size:13px;font-weight:700;text-align:center;margin-top:8px;}' +
     '.nribgo{display:block;width:100%;margin-top:14px;padding:16px 8px;border:0;border-radius:14px;background:#2563eb;color:#fff;font:inherit;font-size:18px;font-weight:900;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.2);}' +
     '.nrwho{background:#fff;color:#0f172a;border-radius:12px;padding:10px 14px;margin:6px 4px 4px;font-size:18px;font-weight:900;text-align:center;}' +
@@ -9651,12 +9653,16 @@ function renderNewReservationPage_(base, staff, dev) {
     //   ＝お客様ごとに「何が書いてあるか（見出し付き）」と「押すボタン」を分けて出す。押すと何が起きるかも書く。
     'function ibDraw(){var tip=document.getElementById("nrInboxTip");if(!_ibL.length){tip.style.display="none";ibMsg("登録待ちのお客様はいません。");return;}tip.style.display="";var h="";' +
     'for(var i=0;i<_ibL.length;i++){var c=_ibL[i],n=ibName(c);' +
-    'h+=\'<div class="nribc"><div class="n">\'+ibE(n)+\' 様\'+(c.s?\'<span class="t">テスト</span>\':"")+\'</div>\'+(c.l&&c.l!==n?\'<div class="l">LINEの名前：\'+ibE(c.l)+\'</div>\':"")+' +
+    'h+=\'<div class="nribc">\'+(c.l?\'<div class="k" style="margin-top:0">LINEの名前</div>\':"")+\'<div class="n">\'+ibE(n)+\' 様\'+(c.s?\'<span class="t">テスト</span>\':"")+\'</div>\'+(ibForm(c)?\'<div class="l">記入されたお名前：\'+ibE(ibForm(c))+\' 様</div>\':"")+' +
     '\'<div class="k">希望日時</div><div class="d">\'+ibE(c.d)+\'</div><div class="k">希望メニュー</div><div class="m">\'+(c.m||[]).map(function(x){return "<div>・"+ibE(x)+"</div>";}).join("")+\'</div>\'+' +
-    '(c.a?\'<div class="a">⚠️ このあとにもLINEが届いています。日時などに変更がないか、先にLINEを確認してください🙇</div>\':"")+' +
+    // ★2026-12-24 まるちゃん「右に LINEの会話を確認 ボタンで LINEにとばせたらどう？」＝未回答の一覧の「LINEを開く」と同じ開き方
+    '(c.a?\'<div class="a"><div class="ax"><span>⚠️ このあとにも</span><wbr><span>LINEが届いています。</span><wbr><span>日時などに変更がないか</span><wbr><span>確認してください🙇</span></div>\'+(/^https:\\/\\/chat\\.line\\.biz\\//.test(c.u||"")?\'<a class="ab" target="_blank" rel="noopener" href="\'+ibE(c.u)+\'">💬 LINEの<br>会話を確認</a>\':"")+\'</div>\':"")+' +
     '\'<button type="button" class="nribgo" data-ib="\'+i+\'">この方の予約を入力する ▶</button><div class="w">\'+ibE(c.r)+\' に届きました</div></div>\';}' +
     '_ibEl.innerHTML=h;}' +
-    'function ibName(c){return String(c.n||c.l||"").replace(/[\\s　]*(様|さま)$/,"");}' +
+    // ★2026-12-24 まるちゃん「LINEの名前がメインじゃないの？新規なんだよ？」＝新規の方はLINEの名前でしか見分けられない。大きく出すのはLINEの名前、記入されたお名前は下に小さく
+    'function ibCut(s){return String(s||"").replace(/[\\s　]*(様|さま)$/,"");}' +
+    'function ibName(c){return ibCut(c.l||c.n);}' +
+    'function ibForm(c){var f=ibCut(c.n);return f&&f!==ibName(c)?f:"";}' +
     'function ibLoad(){ibMsg("読み込み中です。少し待っててくださいね🥺");' +
     'jsonp({action:"submit",key:KEY,op:"yform_inbox",who:idn.who,role:idn.role,device:idn.device,fields:"{}"},function(r){if(!r||!r.ok||!r.id){ibFail();return;}var n=0;' +
     '(function pi(){n++;if(n>LIMITS.tries("yform_inbox",700)){ibFail();return;}jsonp({action:"status",key:KEY,id:r.id},function(x){' +
@@ -9666,7 +9672,7 @@ function renderNewReservationPage_(base, staff, dev) {
     'document.getElementById("nrPasteHead").textContent="上にいないお客様は、ここに貼り付け";document.getElementById("nrPasteNote").style.display="none";document.getElementById("nrPasteTip").style.display="";ibLoad();' +
     '_ibEl.addEventListener("click",function(ev){if(ev.target.closest(".nribre")){ibLoad();return;}' +
     'var b=ev.target.closest("[data-ib]");if(!b||readEl.disabled)return;var c=_ibL[+b.getAttribute("data-ib")];if(!c)return;' +
-    '_nrTok=c.t;document.getElementById("nrWho").textContent=ibName(c)+" 様の予約";_ibBusy=true;' +
+    '_nrTok=c.t;document.getElementById("nrWho").textContent=ibName(c)+" 様"+(ibForm(c)?"（"+ibForm(c)+" 様）":"")+"の予約";_ibBusy=true;' +
     'szOvShow_(szBusyHtml_(ibE(ibName(c))+" 様の<br>予約情報を<br>読み取り中です","終わると、開始時間の確認に進みます。少し待っててくださいね🥺"),"#2C7A99");readSend({yform:c.t});});}' +
     // 送る中身（貼った文＋選んだ担当/部屋/所要/性別/国籍。extra でタイトルの差し替えを足せる）。
     // ★「カウンセリング無し」を選んだ時は、カウンセリング担当を空で渡す＝枠を作らない（2026-08-21 まるちゃん）。
