@@ -117,6 +117,11 @@ function hanbaiScript_(C) {
     var m = String(label || '').match(/^(\p{Extended_Pictographic}\uFE0F?)/u);
     return m ? m[1] : '';
   }
+  function setOf(r, c) {
+    if (P.id !== 'no31' || c === 'JP' || !(r[3] > 0) || r[3] % 3) return '';
+    var n = r[3] / 3, per = r[4] / r[3];
+    return per === 500 ? '3本ｷﾞﾌﾄBOX×' + n : (per === 660 ? '買2送1ｾｯﾄ×' + n : '');
+  }
   function drawWho() {
     var ch = SZSTAFF_.choices(), h = '';
     for (var i = 0; i < ch.length; i++) h += '<button type="button" data-lb="' + esc(ch[i]) + '">' + esc(ch[i]) + '</button>';
@@ -929,7 +934,8 @@ function hanbaiScript_(C) {
           (r[1] ? ' <small class="nm">' + esc(r[1]) + '</small>' : (r[11] === 'shopee' ? ' <small class="sp nm">蝦皮</small>' : (r[11] === 'outside' ? ' <small class="ot nm">当店客以外</small>' : ''))) + (markOf(r[6]) ? ' ' + markOf(r[6]) : '') +
           (r[8] > 1 ? ' <span class="rp nm">🔁' + r[8] + '回計' + r[9] + U + '</span>' : '') +
           (r[5] ? ' <span class="nt">📝' + esc(r[5]) + '</span>' : '') + '</td>' +
-          '<td class="r">' + r[3] + (r[7] ? '<span class="gf">🎁' + r[7] + '</span>' : '') + '</td><td class="r">' + yen(r[4]) +
+          '<td class="r">' + r[3] + (r[7] ? '<span class="gf">🎁' + r[7] + '</span>' : '') +
+          (setOf(r, LC) ? '<div class="bx">' + setOf(r, LC) + '</div>' : '') + '</td><td class="r">' + yen(r[4]) +
           (r[10] ? '<div class="py">' + esc(r[10]) + '</div>' : '') + '</td>' +
           '<td class="c"><span class="hbbtns"><button type="button" class="hbedit">修</button><button type="button" class="hbdel">削</button></span></td></tr>';
       }
@@ -962,7 +968,7 @@ function hanbaiScript_(C) {
     var dp = String(r[0]).split('-'), u = LC === 'JP' ? '円' : '元';
     popup((+dp[1]) + '/' + (+dp[2]) + '　' + (r[2] || '') + (r[1] ? '（' + r[1] + '）' : (r[11] === 'shopee' ? '（蝦皮）' : (r[11] === 'outside' ? '（当店客以外）' : ''))) +
       (r[8] > 1 ? '\n🔁' + r[8] + '回 計' + r[9] + U : '') +
-      '\n' + r[3] + U + (r[7] ? '（🎁' + r[7] + U + '）' : '') + '　' + yen(r[4]) + u + (r[10] ? '（' + r[10] + '）' : '') +
+      '\n' + r[3] + U + (setOf(r, LC) ? '（' + setOf(r, LC) + '）' : '') + (r[7] ? '（🎁' + r[7] + U + '）' : '') + '　' + yen(r[4]) + u + (r[10] ? '（' + r[10] + '）' : '') +
       '\n担当：' + (r[6] || '－') + (r[5] ? '\n備考：' + r[5] : ''));
   });
   var lsg = $('hbListSeg').querySelectorAll('button');

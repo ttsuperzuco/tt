@@ -19,6 +19,7 @@ var HANBAICSS_ =
   '.hbtbl td.one{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.3;}' +
   '.hbtbl td.one .nm{white-space:nowrap;}' +
   '.hbtbl .gf{font-size:12px;margin-left:2px;}' +
+  '.hbtbl .bx{font-size:11px;font-weight:800;color:#be185d;white-space:nowrap;line-height:1.2;}' +
   '.hbtbl tbody tr{cursor:pointer;}' +
   '.hbcust{color:#fde047;font-size:28px;font-weight:900;line-height:1.3;margin:4px 0 2px;word-break:break-all;text-shadow:0 2px 6px rgba(0,0,0,.3);}' +
   '.hbcust .no{display:inline-block;background:#fde047;color:#0f172a;border-radius:10px;padding:1px 10px;margin-right:10px;text-shadow:none;}' +

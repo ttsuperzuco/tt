@@ -16327,6 +16327,7 @@ var HANBAICSS_ =
   '.hbtbl td.one{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.3;}' +
   '.hbtbl td.one .nm{white-space:nowrap;}' +
   '.hbtbl .gf{font-size:12px;margin-left:2px;}' +
+  '.hbtbl .bx{font-size:11px;font-weight:800;color:#be185d;white-space:nowrap;line-height:1.2;}' +
   '.hbtbl tbody tr{cursor:pointer;}' +
   '.hbcust{color:#fde047;font-size:28px;font-weight:900;line-height:1.3;margin:4px 0 2px;word-break:break-all;text-shadow:0 2px 6px rgba(0,0,0,.3);}' +
   '.hbcust .no{display:inline-block;background:#fde047;color:#0f172a;border-radius:10px;padding:1px 10px;margin-right:10px;text-shadow:none;}' +
@@ -16562,6 +16563,14 @@ function hanbaiScript_(C) {
   function markOf(label) {
     var m = String(label || '').match(/^(\p{Extended_Pictographic}\uFE0F?)/u);
     return m ? m[1] : '';
+  }
+  // ★2026-12-25 まるちゃん「プレゼントの本数と統計が一緒になるのはおかしい」「3だけで、すぐ下に 3本ｷﾞﾌﾄBOX×〇（1,980元の3本は 買2送1ｾｯﾄ×〇）」
+  //   ＝No.31（台湾）のセットは🎁でなく販売の本数に数えて記録する（帳簿から販売管理.py の set_norm と同じ決まり）。
+  //   本数が3の倍数で、1本あたり500元＝3本ｷﾞﾌﾄBOX（2026-12〜）／660元＝買2送1ｾｯﾄ（2026-08〜11）。
+  function setOf(r, c) {
+    if (P.id !== 'no31' || c === 'JP' || !(r[3] > 0) || r[3] % 3) return '';
+    var n = r[3] / 3, per = r[4] / r[3];
+    return per === 500 ? '3本ｷﾞﾌﾄBOX×' + n : (per === 660 ? '買2送1ｾｯﾄ×' + n : '');
   }
   function drawWho() {
     var ch = SZSTAFF_.choices(), h = '';
@@ -17466,7 +17475,8 @@ function hanbaiScript_(C) {
           (r[1] ? ' <small class="nm">' + esc(r[1]) + '</small>' : (r[11] === 'shopee' ? ' <small class="sp nm">蝦皮</small>' : (r[11] === 'outside' ? ' <small class="ot nm">当店客以外</small>' : ''))) + (markOf(r[6]) ? ' ' + markOf(r[6]) : '') +
           (r[8] > 1 ? ' <span class="rp nm">🔁' + r[8] + '回計' + r[9] + U + '</span>' : '') +
           (r[5] ? ' <span class="nt">📝' + esc(r[5]) + '</span>' : '') + '</td>' +
-          '<td class="r">' + r[3] + (r[7] ? '<span class="gf">🎁' + r[7] + '</span>' : '') + '</td><td class="r">' + yen(r[4]) +
+          '<td class="r">' + r[3] + (r[7] ? '<span class="gf">🎁' + r[7] + '</span>' : '') +
+          (setOf(r, LC) ? '<div class="bx">' + setOf(r, LC) + '</div>' : '') + '</td><td class="r">' + yen(r[4]) +
           // ★2026-10-20 まるちゃん「支払方法を表に出す」＝金額の下に小さく（1件1行のまま）
           (r[10] ? '<div class="py">' + esc(r[10]) + '</div>' : '') + '</td>' +
           '<td class="c"><span class="hbbtns"><button type="button" class="hbedit">修</button><button type="button" class="hbdel">削</button></span></td></tr>';
@@ -17500,7 +17510,7 @@ function hanbaiScript_(C) {
     var dp = String(r[0]).split('-'), u = LC === 'JP' ? '円' : '元';
     popup((+dp[1]) + '/' + (+dp[2]) + '　' + (r[2] || '') + (r[1] ? '（' + r[1] + '）' : (r[11] === 'shopee' ? '（蝦皮）' : (r[11] === 'outside' ? '（当店客以外）' : ''))) +
       (r[8] > 1 ? '\n🔁' + r[8] + '回 計' + r[9] + U : '') +
-      '\n' + r[3] + U + (r[7] ? '（🎁' + r[7] + U + '）' : '') + '　' + yen(r[4]) + u + (r[10] ? '（' + r[10] + '）' : '') +
+      '\n' + r[3] + U + (setOf(r, LC) ? '（' + setOf(r, LC) + '）' : '') + (r[7] ? '（🎁' + r[7] + U + '）' : '') + '　' + yen(r[4]) + u + (r[10] ? '（' + r[10] + '）' : '') +
       '\n担当：' + (r[6] || '－') + (r[5] ? '\n備考：' + r[5] : ''));
   });
   var lsg = $('hbListSeg').querySelectorAll('button');
