@@ -12647,7 +12647,7 @@ function procStockScript_(C) {
     var home = false;
     for (var q = 0; q < t.rows.length; q++) if (t.rows[q].length > 5) home = true;
     var h = '<div class="pstitle">' + (md.length === 2 ? (+md[0]) + '月' + (+md[1]) + '日<br>' : '') + 'プロセル在庫の補充必要数</div>' +
-      '<div class="pstbl' + (home ? ' h6' : '') + '"><table><thead><tr><th>品物</th><th>今の<br>お店在庫</th><th>1か月の<br>予約分</th><th>予備分</th><th class="o">必要<br>補充数</th>' +
+      '<div class="pstbl' + (home ? ' h6' : '') + '"><table><thead><tr><th>品物</th><th>今の<br>お店在庫' + (t.est ? '<br>(推定)' : '') + '</th><th>1か月の<br>予約分</th><th>予備分</th><th class="o">必要<br>補充数</th>' +
       (home ? '<th class="gap"></th><th class="hm">🍅宅<br>在庫数</th><th class="hq">本社に<br>注文<br>必要？</th>' : '') + '</tr></thead><tbody>';
     for (var i = 0; i < t.rows.length; i++) {
       var x = t.rows[i];
@@ -12677,13 +12677,17 @@ function procStockScript_(C) {
       if (!p || !p.rows || !p.rows.length || !/^\d{4}-\d{2}-\d{2}/.test(p.at || '')) return;
       latest = p;
       var md = p.at.slice(5, 10).split('-');
-      $('psNowBtn').innerHTML = '<span>現在庫数</span><wbr><span>（' + (+md[0]) + '/' + (+md[1]) + '時点）</span>';
+      // ★同日 まるちゃん🎤「今のお店在庫を推定にして毎日更新」＝毎晩、自宅PCが数えた数から使った数を引いて置き直す（p.est が付く）
+      $('psNowBtn').innerHTML = '<span>現在庫数</span><wbr><span>（' + (p.est ? '推定・' : '') + (+md[0]) + '/' + (+md[1]) + (p.est ? '' : '時点') + '）</span>';
       $('psNowBtn').style.display = '';
     });
   }
   $('psNowBtn').addEventListener('click', function () {
     if (!latest) return;
-    $('psNowWho').textContent = '登録：' + latest.at.slice(0, 16).replace(/-/g, '/') + '　' + (latest.staff || '');
+    var e = latest.est;
+    $('psNowWho').textContent = (e && e.base_at)
+      ? e.base_at.slice(0, 16).replace(/-/g, '/') + '　' + (e.base_staff || '') + 'さんが数えた在庫から、その後の施術で使った分を引いた推定です'
+      : '登録：' + latest.at.slice(0, 16).replace(/-/g, '/') + '　' + (latest.staff || '');
     drawTable(latest, $('psNowTbl'), latest.at);
     show('psNow');
   });
