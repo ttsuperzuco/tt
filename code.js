@@ -15749,7 +15749,7 @@ function renderUriageBookPage_(base, staff, dev) {
           '<div id="ubFwNote"><div class="ubfwnote">感想やその他備考を書いてください😊' +
             '<span class="ubfwex">例：</span><span class="ubfwex">「このお茶さっぱりしていてすごく美味しい！！」</span>' +
             '<span class="ubfwex">「日本にお土産で持って帰りたい！」</span><span class="ubfwex">「ホホバを使ってからホホバを手放せません！」</span></div>' +
-            '<textarea id="ubFwNoteIn" class="ubfwin ubfwta" maxlength="200"></textarea>' +
+            '<textarea id="ubFwNoteIn" class="ubfwin ubfwta" maxlength="200" placeholder="空欄可ですがお客様の声を記録してくれると嬉しいです"></textarea>' +
             '<button type="button" class="ubcntok" data-k="ok">次へ</button></div>' +
           '<div id="ubFwAmt"><div class="ubfwnote" id="ubFwAmtNote"></div><div class="ubfwsign" id="ubFwSign"><button type="button" data-sg="">＋ 売上</button><button type="button" data-sg="-">− 経費など</button></div>' +
             '<div class="ubfwamt" id="ubFwAmtV"></div><div class="ubfwpad"><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button><button type="button" data-n="5">5</button><button type="button" data-n="6">6</button><button type="button" data-n="7">7</button><button type="button" data-n="8">8</button><button type="button" data-n="9">9</button><button type="button" data-n="0">0</button><button type="button" data-n="clr">全消し</button><button type="button" data-n="del">⌫</button></div>' +
@@ -18631,11 +18631,12 @@ function renderHanbaiPage_(base, staff, dev, product) {
         // ★2026-12-26 まるちゃん「空欄かじゃなくて　お客様の感想などを書いてください　にこにこまーくにして
         //   例　このお茶美味しい！！」日本にお土産で持って帰りたい！」　「ホホバ大好き！！」　をみせる」（書かなくても登録はできる＝今まで通り）
         //   ★同日 まるちゃん「「このお茶さっぱりしていてすごく美味しい！！」「ホホバを使ってからホホバを手放せません！」」＝1つ目と3つ目の例を差し替え
+        // ★2026-12-26 まるちゃん「このしかくのなかにうすくみえるあれで　空欄可ですがお客様の声を記録してくれると嬉しいです　と」＝入力欄の薄い文字（發票なしも同じ）
         // ★2026-12-26 まるちゃん「感想やその他備考を書いて」＝案内の文を変えた（發票なしの備考も同じ）
         '<div class="hbhint">感想やその他備考を書いてください😊' +
           '<small class="hbnoteex">例：<span>「このお茶さっぱりしていてすごく美味しい！！」</span><span>「日本にお土産で持って帰りたい！」</span>' +
           '<span>「ホホバを使ってからホホバを手放せません！」</span></small></div>' +
-        '<textarea class="hbin" id="hbNoteIn" maxlength="200"></textarea>' +
+        '<textarea class="hbin" id="hbNoteIn" maxlength="200" placeholder="空欄可ですがお客様の声を記録してくれると嬉しいです"></textarea>' +
         '<button type="button" class="exgo" id="hbNoteGo">次へ</button>' +
       '</div>' +
       '<div id="hbEdit" style="display:none">' + inBack + head('✏️', '記録の修正') +

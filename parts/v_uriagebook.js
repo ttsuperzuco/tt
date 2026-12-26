@@ -2220,7 +2220,7 @@ function renderUriageBookPage_(base, staff, dev) {
           '<div id="ubFwNote"><div class="ubfwnote">感想やその他備考を書いてください😊' +
             '<span class="ubfwex">例：</span><span class="ubfwex">「このお茶さっぱりしていてすごく美味しい！！」</span>' +
             '<span class="ubfwex">「日本にお土産で持って帰りたい！」</span><span class="ubfwex">「ホホバを使ってからホホバを手放せません！」</span></div>' +
-            '<textarea id="ubFwNoteIn" class="ubfwin ubfwta" maxlength="200"></textarea>' +
+            '<textarea id="ubFwNoteIn" class="ubfwin ubfwta" maxlength="200" placeholder="空欄可ですがお客様の声を記録してくれると嬉しいです"></textarea>' +
             '<button type="button" class="ubcntok" data-k="ok">次へ</button></div>' +
           '<div id="ubFwAmt"><div class="ubfwnote" id="ubFwAmtNote"></div><div class="ubfwsign" id="ubFwSign"><button type="button" data-sg="">＋ 売上</button><button type="button" data-sg="-">− 経費など</button></div>' +
             '<div class="ubfwamt" id="ubFwAmtV"></div><div class="ubfwpad"><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button><button type="button" data-n="5">5</button><button type="button" data-n="6">6</button><button type="button" data-n="7">7</button><button type="button" data-n="8">8</button><button type="button" data-n="9">9</button><button type="button" data-n="0">0</button><button type="button" data-n="clr">全消し</button><button type="button" data-n="del">⌫</button></div>' +
