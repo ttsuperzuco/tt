@@ -132,6 +132,7 @@ var UBCSS_ =
   '.ubothhint{color:#fff;font-size:13px;font-weight:700;margin:4px 2px 0;line-height:1.4;word-break:keep-all;}' +
   '.ubtrf{display:inline-block;margin-right:6px;padding:1px 6px;border-radius:6px;background:#dbeafe;color:#1d4ed8;font-size:12px;font-weight:900;vertical-align:1px;}' +
   '.ubtrnote{font-size:12px;font-weight:700;color:#1d4ed8;white-space:nowrap;}' +
+  '.ubexh{color:#fff;font-size:17px;font-weight:900;margin:18px 2px 6px;word-break:keep-all;}' +
   '.ubdel{display:block;margin:8px 0 0 auto;background:none;border:0;color:#b91c1c;font:inherit;font-size:14px;font-weight:800;cursor:pointer;text-decoration:underline;}' +
   '.ubnone{color:#eaf6fb;font-weight:800;font-size:17px;text-align:center;margin:14px 0;}' +
   '.ubmenu{display:grid;grid-template-columns:1fr;gap:10px;margin:14px 0;}' +
@@ -364,25 +365,44 @@ function uriageBookScript_(C) {
     var O = D.others || [];
     var o;
     {   
-      var on = 0;
-      o = '<div class="ubtbl ubsp"><table><thead><tr><th>お客様</th><th>明細</th><th class="r">金額</th><th></th></tr></thead><tbody>';
-      if (!O.length) o += '<tr><td colspan="4" class="ubnone">まだ行がありません</td></tr>';
-      for (var q9 = 0; q9 < O.length; q9++) {
-        var y9 = O[q9], sp9 = ubSplitLabel_(y9.label);
-        if (y9.amount == null && y9.transfer == null && /^\s*(作廢|做廢|作廃)/.test(y9.label || '')) continue;
-        if (!y9._del && (y9.amount != null || y9.transfer != null)) on++;
+      function oRow(y9, q9, ex) {
+        var sp9 = ubSplitLabel_(y9.label);
         var tr9 = y9.amount == null && y9.transfer != null;
-        o += '<tr class="r' + (y9._pend ? ' pend' : '') + (y9._del ? ' del' : '') + (y9.amount == null && !tr9 ? ' vd' : '') + '" data-q="' + q9 + '">' +
+        var v9 = tr9 ? Number(y9.transfer) : y9.amount;
+        var kd = ubOthKind_(y9.label, v9);
+        return '<tr class="r' + (y9._pend ? ' pend' : '') + (y9._del ? ' del' : '') + (v9 == null || kd === '記録済み' ? ' vd' : '') + '" data-q="' + q9 + '">' +
           '<td class="cu e" data-c="J" data-p="cu">' + (sp9.num ? '<span class="nm">' + ubNameHtml_(sp9.name) + '</span><span class="sub">' + esc(sp9.num) + '</span>' : '') + '</td>' +
           '<td class="d e" data-c="J" data-p="dt">' + esc(sp9.rest) + '</td>' +
-          '<td class="n e" data-c="K">' + (tr9 ? '<span class="ubtrf">振込</span>' + Number(y9.transfer).toLocaleString('ja-JP')
-            : (y9.amount == null ? '' : Number(y9.amount).toLocaleString('ja-JP'))) + '</td>' +
+          '<td class="n e" data-c="K">' + (tr9 ? '<span class="ubtrf">振込</span>' : '') +
+            (v9 == null ? '' : (ex ? Math.abs(v9) : v9).toLocaleString('ja-JP')) +
+            (kd === '記録済み' ? '<div class="ubtrnote">（合計に含めません）</div>' : '') + '</td>' +
           '<td class="xc"><button type="button" class="ubx" data-a="del" aria-label="削除">×</button></td></tr>';
       }
-      var tsum9 = 0; for (var t9 = 0; t9 < O.length; t9++) if (!O[t9]._del && O[t9].amount == null && O[t9].transfer != null) tsum9 += Number(O[t9].transfer);
-      o += '</tbody><tfoot><tr><td colspan="2">合計（' + on + '件）</td><td class="n">' +
-        (D.other_total == null && !tsum9 ? '' : (Number(D.other_total || 0) + tsum9).toLocaleString('ja-JP')) +
-        (tsum9 ? '<div class="ubtrnote">（うち振込 ' + tsum9.toLocaleString('ja-JP') + '）</div>' : '') + '</td><td></td></tr></tfoot></table></div>';
+      var on = 0, osum = 0, tsum9 = 0, rsum = 0, en = 0, esum = 0, ob = '', eb = '';
+      for (var q9 = 0; q9 < O.length; q9++) {
+        var y9 = O[q9];
+        if (y9.amount == null && y9.transfer == null && /^\s*(作廢|做廢|作廃)/.test(y9.label || '')) continue;
+        var v9 = y9.amount != null ? y9.amount : (y9.transfer != null ? Number(y9.transfer) : null);
+        var kd = ubOthKind_(y9.label, v9);
+        if (kd === '経費') {
+          eb += oRow(y9, q9, true);
+          if (!y9._del) { en++; esum += -v9; }
+          continue;
+        }
+        ob += oRow(y9, q9, false);
+        if (!y9._del && kd === '売上') {
+          on++; osum += v9;
+          if (y9.amount == null) tsum9 += v9;
+          if (v9 < 0) rsum += v9;
+        }
+      }
+      var TH = '<div class="ubtbl ubsp"><table><thead><tr><th>お客様</th><th>明細</th><th class="r">金額</th><th></th></tr></thead><tbody>';
+      o = TH + (ob || '<tr><td colspan="4" class="ubnone">まだ行がありません</td></tr>') +
+        '</tbody><tfoot><tr><td colspan="2">合計（' + on + '件）</td><td class="n">' + osum.toLocaleString('ja-JP') +
+        (tsum9 ? '<div class="ubtrnote">（うち振込 ' + tsum9.toLocaleString('ja-JP') + '）</div>' : '') +
+        (rsum ? '<div class="ubtrnote">（うち返金 ' + rsum.toLocaleString('ja-JP') + '）</div>' : '') + '</td><td></td></tr></tfoot></table></div>';
+      if (eb) o += '<div class="ubexh">💸 経費（売上には含めません）</div>' + TH + eb +
+        '</tbody><tfoot><tr><td colspan="2">経費の合計（' + en + '件）</td><td class="n">' + esum.toLocaleString('ja-JP') + '</td><td></td></tr></tfoot></table></div>';
       $('ubOthers').innerHTML = o;
     }
     var V = D.invs || [];
@@ -807,6 +827,14 @@ function uriageBookScript_(C) {
     try { num = num.normalize('NFKC'); } catch (e) {}
     return { num: num.replace(/\s/g, '').toUpperCase(), name: nm.trim(), rest: m[3].trim(), raw: [m[1], nm, m[3]] };
   }
+  function ubOthKind_(label, v) {
+    if (v == null) return null;
+    if (v >= 0) return '売上';
+    var t = String(label || '');
+    try { t = t.normalize('NFKC'); } catch (e) {}
+    if (/返金|退款|退費/.test(t)) return /記録済/.test(t) ? '記録済み' : '売上';
+    return '経費';
+  }
   function openPickO(y, col, part) {
     var sp = ubSplitLabel_(y.label), pre = sp.raw[0] + sp.raw[1];
     if (col !== 'J' || !sp.num) part = '';
@@ -927,12 +955,14 @@ function uriageBookScript_(C) {
   });
   $('ubOthBack').addEventListener('click', function (e) { e.preventDefault(); $('ubFw').style.display = 'none'; show('ubNoInv'); });
   var OTH_QUICK = [['ホホバNo.31(40ml)', '', '本'], ['グミ茶', '', '袋'], ['剃毛代', ''], ['プロセルアフターセラム', ''],
-    ['経費', '-'], ['デザイン眉', ''], ['マツエク', ''], ['その他', '']];
+    ['経費', '-'], ['返金', '-'], ['デザイン眉', ''], ['マツエク', ''], ['その他', '']];
   $('ubOthQuick').innerHTML = OTH_QUICK.map(function (q, i) {
     return '<button type="button" data-i="' + i + '">' + esc(q[0]) + '</button>';
   }).join('');
   var FW = { q: null, step: '', what: '', amt: '', neg: false, pay: '現金', sell: 0, gift: 0 };
-  function fwJojoba() { return !!FW.q && FW.q[0].indexOf('ホホバ') === 0; }
+  function fwSetL() { return !FW.q ? null : FW.q[0].indexOf('ホホバ') === 0 ? NO31_SETS_ : FW.q[0] === 'グミ茶' ? GUMI_SETS_ : null; }
+  function fwJojoba() { return !!fwSetL(); }
+  function fwGK() { return fwSetL() === NO31_SETS_; }
   function fwStep(st) {
     FW.step = st;
     var P = { pick: 'ubFwPick', cnt: 'ubFwCnt', txt: 'ubFwTxt', amt: 'ubFwAmt', pay: 'ubFwPay', conf: 'ubFwConf' };
@@ -950,14 +980,16 @@ function uriageBookScript_(C) {
     var q = OTH_QUICK[+b.getAttribute('data-i')];
     OK2.close();
     FW = { q: q, step: '', what: q[0] === 'その他' ? '' : q[0], amt: '', neg: q[1] === '-', pay: '現金', sell: 0, gift: 0,
-           pick: {}, sc: { box: 0, b2g1: 0, one: 0, gift: 0, mini: 0 }, gk: {} };
+           pick: {}, sc: { mini: 0 }, gk: {} };
+    var L0 = fwSetL() || []; for (var li = 0; li < L0.length; li++) FW.sc[L0[li].k] = 0;
     $('ubFw').style.display = 'flex';
     fwStep(fwJojoba() ? 'pick' : q[2] ? 'cnt' : 'txt');
   });
   function drawPick() {
     var h = '';
-    for (var i = 0; i < NO31_SETS_.length; i++) {
-      var d = NO31_SETS_[i], on = !!FW.pick[d.k];
+    var L = fwSetL() || [];
+    for (var i = 0; i < L.length; i++) {
+      var d = L[i], on = !!FW.pick[d.k];
       h += '<button type="button" class="ubpk' + (on ? ' on' : '') + '" data-sk="' + d.k + '"><span class="ck">' + (on ? '✓' : '') + '</span>' +
         '<span>' + d.icon + ' ' + esc(d.nm) + '<small>' + esc(d.sub) + '</small></span></button>';
     }
@@ -971,9 +1003,10 @@ function uriageBookScript_(C) {
         return '<div class="ubcntrow"><button type="button" data-sk="' + k + '" data-d="-1">−</button><b class="' + c + '">' +
           (FW.sc[k] || 0) + ' ' + u + '</b><button type="button" data-sk="' + k + '" data-d="1">＋</button></div>';
       };
-      for (var i = 0; i < NO31_SETS_.length; i++) {
-        var d = NO31_SETS_[i]; if (!FW.pick[d.k]) continue;
-        if (d.k === 'gift') {   
+      var L = fwSetL(), u0 = FW.q[2];
+      for (var i = 0; i < L.length; i++) {
+        var d = L[i]; if (!FW.pick[d.k]) continue;
+        if (d.k === 'gift' && fwGK()) {   
           h += '<div class="ubcntlb gf">' + d.icon + ' ' + esc(d.nm) + '　どちらをあげましたか？（両方も可）</div>' + no31GiftBtns_(FW.gk);
           for (var j = 0; j < NO31_GIFT_KINDS_.length; j++) {
             var g = NO31_GIFT_KINDS_[j];
@@ -983,8 +1016,8 @@ function uriageBookScript_(C) {
         }
         h += '<div class="ubcntlb sl">' + d.icon + ' ' + esc(d.nm) + '　' + esc(d.ask) + '</div>' + row(d.k, d.u, 'sl');
       }
-      var x = no31SetsCalc_(FW.sc);
-      $('ubFwSetRows').innerHTML = h + '<div class="ubsctot">合計 販売' + x.qty + '本（' + no31GiftText_(x.gift, x.mini) + '）</div>';
+      var x = no31SetsCalc_(FW.sc, L);
+      $('ubFwSetRows').innerHTML = h + '<div class="ubsctot">合計 販売' + x.qty + u0 + '（' + no31GiftText_(x.gift, fwGK() ? x.mini : 0, u0) + '）</div>';
       return;
     }
     $('ubFwSetRows').innerHTML = '';
@@ -1041,11 +1074,12 @@ function uriageBookScript_(C) {
       if (pk) { FW.pick[pk] = !FW.pick[pk]; drawPick(); return; }
       if (k === 'ok') {
         var any = false;
-        for (var pi = 0; pi < NO31_SETS_.length; pi++) {
-          var kk = NO31_SETS_[pi].k;
-          if (FW.pick[kk]) { any = true; if (kk !== 'gift' && !FW.sc[kk]) FW.sc[kk] = 1; } else FW.sc[kk] = 0;   
+        var PL = fwSetL();
+        for (var pi = 0; pi < PL.length; pi++) {
+          var kk = PL[pi].k;
+          if (FW.pick[kk]) { any = true; if ((kk !== 'gift' || !fwGK()) && !FW.sc[kk]) FW.sc[kk] = 1; } else FW.sc[kk] = 0;   
         }
-        if (!FW.pick.gift) { FW.sc.mini = 0; FW.gk = {}; }   
+        if (!FW.pick.gift || !fwGK()) { FW.sc.mini = 0; FW.gk = {}; }   
         if (!any) { popup('当てはまる物を1つ以上選択してください😊'); return; }
         fwStep('cnt');
       }
@@ -1057,11 +1091,11 @@ function uriageBookScript_(C) {
       var sk = b.getAttribute('data-sk');
       if (sk) { FW.sc[sk] = Math.max(1, Math.min(99, (FW.sc[sk] || 0) + (+b.getAttribute('data-d')))); drawCnt(); return; }
       if (k === 'ok') {
-        if (FW.pick.gift && !FW.sc.gift && !FW.sc.mini) { popup('プレゼントは「フルボトル」か「ミニボトル」を選択してください😊'); return; }
-        var x = no31SetsCalc_(FW.sc), st = no31SetsText_(x.sets, x.qty);
+        if (fwGK() && FW.pick.gift && !FW.sc.gift && !FW.sc.mini) { popup('プレゼントは「フルボトル」か「ミニボトル」を選択してください😊'); return; }
+        var CL = fwSetL(), x = no31SetsCalc_(FW.sc, CL), st = no31SetsText_(x.sets, x.qty, CL), cu = FW.q[2];
         FW.sell = x.qty; FW.gift = x.gift;
-        FW.mini = x.mini;
-        FW.what = FW.q[0] + (x.qty ? '販売' + x.qty + '本' : '') + (x.gift ? '🎁' + x.gift + '本' : '') + (st ? '（' + st + '）' : '');
+        FW.mini = fwGK() ? x.mini : 0;
+        FW.what = FW.q[0] + (x.qty ? '販売' + x.qty + cu : '') + (x.gift ? '🎁' + x.gift + cu : '') + (st ? '（' + st + '）' : '');
         if (!x.qty && !x.gift) { FW.amt = ''; FW.neg = false; FW.pay = ''; fwStep('conf'); return; }
         FW.amt = x.qty ? String(x.amount) : ''; FW.neg = false;   
         fwStep('txt');
