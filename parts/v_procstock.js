@@ -11,7 +11,7 @@ function procStockScript_(C) {
     window.scrollTo(0, 0);
   }
   var vals = {}, cur = 0, fromList = false, digits = '', staffLabel = '', sending = false;
-  var mode = 'stock';
+  var mode = 'stock', toShop = true;
   function isMove() { return mode === 'move'; }
   function cfg() { try { return JSON.parse(localStorage.getItem('sz_cfg') || '{}'); } catch (e) { return {}; } }
   function labels() { return (typeof _labelsFromCfg_ === 'function') ? _labelsFromCfg_(cfg()) : {}; }
@@ -128,7 +128,8 @@ function procStockScript_(C) {
       if (r.status !== 'done') { fail('登録できませんでした：' + (r.result || r.status)); return; }
       sending = false;
       if (isMove()) {
-        $('psDoneMsg').innerHTML = '在庫移動を登録しました<small>' + esc(doneAt.slice(0, 16).replace(/-/g, '/')) + '　' + esc(staffLabel) + '</small>';
+        $('psDoneMsg').innerHTML = '在庫移動を登録しました<small>' +
+          (toShop ? 'お店の在庫に足し、🍅宅の在庫から減らしました' : 'お店の在庫はそのままで、🍅宅の在庫だけ減らしました') + '</small><small>' + esc(doneAt.slice(0, 16).replace(/-/g, '/')) + '　' + esc(staffLabel) + '</small>';
         $('psDoneMsg').style.display = '';
         $('psTbl').innerHTML = '';
         show('psDone');
@@ -230,8 +231,10 @@ function procStockScript_(C) {
     }
     if (!isMove()) { sendNow(counts); return; }
     if (!total) { popup('移した品物がありません。移した数を入力してください😊'); return; }
-    szPopup_('今回入力した数量をお店の在庫数に足してもよろしいでしょうか？',
-      { cancel: true, icon: '📦', yesLabel: 'はい', noLabel: 'いいえ', onYes: function () { sendNow(counts); } });
+    szPopup_('今回入力した数量をお店の在庫数に足してもよろしいでしょうか？\n（お店の在庫数をもう入力した後なら「いいえ」＝家の在庫だけ減らします）',
+      { cancel: true, icon: '📦', yesLabel: 'はい', noLabel: 'いいえ', thirdLabel: 'やめる（登録しない）',
+        onYes: function () { toShop = true; sendNow(counts); },
+        onNo: function () { toShop = false; sendNow(counts); } });
   });
   function sendNow(counts) {
     if (sending) return;
@@ -239,7 +242,7 @@ function procStockScript_(C) {
     $('psSend').disabled = true; $('psSt').textContent = '登録しています…';
     jsonp({ action: 'submit', key: C.key, op: 'procell_stock_save',
             who: window.__SZ_WHO_ || '', role: window.__SZ_ROLE_ || '', device: window.__SZ_DEVICE_ || '',
-            fields: JSON.stringify({ staff: staffLabel, at: doneAt, counts: counts, kind: isMove() ? 'move' : '' }) },
+            fields: JSON.stringify({ staff: staffLabel, at: doneAt, counts: counts, kind: isMove() ? 'move' : '', to_shop: isMove() ? toShop : true }) },
       function (r) {
         if (!r || !r.ok || !r.id) { fail('登録できませんでした：' + ((r && r.error) || '不明')); return; }
         setTimeout(function () { poll(r.id); }, 1000);

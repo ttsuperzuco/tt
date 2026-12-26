@@ -1112,7 +1112,8 @@ function szPopup_(msg, opts) {
       "<div style='flex:0 0 auto;display:flex;gap:12px;'>" +
         (opts.cancel ? "<button type='button' class='szpopno' style='flex:1;font:inherit;font-size:1.2rem;font-weight:800;padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#eaf3f7;cursor:pointer;'>" + (opts.noLabel || 'キャンセル') + "</button>" : "") +
         "<button type='button' class='szpopyes' style='flex:1;font:inherit;font-size:1.2rem;font-weight:800;padding:14px;border-radius:12px;border:0;background:#2C7A99;color:#fff;cursor:pointer;'>" + yesLabel + "</button>" +
-      "</div>") +
+      "</div>" +
+      (opts.thirdLabel ? "<button type='button' class='szpopthird' style='flex:0 0 auto;margin-top:12px;font:inherit;font-size:1.05rem;font-weight:700;padding:10px;border-radius:12px;border:0;background:transparent;color:#cfe3ec;text-decoration:underline;cursor:pointer;'>" + opts.thirdLabel + "</button>" : "")) +
     "</div>";
   if (opts.isHtml) mask.querySelector('.szpopmsg').innerHTML = msg;
   else mask.querySelector('.szpopmsg').textContent = szSentenceBreak_(String(msg));
@@ -1120,6 +1121,7 @@ function szPopup_(msg, opts) {
   var yes = mask.querySelector('.szpopyes');
   if (yes) yes.addEventListener('click', function () { if (mask.parentNode) mask.parentNode.removeChild(mask); if (opts.onYes) opts.onYes(); });
   var no = mask.querySelector('.szpopno'); if (no) no.addEventListener('click', function () { if (mask.parentNode) mask.parentNode.removeChild(mask); if (opts.onNo) opts.onNo(); });
+  var third = mask.querySelector('.szpopthird'); if (third) third.addEventListener('click', function () { if (mask.parentNode) mask.parentNode.removeChild(mask); if (opts.onThird) opts.onThird(); });
   return mask;
 }
 var ROOMS_ = {

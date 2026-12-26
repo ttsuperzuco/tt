@@ -834,7 +834,8 @@ function uriageBookScript_(C) {
       if (col === 'J' && !nv && part !== 'cu') { popup(what + 'を入力してください😊'); return; }
       closePick();
       if (nv === cur) return;
-      var lv = part === 'cu' ? nv + sp.raw[2] : (part === 'dt' ? pre + nv : nv);
+      var sepO = part === 'dt' ? ((String(sp.raw[2]).match(/^[\s\u3000]*/) || [''])[0]) : '';
+      var lv = part === 'cu' ? nv + sp.raw[2] : (part === 'dt' ? pre + sepO + nv : nv);
       if (col === 'J' && !lv.trim()) { popup('内容を入力してください😊'); return; }
       ask({ action: 'oedit', row: y.r, label: y.label, amount: y.amount, _k: ok(y), col: col, value: col === 'J' ? lv : nv }, what + 'を修正しています');
     });

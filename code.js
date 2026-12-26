@@ -1548,7 +1548,9 @@ function szPopup_(msg, opts) {
       "<div style='flex:0 0 auto;display:flex;gap:12px;'>" +
         (opts.cancel ? "<button type='button' class='szpopno' style='flex:1;font:inherit;font-size:1.2rem;font-weight:800;padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#eaf3f7;cursor:pointer;'>" + (opts.noLabel || 'キャンセル') + "</button>" : "") +
         "<button type='button' class='szpopyes' style='flex:1;font:inherit;font-size:1.2rem;font-weight:800;padding:14px;border-radius:12px;border:0;background:#2C7A99;color:#fff;cursor:pointer;'>" + yesLabel + "</button>" +
-      "</div>") +
+      "</div>" +
+      // ★2026-12-26 3つ目のボタン（opts.thirdLabel・onThird）＝下に1本。例：プロセル在庫移動の「やめる」
+      (opts.thirdLabel ? "<button type='button' class='szpopthird' style='flex:0 0 auto;margin-top:12px;font:inherit;font-size:1.05rem;font-weight:700;padding:10px;border-radius:12px;border:0;background:transparent;color:#cfe3ec;text-decoration:underline;cursor:pointer;'>" + opts.thirdLabel + "</button>" : "")) +
     "</div>";
   // ★2026-11-08 まるちゃん「メッセージで不自然な改行をやめるルールにして」（「削／除します」と言葉の途中で切れていた）。
   //   ①文の終わり（。？！）のあとに続く文は次の行から始める（絵文字・かっこ閉じ・改行が続く時はそのまま）
@@ -1560,6 +1562,7 @@ function szPopup_(msg, opts) {
   var yes = mask.querySelector('.szpopyes');
   if (yes) yes.addEventListener('click', function () { if (mask.parentNode) mask.parentNode.removeChild(mask); if (opts.onYes) opts.onYes(); });
   var no = mask.querySelector('.szpopno'); if (no) no.addEventListener('click', function () { if (mask.parentNode) mask.parentNode.removeChild(mask); if (opts.onNo) opts.onNo(); });
+  var third = mask.querySelector('.szpopthird'); if (third) third.addEventListener('click', function () { if (mask.parentNode) mask.parentNode.removeChild(mask); if (opts.onThird) opts.onThird(); });
   return mask;
 }
 
@@ -12538,7 +12541,7 @@ function procStockScript_(C) {
   }
   var vals = {}, cur = 0, fromList = false, digits = '', staffLabel = '', sending = false;
   // ★2026-12-26 まるちゃん「🍅宅➡お店　在庫移動入力」＝同じ入力の流れを mode='move' で使う（数は家からお店へ移した数）
-  var mode = 'stock';
+  var mode = 'stock', toShop = true;
   function isMove() { return mode === 'move'; }
   function cfg() { try { return JSON.parse(localStorage.getItem('sz_cfg') || '{}'); } catch (e) { return {}; } }
   function labels() { return (typeof _labelsFromCfg_ === 'function') ? _labelsFromCfg_(cfg()) : {}; }
@@ -12665,7 +12668,8 @@ function procStockScript_(C) {
       sending = false;
       if (isMove()) {
         // 在庫移動は補充の表を出さない（推定の表は「現在庫数（推定・◯/◯）」で見られる＝読み直してボタンの日付を新しくする）
-        $('psDoneMsg').innerHTML = '在庫移動を登録しました<small>' + esc(doneAt.slice(0, 16).replace(/-/g, '/')) + '　' + esc(staffLabel) + '</small>';
+        $('psDoneMsg').innerHTML = '在庫移動を登録しました<small>' +
+          (toShop ? 'お店の在庫に足し、🍅宅の在庫から減らしました' : 'お店の在庫はそのままで、🍅宅の在庫だけ減らしました') + '</small><small>' + esc(doneAt.slice(0, 16).replace(/-/g, '/')) + '　' + esc(staffLabel) + '</small>';
         $('psDoneMsg').style.display = '';
         $('psTbl').innerHTML = '';
         show('psDone');
@@ -12783,8 +12787,13 @@ function procStockScript_(C) {
     if (!isMove()) { sendNow(counts); return; }
     // ★2026-12-26 まるちゃん🎤「今回入力した数量をお店の在庫数に足してもよろしいでしょうか、というボックスを出す」
     if (!total) { popup('移した品物がありません。移した数を入力してください😊'); return; }
-    szPopup_('今回入力した数量をお店の在庫数に足してもよろしいでしょうか？',
-      { cancel: true, icon: '📦', yesLabel: 'はい', noLabel: 'いいえ', onYes: function () { sendNow(counts); } });
+    // ★同日 まるちゃん🎤「お店の在庫を先に入力していたら、家から持ってきた分はもう入っている＝足すと2倍になる」
+    //   ＝「いいえ」も登録する（お店の在庫には足さず、家の在庫だけ減らす）。どちらも「登録しています…」→完了の画面。
+    //   登録をやめる時は下の「やめる」（一覧に戻るだけ）。
+    szPopup_('今回入力した数量をお店の在庫数に足してもよろしいでしょうか？\n（お店の在庫数をもう入力した後なら「いいえ」＝家の在庫だけ減らします）',
+      { cancel: true, icon: '📦', yesLabel: 'はい', noLabel: 'いいえ', thirdLabel: 'やめる（登録しない）',
+        onYes: function () { toShop = true; sendNow(counts); },
+        onNo: function () { toShop = false; sendNow(counts); } });
   });
   function sendNow(counts) {
     if (sending) return;
@@ -12792,7 +12801,7 @@ function procStockScript_(C) {
     $('psSend').disabled = true; $('psSt').textContent = '登録しています…';
     jsonp({ action: 'submit', key: C.key, op: 'procell_stock_save',
             who: window.__SZ_WHO_ || '', role: window.__SZ_ROLE_ || '', device: window.__SZ_DEVICE_ || '',
-            fields: JSON.stringify({ staff: staffLabel, at: doneAt, counts: counts, kind: isMove() ? 'move' : '' }) },
+            fields: JSON.stringify({ staff: staffLabel, at: doneAt, counts: counts, kind: isMove() ? 'move' : '', to_shop: isMove() ? toShop : true }) },
       function (r) {
         if (!r || !r.ok || !r.id) { fail('登録できませんでした：' + ((r && r.error) || '不明')); return; }
         setTimeout(function () { poll(r.id); }, 1000);
@@ -14085,7 +14094,10 @@ function uriageBookScript_(C) {
       if (col === 'J' && !nv && part !== 'cu') { popup(what + 'を入力してください😊'); return; }
       closePick();
       if (nv === cur) return;
-      var lv = part === 'cu' ? nv + sp.raw[2] : (part === 'dt' ? pre + nv : nv);
+      // ★2026-12-26 画面のテストの台本で見つかった：明細だけ直すと、お客様と明細の間の全角の空白（「F000○○様　内容」の形）が消えていた
+      //   （直す欄に出す時の trim で消えていた）＝元の行にあった区切りを残す。
+      var sepO = part === 'dt' ? ((String(sp.raw[2]).match(/^[\s\u3000]*/) || [''])[0]) : '';
+      var lv = part === 'cu' ? nv + sp.raw[2] : (part === 'dt' ? pre + sepO + nv : nv);
       if (col === 'J' && !lv.trim()) { popup('内容を入力してください😊'); return; }
       ask({ action: 'oedit', row: y.r, label: y.label, amount: y.amount, _k: ok(y), col: col, value: col === 'J' ? lv : nv }, what + 'を修正しています');
     });
