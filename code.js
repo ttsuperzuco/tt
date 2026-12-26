@@ -12504,6 +12504,14 @@ var PROCSTOCKCSS_ =
   '.pstbl.h6 th{white-space:nowrap;font-size:10px;padding:6px 1px;}' +
   '.pstbl.h6 td.n{white-space:nowrap;font-size:11px;padding-left:5px;}' +
   '.pstbl.h6 .gap{width:8px;min-width:8px;padding:0;background:transparent;border:0;}' +
+  /* ★2026-12-26 まるちゃん「入力した数と推定のズレを比べた表」（ズレがある時だけ・補充の表の前に出す） */
+  '.psdft{color:#fff;text-align:center;font-size:24px;font-weight:900;line-height:1.35;margin:8px 0 12px;}' +
+  '.psdf td{font-size:18px;}' +
+  '.psdf td.ok{color:#94a3b8;font-size:16px;}' +
+  '.psdf td.m{background:#fee2e2;color:#b91c1c;}' +
+  '.psdf td.p{background:#dbeafe;color:#1d4ed8;}' +
+  '.psdfsum{margin:12px 0 0;background:#fff7d6;border-radius:12px;padding:12px;font-size:14px;font-weight:900;color:#7c2d12;line-height:1.6;}' +
+  '.psdfnote{color:#e6f2f7;font-size:12px;margin:10px 2px 14px;line-height:1.6;}' +
   /* ★2026-12-26 「本社に注文必要？」の列（必要＝赤地に白で目立たせる・×＝薄い灰色） */
   '.pstbl th.hq{background:#7a5c2e;line-height:1.15;}' +
   '.pstbl td.hq{background:transparent;color:#cfe3ec;font-size:15px;font-weight:900;border-top:1px solid rgba(255,255,255,.25);}' +
@@ -12521,7 +12529,7 @@ var PROCSTOCKCSS_ =
 function procStockScript_(C) {
   var ITEMS = C.items;
   function $(id) { return document.getElementById(id); }
-  var SECS = ['psMenu', 'psWho', 'psItem', 'psList', 'psDone', 'psNow'];
+  var SECS = ['psMenu', 'psWho', 'psItem', 'psList', 'psDiff', 'psDone', 'psNow'];
   function show(id) {
     for (var i = 0; i < SECS.length; i++) $(SECS[i]).style.display = (SECS[i] === id) ? '' : 'none';
     window.scrollTo(0, 0);
@@ -12632,9 +12640,31 @@ function procStockScript_(C) {
       sending = false;
       $('psDoneMsg').innerHTML = '在庫を登録しました<small>' + esc(doneAt.slice(0, 16).replace(/-/g, '/')) + '　' + esc(staffLabel) + '</small>';
       drawTable(r.result);
-      show('psDone');
+      // ★2026-12-26 まるちゃん決定：推定とのズレがある時だけ先に「プロセル在庫にズレがあります」→「確認しました。補充の表へ」。
+      //   ズレが無い時は今までどおり補充の表だけ（比べた答えは事務所PCが diff に入れて返す・ここは描くだけ）。
+      if (drawDiff(r.result)) show('psDiff'); else show('psDone');
     });
   }
+  function drawDiff(res) {
+    var t; try { t = (res && typeof res === 'object') ? res : JSON.parse(res || ''); } catch (e) { t = null; }
+    var d = t && t.diff;
+    if (!d || !d.rows || !d.rows.length) return false;
+    var h = '<div class="psdft">プロセル在庫に<br>ズレがあります</div>' +
+      '<div class="pstbl psdf"><table><thead><tr><th>品物</th><th>今回入力した<br>お店在庫</th><th>推定の<br>お店在庫</th><th class="o">ズレ</th></tr></thead><tbody>';
+    for (var i = 0; i < d.rows.length; i++) {
+      var x = d.rows[i], z = +x[3];
+      h += '<tr><td class="n">' + esc(x[0]) + '</td><td>' + esc(x[1]) + '</td><td>' + esc(x[2]) + '</td>' +
+        (z === 0 ? '<td class="ok">✓</td>' : '<td class="' + (z < 0 ? 'm' : 'p') + '">' + (z < 0 ? '−' + (-z) : '＋' + z) + '</td>') + '</tr>';
+    }
+    h += '</tbody></table></div>';
+    var sum = [], note = [];
+    for (var j = 0; j < (d.text || []).length; j++) (d.text[j].charAt(0) === '※' ? note : sum).push(esc(d.text[j]));
+    if (sum.length) h += '<div class="psdfsum">' + sum.join('<br>') + '</div>';
+    if (note.length) h += '<div class="psdfnote">' + note.join('<br>') + '</div>';
+    $('psDiffTbl').innerHTML = h;
+    return true;
+  }
+  $('psDiffNext').addEventListener('click', function () { show('psDone'); });
   // 事務所PCが返した補充の表（今のお店在庫／1か月の予約分／予備分／必要補充数）を描く。描けない時は出さない。
   // ★2026-12-26 描く先(box)と日時(at)を渡せるようにした（「現在庫数（◯/◯時点）」でも同じ表を使う）。res は文字でも中身でもよい。
   function drawTable(res, box, at) {
@@ -12727,8 +12757,11 @@ function procStockScript_(C) {
   //   事務所PCが見えないブラウザで「?view=procstock&dev=1&pstbl=<表>&at=<日時>」を開き、#psTbl だけを写真にする
   //   （見た目をスマホの画面1か所で持つため＝PC側で描き直さない）。この時は表だけを出す。
   try {
-    var qs = new URLSearchParams(location.search), q = qs.get('pstbl');
-    if (q) {
+    var qs = new URLSearchParams(location.search), q = qs.get('pstbl'), qd = qs.get('psdiff');
+    if (qd) {
+      // ★2026-12-26 開発者の確かめ用：?view=procstock&dev=1&psdiff=<{diff:…}> でズレの画面だけを出す
+      if (drawDiff(qd)) show('psDiff');
+    } else if (q) {
       doneAt = qs.get('at') || '';
       show('psDone');
       $('psDoneMsg').style.display = 'none';
@@ -12784,6 +12817,10 @@ function renderProcStockPage_(base, staff, dev) {
         '<div class="pslist" id="psRows"></div>' +
         '<button type="button" class="exgo" id="psSend">これで在庫を登録</button>' +
         '<div class="psst" id="psSt"></div>' +
+      '</div>' +
+      '<div id="psDiff" style="display:none">' + head('⚠️', 'プロセル在庫') +
+        '<div id="psDiffTbl"></div>' +
+        '<button type="button" class="exgo" id="psDiffNext">確認しました。補充の表へ</button>' +
       '</div>' +
       '<div id="psDone" style="display:none">' + head('✅', 'プロセル在庫') +
         '<div class="psdone" id="psDoneMsg"></div>' +

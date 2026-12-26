@@ -5,7 +5,7 @@ var PROCSTOCK_ITEMS_ = ['Tip0.25', 'Tip0.5', 'Hairセラム', 'Proセラム', 'M
 function procStockScript_(C) {
   var ITEMS = C.items;
   function $(id) { return document.getElementById(id); }
-  var SECS = ['psMenu', 'psWho', 'psItem', 'psList', 'psDone', 'psNow'];
+  var SECS = ['psMenu', 'psWho', 'psItem', 'psList', 'psDiff', 'psDone', 'psNow'];
   function show(id) {
     for (var i = 0; i < SECS.length; i++) $(SECS[i]).style.display = (SECS[i] === id) ? '' : 'none';
     window.scrollTo(0, 0);
@@ -109,9 +109,29 @@ function procStockScript_(C) {
       sending = false;
       $('psDoneMsg').innerHTML = '在庫を登録しました<small>' + esc(doneAt.slice(0, 16).replace(/-/g, '/')) + '　' + esc(staffLabel) + '</small>';
       drawTable(r.result);
-      show('psDone');
+      if (drawDiff(r.result)) show('psDiff'); else show('psDone');
     });
   }
+  function drawDiff(res) {
+    var t; try { t = (res && typeof res === 'object') ? res : JSON.parse(res || ''); } catch (e) { t = null; }
+    var d = t && t.diff;
+    if (!d || !d.rows || !d.rows.length) return false;
+    var h = '<div class="psdft">プロセル在庫に<br>ズレがあります</div>' +
+      '<div class="pstbl psdf"><table><thead><tr><th>品物</th><th>今回入力した<br>お店在庫</th><th>推定の<br>お店在庫</th><th class="o">ズレ</th></tr></thead><tbody>';
+    for (var i = 0; i < d.rows.length; i++) {
+      var x = d.rows[i], z = +x[3];
+      h += '<tr><td class="n">' + esc(x[0]) + '</td><td>' + esc(x[1]) + '</td><td>' + esc(x[2]) + '</td>' +
+        (z === 0 ? '<td class="ok">✓</td>' : '<td class="' + (z < 0 ? 'm' : 'p') + '">' + (z < 0 ? '−' + (-z) : '＋' + z) + '</td>') + '</tr>';
+    }
+    h += '</tbody></table></div>';
+    var sum = [], note = [];
+    for (var j = 0; j < (d.text || []).length; j++) (d.text[j].charAt(0) === '※' ? note : sum).push(esc(d.text[j]));
+    if (sum.length) h += '<div class="psdfsum">' + sum.join('<br>') + '</div>';
+    if (note.length) h += '<div class="psdfnote">' + note.join('<br>') + '</div>';
+    $('psDiffTbl').innerHTML = h;
+    return true;
+  }
+  $('psDiffNext').addEventListener('click', function () { show('psDone'); });
   function drawTable(res, box, at) {
     box = box || $('psTbl'); at = (at === undefined) ? doneAt : at;
     var t; if (res && typeof res === 'object') t = res; else { try { t = JSON.parse(res || ''); } catch (e) { t = null; } }
@@ -188,8 +208,10 @@ function procStockScript_(C) {
   });
 
   try {
-    var qs = new URLSearchParams(location.search), q = qs.get('pstbl');
-    if (q) {
+    var qs = new URLSearchParams(location.search), q = qs.get('pstbl'), qd = qs.get('psdiff');
+    if (qd) {
+      if (drawDiff(qd)) show('psDiff');
+    } else if (q) {
       doneAt = qs.get('at') || '';
       show('psDone');
       $('psDoneMsg').style.display = 'none';
@@ -244,6 +266,10 @@ function renderProcStockPage_(base, staff, dev) {
         '<div class="pslist" id="psRows"></div>' +
         '<button type="button" class="exgo" id="psSend">これで在庫を登録</button>' +
         '<div class="psst" id="psSt"></div>' +
+      '</div>' +
+      '<div id="psDiff" style="display:none">' + head('⚠️', 'プロセル在庫') +
+        '<div id="psDiffTbl"></div>' +
+        '<button type="button" class="exgo" id="psDiffNext">確認しました。補充の表へ</button>' +
       '</div>' +
       '<div id="psDone" style="display:none">' + head('✅', 'プロセル在庫') +
         '<div class="psdone" id="psDoneMsg"></div>' +
