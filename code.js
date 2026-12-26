@@ -12492,13 +12492,17 @@ var PROCSTOCKCSS_ =
   '.pstbl td.o.z{background:#f1f5f9;color:#94a3b8;font-size:16px;}' +
   '.pstitle{color:#fff;font-weight:900;font-size:26px;line-height:1.3;margin:18px 4px 4px;text-align:center;}' +
   '.psnone{color:#fde047;font-weight:900;font-size:28px;line-height:1.4;text-align:center;margin:14px 0 6px;text-shadow:0 2px 6px rgba(0,0,0,.35);}' +
-  '.pstnote{color:#eaf6fb;font-weight:700;font-size:14px;line-height:1.5;margin:4px 4px 10px;}';
+  '.pstnote{color:#eaf6fb;font-weight:700;font-size:14px;line-height:1.5;margin:4px 4px 10px;}' +
+  /* ★2026-12-26 「現在庫数（◯/◯時点）」ボタン（最後の登録の補充表を開く・全員）＝入力の緑と分けて白 */
+  '.psnowbtn{display:block;width:100%;margin:14px 0 6px;padding:18px;font-size:21px;font-weight:800;border:0;border-radius:16px;background:#fff;color:#0f172a;box-shadow:0 4px 10px rgba(0,0,0,.18);cursor:pointer;word-break:keep-all;overflow-wrap:anywhere;}' +
+  '.psnowbtn span{white-space:nowrap;}' +
+  '.psnowwho{color:#eaf6fb;font-weight:700;font-size:15px;text-align:center;margin:2px 4px 6px;}';
 
 // 画面の動き（文字列に組み立てず、この関数をそのまま画面へ差し込む＝引用符の書き違いが起きない）。
 function procStockScript_(C) {
   var ITEMS = C.items;
   function $(id) { return document.getElementById(id); }
-  var SECS = ['psMenu', 'psWho', 'psItem', 'psList', 'psDone'];
+  var SECS = ['psMenu', 'psWho', 'psItem', 'psList', 'psDone', 'psNow'];
   function show(id) {
     for (var i = 0; i < SECS.length; i++) $(SECS[i]).style.display = (SECS[i] === id) ? '' : 'none';
     window.scrollTo(0, 0);
@@ -12613,11 +12617,13 @@ function procStockScript_(C) {
     });
   }
   // 事務所PCが返した補充の表（今のお店在庫／1か月の予約分／余裕分／必要補充数）を描く。描けない時は出さない。
-  function drawTable(res) {
-    var t; try { t = JSON.parse(res || ''); } catch (e) { t = null; }
-    if (!t || !t.rows) { $('psTbl').innerHTML = ''; return; }
+  // ★2026-12-26 描く先(box)と日時(at)を渡せるようにした（「現在庫数（◯/◯時点）」でも同じ表を使う）。res は文字でも中身でもよい。
+  function drawTable(res, box, at) {
+    box = box || $('psTbl'); at = (at === undefined) ? doneAt : at;
+    var t; if (res && typeof res === 'object') t = res; else { try { t = JSON.parse(res || ''); } catch (e) { t = null; } }
+    if (!t || !t.rows) { box.innerHTML = ''; return; }
     // ★2026-10-02 まるちゃん指定：表の上は「◯月◯日プロセル在庫の補充必要数」を大きく出すだけ（予約の期間の小さい説明は出さない）。
-    var md = (doneAt || '').slice(5, 10).split('-');
+    var md = (at || '').slice(5, 10).split('-');
     var h = '<div class="pstitle">' + (md.length === 2 ? (+md[0]) + '月' + (+md[1]) + '日<br>' : '') + 'プロセル在庫の補充必要数</div>' +
       '<div class="pstbl"><table><thead><tr><th>品物</th><th>今の<br>お店在庫</th><th>1か月の<br>予約分</th><th>余裕分</th><th class="o">必要<br>補充数</th></tr></thead><tbody>';
     for (var i = 0; i < t.rows.length; i++) {
@@ -12631,8 +12637,29 @@ function procStockScript_(C) {
     for (var k = 0; k < t.rows.length; k++) if (t.rows[k][4]) any = true;
     if (!any) h += '<div class="psnone">今回は補充は必要ありません</div>';
     for (var j = 0; j < (t.notes || []).length; j++) h += '<div class="pstnote">※' + esc(t.notes[j]) + '</div>';
-    $('psTbl').innerHTML = h;
+    box.innerHTML = h;
   }
+
+  // ── ★2026-12-26 まるちゃん依頼「補充表は登録した日しか出ない→『現在庫数（12/23時点）』ボタンを作る」（全員）──
+  //   受付係が登録のたびに置く procell_stock_latest.json（その時に出した表そのまま）を読み、
+  //   ボタンの日付と、押した時の表に使う（ここは描くだけ）。読めない・まだ登録が無い時はボタンを出さない。
+  var latest = null;
+  function loadLatest() {
+    jsonp({ action: 'data', name: 'procell_stock_latest.json' }, function (p) {
+      if (!p || !p.rows || !p.rows.length || !/^\d{4}-\d{2}-\d{2}/.test(p.at || '')) return;
+      latest = p;
+      var md = p.at.slice(5, 10).split('-');
+      $('psNowBtn').innerHTML = '<span>現在庫数</span><wbr><span>（' + (+md[0]) + '/' + (+md[1]) + '時点）</span>';
+      $('psNowBtn').style.display = '';
+    });
+  }
+  $('psNowBtn').addEventListener('click', function () {
+    if (!latest) return;
+    $('psNowWho').textContent = '登録：' + latest.at.slice(0, 16).replace(/-/g, '/') + '　' + (latest.staff || '');
+    drawTable(latest, $('psNowTbl'), latest.at);
+    show('psNow');
+  });
+  $('psBackNow').addEventListener('click', function (e) { e.preventDefault(); show('psMenu'); });
   $('psSend').addEventListener('click', function () {
     if (sending) return;
     var counts = {};
@@ -12678,6 +12705,8 @@ function procStockScript_(C) {
       for (var hi = 0; hi < hd.length; hi++) hd[hi].style.display = 'none';
       $('psTbl').style.padding = '6px 8px 14px';
       drawTable(q);
+    } else {
+      loadLatest();
     }
   } catch (e) {}
 }
@@ -12699,6 +12728,11 @@ function renderProcStockPage_(base, staff, dev) {
     '<div class="ps">' +
       '<div id="psMenu">' + head('📦', 'プロセル在庫') +
         '<button type="button" class="exgo" id="psStart">現在庫入力</button>' +
+        '<button type="button" class="psnowbtn" id="psNowBtn" style="display:none">現在庫数</button>' +
+      '</div>' +
+      '<div id="psNow" style="display:none">' + inBack('psBackNow') + head('📦', '現在庫数') +
+        '<div class="psnowwho" id="psNowWho"></div>' +
+        '<div id="psNowTbl"></div>' +
       '</div>' +
       '<div id="psWho" style="display:none">' + inBack('psBackWho') + head('🙋', '入力する人') +
         '<div class="pshint">入力する人を選択してください😊</div>' +
