@@ -17532,12 +17532,12 @@ function hanbaiScript_(C) {
       var h = '';
       for (var i = 0; i < hs.list.length; i++) {
         var x = hs.list[i];   // [番号, お客様番号, お名前, 取り置き本数, 残り, 登録日, 備考, 次回のご予約, 受け取り予定]
-        // ★2026-12-26 まるちゃん「いつ取りに来るか記載して」＝受け取り予定（スタッフが書く）と次回のご予約（予約台帳から自動）
+        // ★2026-12-26 まるちゃん「いつ取りに来るか記載して」＝受け取り予定（スタッフが書く）。
+        //   ★同日 まるちゃん「次回のよやくいらねえよ　受取予定日だけでいい」＝次回のご予約は出さない（x[7] は受付が返すが使わない）。
         HPLAN[x[1]] = x[8] || '';
         h += '<div class="hbhold"><div class="t">' + esc(x[1]) + ' ' + esc(x[2]) + '<br><b>残り' + x[4] + U + '</b>' +
           (x[4] !== x[3] ? ' <small style="display:inline">（' + x[3] + U + 'のうち）</small>' : '') +
           '<span class="pl' + (x[8] ? '' : ' no') + '">🎁 受け取り予定：' + esc(x[8] || '未定') + '</span>' +
-          '<span class="pl">📅 次回のご予約：' + esc(x[7] ? holdDay(x[7]) : 'なし') + '</span>' +
           '<small>' + esc(String(x[5]).slice(5).replace('-', '/')) + ' 登録' + (x[6] ? '　📝' + esc(x[6]) : '') + '</small></div>' +
           '<div class="bt"><button type="button" class="pn" data-p="' + esc(x[1]) + '" data-n="' + esc(x[2]) + '">予定</button>' +
           '<button type="button" data-f="' + esc(x[1]) + '" data-n="' + esc(x[2]) + '">取り消し</button></div></div>';
@@ -17547,11 +17547,6 @@ function hanbaiScript_(C) {
   }
   $on('hbGoHold', 'click', function () { clearMsg(); holdOpen(); });
   var HPLAN = {};
-  function holdDay(v) {   // "2027-01-09 15:30" → "1/9（土）15:30"
-    var m = /^(\d{4})-(\d{2})-(\d{2})\s*(.*)$/.exec(String(v)); if (!m) return v;
-    var w = '日月火水木金土'.charAt(new Date(+m[1], +m[2] - 1, +m[3]).getDay());
-    return (+m[2]) + '/' + (+m[3]) + '（' + w + '）' + (m[4] ? ' ' + m[4] : '');
-  }
   $('hbHoldRows').addEventListener('click', function (e) {
     var pb = e.target.closest('button[data-p]');
     if (pb) {   // ★2026-12-26 受け取り予定を書く（空にして保存すると「未定」に戻る）
