@@ -12498,7 +12498,10 @@ var PROCSTOCKCSS_ =
   '.pstbl.h6 td.n{font-size:12px;padding-left:6px;}' +
   /* ★同日 まるちゃん「ここの左は青い背景でスペースあけて 別の数だから」＝🍅宅の列の左に、背景の青が見える隙間 */
   '.pstbl.h6{background:transparent;box-shadow:none;}' +
-  '.pstbl.h6 td:not(.o):not(.hm):not(.gap){background:#fff;}' +
+  '.pstbl.h6 td:not(.o):not(.hm):not(.gap):not(.hq){background:#fff;}' +
+  /* 列が増えても言葉の途中で折り返さない（見出しは<br>の所だけで改行・品物名は1行） */
+  '.pstbl.h6 th{white-space:nowrap;font-size:10px;padding:6px 1px;}' +
+  '.pstbl.h6 td.n{white-space:nowrap;font-size:11px;padding-left:5px;}' +
   '.pstbl.h6 .gap{width:8px;min-width:8px;padding:0;background:transparent;border:0;}' +
   /* ★2026-12-26 「本社に注文必要？」の列（必要＝赤地に白で目立たせる・×＝薄い灰色） */
   '.pstbl th.hq{background:#7a5c2e;line-height:1.15;}' +
