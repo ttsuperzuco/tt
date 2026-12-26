@@ -997,10 +997,36 @@ function uriageBookScript_(C) {
   }
   function fwAmount() { return FW.amt ? (FW.neg ? -1 : 1) * parseInt(FW.amt, 10) : 0; }
   function fwWho() { return (OK2.get('num') || '') + OW.send(); }
+  function fwMini(n) {
+    var num = String(OK2.get('num') || '').toUpperCase(), nm = String(OW.send() || '').trim(), d = new Date();
+    var day = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    var f = { kind: 'save', product: 'no31', country: 'TW', date: day, qty: 0, gift: 0, mini: n, amount: 0, from: 'uriagebook',
+              staff: (typeof SZSTAFF_ !== 'undefined' && SZSTAFF_.auto && SZSTAFF_.auto()) || window.__SZ_WHO_ || '',
+              note: '売上帳簿の發票なしから' };
+    if (/^[FMN]\d{1,4}$/.test(num)) { f.cust_kind = 'number'; f.fnum = num; f.name = nm; } else { f.cust_kind = 'outside'; f.name = nm || 'お名前なし'; }
+    var cb = '__ubmini' + Date.now();
+    window[cb] = function (r) {
+      try { delete window[cb]; } catch (e) {}
+      if (!r || !r.ok) popup('ミニボトルの記録が送れませんでした。りゅうさんに連絡してください🙇');
+    };
+    var q = 'callback=' + cb + '&action=submit&key=' + encodeURIComponent(C.key) + '&op=hanbai&who=' + encodeURIComponent(window.__SZ_WHO_ || '') +
+      '&role=' + encodeURIComponent(window.__SZ_ROLE_ || '') + '&device=' + encodeURIComponent(window.__SZ_DEVICE_ || '') +
+      '&fields=' + encodeURIComponent(JSON.stringify(f));
+    var s = document.createElement('script'); s.src = C.exec + '?' + q + '&cb=' + Date.now();
+    s.onerror = function () { popup('ミニボトルの記録が送れませんでした。りゅうさんに連絡してください🙇'); };
+    document.body.appendChild(s);
+  }
   function drawConf() {
     var who = fwWho(), a = fwAmount();
+    if (FW.mini && !FW.sell && !FW.gift) {   
+      $('ubFwConfBody').innerHTML = (who ? '<div><span>お客様</span><b>' + esc(who) + '</b></div>' : '') +
+        '<div><span>内容</span><b>ホホバNo.31 ミニボトル ' + FW.mini + '本（プレゼント）</b></div>' +
+        '<div><span>売上帳簿</span><b>載りません（ミニボトルの記録だけに残します）</b></div>';
+      return;
+    }
     $('ubFwConfBody').innerHTML =
       (who ? '<div><span>お客様</span><b>' + esc(who) + '</b></div>' : '') +
+      (FW.mini ? '<div><span>ミニボトル</span><b>' + FW.mini + '本（売上帳簿には載りません）</b></div>' : '') +
       '<div><span>内容</span><b>' + esc(FW.what) + '</b></div>' +
       '<div><span>金額</span><b>' + (a < 0 ? '−' : '') + Math.abs(a).toLocaleString() + ' 元</b></div>' +
       '<div><span>支払方法</span><b>' + esc(FW.pay) + '</b></div>';
@@ -1038,8 +1064,9 @@ function uriageBookScript_(C) {
         if (FW.pick.gift && !FW.sc.gift && !FW.sc.mini) { popup('プレゼントは「フルボトル」か「ミニボトル」を選択してください😊'); return; }
         var x = no31SetsCalc_(FW.sc), st = no31SetsText_(x.sets, x.qty);
         FW.sell = x.qty; FW.gift = x.gift;
-        if (!x.qty && !x.gift && x.mini) FW.what = FW.q[0].replace(/\s*[(（]\s*40\s*ml\s*[)）]/i, '') + 'ミニ🎁' + x.mini + '本';
-        else FW.what = FW.q[0] + (x.qty ? '販売' + x.qty + '本' : '') + (x.gift ? '🎁' + x.gift + '本' : '') + (x.mini ? 'ミニ' + x.mini + '本' : '') + (st ? '（' + st + '）' : '');
+        FW.mini = x.mini;
+        FW.what = FW.q[0] + (x.qty ? '販売' + x.qty + '本' : '') + (x.gift ? '🎁' + x.gift + '本' : '') + (st ? '（' + st + '）' : '');
+        if (!x.qty && !x.gift) { FW.amt = ''; FW.neg = false; FW.pay = ''; fwStep('conf'); return; }
         FW.amt = x.qty ? String(x.amount) : ''; FW.neg = false;   
         fwStep('txt');
       }
@@ -1086,6 +1113,8 @@ function uriageBookScript_(C) {
     if (FW.step === 'conf' && k === 'ok') {
       var who = fwWho();
       $('ubFw').style.display = 'none';
+      if (FW.mini) fwMini(FW.mini);   
+      if (!FW.sell && !FW.gift) { show('ubNoInv'); return; }
       ask({ action: 'other', label: who ? who + '　' + FW.what : FW.what, amount: fwAmount(), pay: FW.pay }, 'その他を追加しています', function () { show('ubNoInv'); });
     }
   });

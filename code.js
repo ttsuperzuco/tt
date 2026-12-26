@@ -14003,10 +14003,38 @@ function uriageBookScript_(C) {
   }
   function fwAmount() { return FW.amt ? (FW.neg ? -1 : 1) * parseInt(FW.amt, 10) : 0; }
   function fwWho() { return (OK2.get('num') || '') + OW.send(); }
+  // ★2026-12-26 まるちゃん「ミニボトルはズコに裏に票を作ってそこに記録」＝ミニボトルの本数を販売管理（op=hanbai）の別の表へ送る。
+  //   日付は今日（このポップアップは今日のタブに書く）。番号が無い時はお名前（無ければ「お名前なし」）で残す。
+  function fwMini(n) {
+    var num = String(OK2.get('num') || '').toUpperCase(), nm = String(OW.send() || '').trim(), d = new Date();
+    var day = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    var f = { kind: 'save', product: 'no31', country: 'TW', date: day, qty: 0, gift: 0, mini: n, amount: 0, from: 'uriagebook',
+              staff: (typeof SZSTAFF_ !== 'undefined' && SZSTAFF_.auto && SZSTAFF_.auto()) || window.__SZ_WHO_ || '',
+              note: '売上帳簿の發票なしから' };
+    if (/^[FMN]\d{1,4}$/.test(num)) { f.cust_kind = 'number'; f.fnum = num; f.name = nm; } else { f.cust_kind = 'outside'; f.name = nm || 'お名前なし'; }
+    var cb = '__ubmini' + Date.now();
+    window[cb] = function (r) {
+      try { delete window[cb]; } catch (e) {}
+      if (!r || !r.ok) popup('ミニボトルの記録が送れませんでした。りゅうさんに連絡してください🙇');
+    };
+    var q = 'callback=' + cb + '&action=submit&key=' + encodeURIComponent(C.key) + '&op=hanbai&who=' + encodeURIComponent(window.__SZ_WHO_ || '') +
+      '&role=' + encodeURIComponent(window.__SZ_ROLE_ || '') + '&device=' + encodeURIComponent(window.__SZ_DEVICE_ || '') +
+      '&fields=' + encodeURIComponent(JSON.stringify(f));
+    var s = document.createElement('script'); s.src = C.exec + '?' + q + '&cb=' + Date.now();
+    s.onerror = function () { popup('ミニボトルの記録が送れませんでした。りゅうさんに連絡してください🙇'); };
+    document.body.appendChild(s);
+  }
   function drawConf() {
     var who = fwWho(), a = fwAmount();
+    if (FW.mini && !FW.sell && !FW.gift) {   // ★2026-12-26 ミニボトルだけ＝売上帳簿には書かない
+      $('ubFwConfBody').innerHTML = (who ? '<div><span>お客様</span><b>' + esc(who) + '</b></div>' : '') +
+        '<div><span>内容</span><b>ホホバNo.31 ミニボトル ' + FW.mini + '本（プレゼント）</b></div>' +
+        '<div><span>売上帳簿</span><b>載りません（ミニボトルの記録だけに残します）</b></div>';
+      return;
+    }
     $('ubFwConfBody').innerHTML =
       (who ? '<div><span>お客様</span><b>' + esc(who) + '</b></div>' : '') +
+      (FW.mini ? '<div><span>ミニボトル</span><b>' + FW.mini + '本（売上帳簿には載りません）</b></div>' : '') +
       '<div><span>内容</span><b>' + esc(FW.what) + '</b></div>' +
       '<div><span>金額</span><b>' + (a < 0 ? '−' : '') + Math.abs(a).toLocaleString() + ' 元</b></div>' +
       '<div><span>支払方法</span><b>' + esc(FW.pay) + '</b></div>';
@@ -14046,8 +14074,11 @@ function uriageBookScript_(C) {
         FW.sell = x.qty; FW.gift = x.gift;
         // 「販売1本🎁1本」の形＋セットの時は後ろにかっこ（帳簿から販売管理.py がこのかっこからセットの数を読む）
         // ★2026-12-26 ミニボトルは「ミニ2本」。ミニボトルだけの時は40mlと紛れないように「ホホバNo.31ミニ🎁1本」（販売管理から帳簿へ.py の want と同じ）
-        if (!x.qty && !x.gift && x.mini) FW.what = FW.q[0].replace(/\s*[(（]\s*40\s*ml\s*[)）]/i, '') + 'ミニ🎁' + x.mini + '本';
-        else FW.what = FW.q[0] + (x.qty ? '販売' + x.qty + '本' : '') + (x.gift ? '🎁' + x.gift + '本' : '') + (x.mini ? 'ミニ' + x.mini + '本' : '') + (st ? '（' + st + '）' : '');
+        // ★同日 まるちゃん「ミニボトルは…はっぴょうなしにはひょうじしない」＝売上帳簿の文にはミニボトルを書かない（販売管理の別の表へ送る）。
+        //   ミニボトルだけの時は売上帳簿に何も書かず、確認の後でミニボトルの記録だけ送る。
+        FW.mini = x.mini;
+        FW.what = FW.q[0] + (x.qty ? '販売' + x.qty + '本' : '') + (x.gift ? '🎁' + x.gift + '本' : '') + (st ? '（' + st + '）' : '');
+        if (!x.qty && !x.gift) { FW.amt = ''; FW.neg = false; FW.pay = ''; fwStep('conf'); return; }
         FW.amt = x.qty ? String(x.amount) : ''; FW.neg = false;   // 金額は先に入れる（値引きした時は金額の画面で直す）
         fwStep('txt');
       }
@@ -14097,6 +14128,8 @@ function uriageBookScript_(C) {
     if (FW.step === 'conf' && k === 'ok') {
       var who = fwWho();
       $('ubFw').style.display = 'none';
+      if (FW.mini) fwMini(FW.mini);   // ★2026-12-26 ミニボトルは販売管理の別の表へ（売上帳簿には書かない）
+      if (!FW.sell && !FW.gift) { show('ubNoInv'); return; }
       ask({ action: 'other', label: who ? who + '　' + FW.what : FW.what, amount: fwAmount(), pay: FW.pay }, 'その他を追加しています', function () { show('ubNoInv'); });
     }
   });
@@ -16438,7 +16471,8 @@ var NO31_SETS_ = [
   { k: 'gift', nm: 'プレゼント', short: 'プレゼント', icon: '🎀', sub: 'フルボトル（40ml）・ミニボトル', size: 1, price: 0, u: '本', ask: '何本？' }];
 // ★2026-12-26 まるちゃん「プレゼントがあるときは…ミニボトルとフルボトル（40ml）をえらべれば（両方選択か）」（見本OK・全部OK）
 //   ＝プレゼントの中で、どちらをあげたかを選ぶ（両方も可）。ミニボトル（mini）は40mlの在庫・販売・🎁の本数に入れず、別に数える。
-//   ★二重管理：帳簿の文「ミニ2本」「ホホバNo.31ミニ🎁1本」は 販売管理\programs\販売管理から帳簿へ.py の want・帳簿から販売管理.py の MINI_RE と同じ。
+//   ★同日 まるちゃん「ミニボトルはズコに裏に票を作ってそこに記録すればいい。はんばいかんりやはっぴょうなしにはひょうじしない」
+//   ＝ミニボトルは hanbai.py の別の表（no31_mini）だけに残す。販売管理表・売上帳簿の文には出さない（入力の画面では選べる）。
 var NO31_GIFT_KINDS_ = [{ k: 'gift', nm: 'フルボトル', sm: '40ml', long: 'フルボトル（40ml）' }, { k: 'mini', nm: 'ミニボトル', sm: '', long: 'ミニボトル' }];
 // プレゼントの言い方（短く＝「🎁1本＋ミニ2本」／どちらも無ければ「🎁なし」）
 function no31GiftText_(g, mi) { var a = []; if (g) a.push('🎁' + g + '本'); if (mi) a.push('ミニ' + mi + '本'); return a.length ? a.join('＋') : '🎁なし'; }
@@ -17333,6 +17367,7 @@ function hanbaiScript_(C) {
       if (S.pick[k]) { any = true; if (k !== 'gift' && !S.cnt[k]) S.cnt[k] = 1; } else S.cnt[k] = 0;   // はじめは1・外した物は0
     }
     if (!S.pick.gift) { S.cnt.mini = 0; S.gk = {}; }   // プレゼントは次の画面でフルボトル・ミニボトルを選ぶ（はじめはどちらも選んでいない）
+    else if (S.editId) { S.gk = { gift: true }; if (!S.cnt.gift) S.cnt.gift = 1; }   // 修正の画面はフルボトルだけ
     if (!any) { popup('当てはまる物を1つ以上選択してください😊'); return; }
     openSetCnt();
   });
@@ -17346,10 +17381,11 @@ function hanbaiScript_(C) {
     for (var i = 0; i < NO31_SETS_.length; i++) {
       var d = NO31_SETS_[i]; if (!S.pick[d.k]) continue;
       if (d.k === 'gift') {   // ★2026-12-26 プレゼント＝フルボトル（40ml）・ミニボトルを選び、選んだ方だけ数を出す
-        h += '<div class="hbsc gf"><div class="lb">' + d.icon + ' ' + esc(d.nm) + '<small>どちらをあげましたか？（両方も可）</small></div>' + no31GiftBtns_(S.gk);
+        h += '<div class="hbsc gf"><div class="lb">' + d.icon + ' ' + esc(d.nm) + '<small>' + (S.editId ? 'フルボトル（40ml）' : 'どちらをあげましたか？（両方も可）') + '</small></div>' +
+          (S.editId ? '' : no31GiftBtns_(S.gk));   // 修正の画面はフルボトルだけ（ミニボトルは別の表）
         for (var j = 0; j < NO31_GIFT_KINDS_.length; j++) {
           var g = NO31_GIFT_KINDS_[j];
-          if (S.gk[g.k]) h += '<div class="n31sub">' + g.long + ' 何本？</div>' + cntRow(g.k);
+          if (S.gk[g.k] && !(S.editId && g.k === 'mini')) h += '<div class="n31sub">' + g.long + ' 何本？</div>' + cntRow(g.k);
         }
         h += '</div>';
         continue;
@@ -17476,7 +17512,7 @@ function hanbaiScript_(C) {
     if (S.editId) {
       sending = true; $('hbSend').disabled = true; $('hbSt').textContent = '修正しています…';
       ask({ kind: 'edit', product: P.id, rid: S.editId, qty: S.qty, gift: S.gift, amount: S.qty ? S.amount : 0, pay: S.pay, note: S.note, staff: who(),
-            place: S.country === 'JP' ? S.place : '', sets: useSet() ? S.sets : '', mini: useSet() ? S.mini : 0 },
+            place: S.country === 'JP' ? S.place : '', sets: useSet() ? S.sets : '' },
         '修正しています', function (err, d) {
           sending = false; $('hbSend').disabled = false; $('hbSt').textContent = '';
           if (err || !d || !d.ok) { popup('修正できませんでした：' + (err || (d && d.reason) || '不明')); return; }
@@ -17571,9 +17607,10 @@ function hanbaiScript_(C) {
     if (useSet()) {
       var sn = String(r[15] || '').split(','), box = +sn[0] || 0, b2 = +sn[1] || 0;
       if (!r[15]) { var so = setOf(r, LC); if (/^3本ｷﾞﾌﾄBOX×/.test(so)) box = r[3] / 3; else if (/^買2送1ｾｯﾄ×/.test(so)) b2 = r[3] / 3; }
-      S.cnt = { box: box, b2g1: b2, one: Math.max(0, r[3] - 3 * box - 3 * b2), gift: r[7] || 0, mini: r[16] || 0 };
+      S.cnt = { box: box, b2g1: b2, one: Math.max(0, r[3] - 3 * box - 3 * b2), gift: r[7] || 0, mini: 0 };
       for (var ki in S.cnt) if (ki !== 'mini') S.pick[ki] = S.cnt[ki] > 0;
-      S.mini = r[16] || 0; S.gk = { gift: S.cnt.gift > 0, mini: S.mini > 0 }; S.pick.gift = S.gk.gift || S.gk.mini;   // ★2026-12-26 ミニボトル（17番目）
+      // ★2026-12-26 ミニボトルは販売管理の記録に入っていない（別の表）ので、修正の画面ではフルボトルだけ選べる
+      S.mini = 0; S.gk = { gift: S.cnt.gift > 0 };
       S.sets = box + ',' + b2; S.mix = mixText();
     }
     S.orig = { date: S.date, qty: S.qty, gift: S.gift, mini: S.mini, amount: S.amount, pay: S.pay, note: S.note, seller: S.seller, place: S.place, mix: S.mix };
@@ -17650,13 +17687,13 @@ function hanbaiScript_(C) {
   $('hbEditSave').addEventListener('click', function () {
     if (sending) return;
     if (!editChanged()) { popup('まだ何も変更していません。修正したい所の「変更」を押してください😊'); return; }
-    if (S.qty === 0 && S.gift === 0 && !S.mini) { popup('販売もプレゼントも0です。記録を削除する時は、販売管理表の「削」を押してください😊'); return; }
+    if (S.qty === 0 && S.gift === 0) { popup('販売もプレゼントも0です。記録を削除する時は、販売管理表の「削」を押してください😊'); return; }
     if (S.qty > 0 && S.amount === '') { popup('販売金額を入力してください😊'); openAmt(); return; }
     if (S.qty > 0 && S.kind !== 'shopee' && !S.pay) { popup('支払方法を選択してください😊'); openPay(); return; }
     sending = true; $('hbEditSt').textContent = '修正しています…';
     var f = { kind: 'edit', product: P.id, rid: S.editId, date: S.date, qty: S.qty, gift: S.gift, amount: S.qty ? S.amount : 0,
           pay: S.pay, note: S.note, staff: who(), seller: S.seller, place: S.country === 'JP' ? S.place : '' };
-    if (useSet()) { f.sets = S.sets; f.mini = S.mini; }   // ★2026-12-26 No.31の台湾のお店はセットの数・ミニボトルも送る
+    if (useSet()) f.sets = S.sets;   // ★2026-12-26 No.31の台湾のお店はセットの数も送る
     if (custChanged()) { f.cust_change = 1; f.cust_kind = S.kind; f.fnum = S.fnum; f.name = S.name; f.sei = S.sei; f.mei = S.mei; f.yomi = S.yomi; }
     ask(f,
       '修正しています', function (err, d) {
@@ -17737,7 +17774,7 @@ function hanbaiScript_(C) {
       (LC === 'TW' && hm) ? '<div class="hbleft">' + hmTx + '</div>' : '';
     // ★2026-12-18 まるちゃん「販売8袋」＝合計の袋数に「販売」を付けて、プレゼントと区別する
     if (!SV) h += '<div class="hbtot"><span>' + tt.count + '件</span><span>販売' + tt.total_qty + U +
-      (tt.total_gift ? '（🎁' + tt.total_gift + U + '）' : '') + (tt.total_mini ? '（ミニ' + tt.total_mini + '本）' : '') + '</span><span>' + yen(tt.total_amount) + u + '</span></div>';
+      (tt.total_gift ? '（🎁' + tt.total_gift + U + '）' : '') + '</span><span>' + yen(tt.total_amount) + u + '</span></div>';
     var shown = [];
     for (var j0 = 0; j0 < (d.rows || []).length; j0++) {
       var sp = d.rows[j0][11] === 'shopee';
@@ -17776,7 +17813,7 @@ function hanbaiScript_(C) {
           (r[1] ? ' <small class="nm">' + esc(r[1]) + '</small>' : (r[11] === 'shopee' ? ' <small class="sp nm">蝦皮</small>' : (r[11] === 'outside' ? ' <small class="ot nm">当店客以外</small>' : ''))) + (markOf(r[6]) ? ' ' + markOf(r[6]) : '') +
           (r[8] > 1 ? ' <span class="rp nm">🔁' + r[8] + '回計' + r[9] + U + '</span>' : '') +
           (r[5] ? ' <span class="nt">📝' + esc(r[5]) + '</span>' : '') + '</td>' +
-          '<td class="r">' + r[3] + (r[7] ? '<span class="gf">🎁' + r[7] + '</span>' : '') + (r[16] ? '<span class="gf">ミニ' + r[16] + '</span>' : '') +
+          '<td class="r">' + r[3] + (r[7] ? '<span class="gf">🎁' + r[7] + '</span>' : '') + 
           (setOf(r, LC) ? '<div class="bx">' + esc(setOf(r, LC)).replace(/＋/g, '</div><div class="bx">＋') + '</div>' : '') + '</td><td class="r">' + yen(r[4]) +
           // ★2026-10-20 まるちゃん「支払方法を表に出す」＝金額の下に小さく（1件1行のまま）
           (r[10] ? '<div class="py">' + esc(r[10]) + '</div>' : '') + '</td>' +
@@ -17811,7 +17848,7 @@ function hanbaiScript_(C) {
     var dp = String(r[0]).split('-'), u = LC === 'JP' ? '円' : '元';
     popup((+dp[1]) + '/' + (+dp[2]) + '　' + (r[2] || '') + (r[1] ? '（' + r[1] + '）' : (r[11] === 'shopee' ? '（蝦皮）' : (r[11] === 'outside' ? '（当店客以外）' : ''))) +
       (r[8] > 1 ? '\n🔁' + r[8] + '回 計' + r[9] + U : '') +
-      '\n' + r[3] + U + (setOf(r, LC) ? '（' + setOf(r, LC) + '）' : '') + (r[7] ? '（🎁' + r[7] + U + '）' : '') + (r[16] ? '（ミニ' + r[16] + '本）' : '') + '　' + yen(r[4]) + u + (r[10] ? '（' + r[10] + '）' : '') +
+      '\n' + r[3] + U + (setOf(r, LC) ? '（' + setOf(r, LC) + '）' : '') + (r[7] ? '（🎁' + r[7] + U + '）' : '') + '　' + yen(r[4]) + u + (r[10] ? '（' + r[10] + '）' : '') +
       '\n担当：' + (r[6] || '－') + (r[5] ? '\n備考：' + r[5] : ''));
   });
   var lsg = $('hbListSeg').querySelectorAll('button');
