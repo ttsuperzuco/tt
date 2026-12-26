@@ -15079,7 +15079,7 @@ function renderUriageBookPage_(base, staff, dev) {
         '<div class="ubcnt" id="ubFw" style="display:none"><div class="ubcntbox">' +
           '<div class="ubcntttl" id="ubFwTtl"></div>' +
           // ★2026-12-26 ホホバNo.31は、先に中身を選ぶ（複数選択可）→ 選んだ物の数（ubFwSetRows）
-          '<div id="ubFwPick"><div class="ubpknote">当てはまる物を全部選択してください😊（複数選択可）</div><div id="ubFwPickBtns"></div>' +
+          '<div id="ubFwPick"><div class="ubpknote">当てはまる物を全部選択してください😊<br>（複数選択可）</div><div id="ubFwPickBtns"></div>' +
             '<button type="button" class="ubcntok" data-k="ok">次へ</button></div>' +
           '<div id="ubFwCnt"><div id="ubFwSetRows"></div><div id="ubFwCntFix">' +
             '<div class="ubcntlb sl" id="ubCntLbS"></div><div class="ubcntrow"><button type="button" data-f="sell" data-d="-1">−</button><b class="sl" id="ubCntSell"></b><button type="button" data-f="sell" data-d="1">＋</button></div>' +
