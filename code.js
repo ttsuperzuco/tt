@@ -16988,7 +16988,7 @@ function renderHoneyPage_(base, staff, dev) {
 // ========== 販売管理（2026-10-17 まるちゃん依頼） ==========
 // ホームの「販売管理」→【台湾販売入力】【日本販売入力】【販売管理表】。
 //  日本：日付 →【新規お客様】氏・名を入れる／【🔁お客様】苗字の最初のひらがな→前に買った方から選ぶ
-//        → 販売本数（0〜10のボタン・10本以上は数字で）→ 販売金額（円）→ 備考（空欄でも可）→ 確認 → 登録
+//        → 販売本数（0〜10のボタン・10本以上は数字で）→ 販売金額（円）→ 備考（書かなくても可）→ 確認 → 登録
 //  台湾：日付 →【本日予約のお客様】／【お客様番号検索】→ 販売本数 → 販売金額（元）→ 備考 → 確認 → 登録
 //  販売管理表：日本・台湾ごとに、月ごとの一覧と合計。
 // 記録・候補・お名前・一覧は全部 受付係(op=hanbai) → 事務所PC 販売管理\programs\hanbai.py（共有DB hanbai_sales）。
@@ -17065,6 +17065,7 @@ var HANBAICSS_ =
   '.hbnone2{display:block;font-size:15px;font-weight:700;color:#475569;margin-top:2px;word-break:keep-all;}' +
   '.hbbig .hbsub{display:block;font-size:15px;font-weight:700;color:#475569;margin-top:4px;word-break:keep-all;}' +
   '.hbhint{color:#eaf6fb;font-weight:800;font-size:17px;line-height:1.5;margin:6px 4px 10px;}' +
+  '.hbhint .hbnoteex{display:block;font-size:15px;font-weight:700;color:#fde68a;margin-top:4px;}' +
   '.hbsum{background:rgba(255,255,255,.16);color:#fff;border-radius:12px;padding:8px 12px;margin:2px 0 12px;font-weight:800;font-size:16px;line-height:1.5;}' +
   '.hbsum:empty{display:none;}' +
   '.hbpay .hbbig{justify-content:center;font-size:28px;padding:26px 18px;}' +
@@ -18594,7 +18595,10 @@ function renderHanbaiPage_(base, staff, dev, product) {
         '<button type="button" class="exgo" id="hbAmtGo">これでOK → 次へ</button>' +
       '</div>' +
       '<div id="hbNote" style="display:none">' + inBack + head('📝', '備考入力') + sum +
-        '<div class="hbhint">空欄でも可</div>' +
+        // ★2026-12-26 まるちゃん「空欄かじゃなくて　お客様の感想などを書いてください　にこにこまーくにして
+        //   例　このお茶美味しい！！」日本にお土産で持って帰りたい！」　「ホホバ大好き！！」　をみせる」（書かなくても登録はできる＝今まで通り）
+        '<div class="hbhint">お客様の感想などを書いてください😊' +
+          '<small class="hbnoteex">例：「このお茶美味しい！！」「日本にお土産で持って帰りたい！」「ホホバ大好き！！」</small></div>' +
         '<textarea class="hbin" id="hbNoteIn" maxlength="200"></textarea>' +
         '<button type="button" class="exgo" id="hbNoteGo">次へ</button>' +
       '</div>' +

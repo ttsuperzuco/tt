@@ -7,6 +7,7 @@ var HANBAICSS_ =
   '.hbnone2{display:block;font-size:15px;font-weight:700;color:#475569;margin-top:2px;word-break:keep-all;}' +
   '.hbbig .hbsub{display:block;font-size:15px;font-weight:700;color:#475569;margin-top:4px;word-break:keep-all;}' +
   '.hbhint{color:#eaf6fb;font-weight:800;font-size:17px;line-height:1.5;margin:6px 4px 10px;}' +
+  '.hbhint .hbnoteex{display:block;font-size:15px;font-weight:700;color:#fde68a;margin-top:4px;}' +
   '.hbsum{background:rgba(255,255,255,.16);color:#fff;border-radius:12px;padding:8px 12px;margin:2px 0 12px;font-weight:800;font-size:16px;line-height:1.5;}' +
   '.hbsum:empty{display:none;}' +
   '.hbpay .hbbig{justify-content:center;font-size:28px;padding:26px 18px;}' +
