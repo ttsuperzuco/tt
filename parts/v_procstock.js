@@ -241,10 +241,9 @@ function procStockScript_(C) {
     if (sending) return;
     sending = true; polls = 0; doneAt = stamp(new Date());
     $('psSend').disabled = true; $('psSt').textContent = '登録しています…';
-    var tl = 0; for (var k in counts) tl += counts[k];
     szOvShow_(szBusyHtml_(
       !isMove() ? 'お店の在庫数を登録しています'
-        : (toShop ? '🍅宅からお店へ ' + tl + '個 の移動を登録しています' : '🍅宅の在庫から ' + tl + '個 減らしています'),
+        : (toShop ? '🍅宅からお店への移動を登録しています' : '🍅宅の在庫を減らしています'),
       !isMove() ? '入力した在庫数を記録しています。終わったら自動で切り替わりますので、少しお待ちください😊'
         : (toShop ? 'お店の在庫に足して、🍅宅の在庫から減らしています。終わったら自動で切り替わりますので、少しお待ちください😊'
                   : 'お店の在庫はそのままで、🍅宅の在庫だけ減らしています。終わったら自動で切り替わりますので、少しお待ちください😊')),
