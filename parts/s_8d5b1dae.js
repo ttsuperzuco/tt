@@ -33,7 +33,7 @@ var PROCSTOCKCSS_ =
   '.pstbl.h6 td{padding:8px 2px;}' +
   '.pstbl.h6 td.n{font-size:12px;padding-left:6px;}' +
   '.pstbl.h6{background:transparent;box-shadow:none;}' +
-  '.pstbl.h6 td:not(.o):not(.hm):not(.gap):not(.hq){background:#fff;}' +
+  '.pstbl.h6 td:not(.o):not(.hm):not(.gap):not(.hq):not(.s){background:#fff;}' +
   '.pstbl.h6 th{white-space:nowrap;font-size:10px;padding:6px 1px;}' +
   '.pstbl.h6 td.n{white-space:nowrap;font-size:11px;padding-left:5px;}' +
   '.pstbl.h6 .gap{width:8px;min-width:8px;padding:0;background:transparent;border:0;}' +
@@ -50,6 +50,8 @@ var PROCSTOCKCSS_ =
   '.pstbl td.hq{background:transparent;color:#cfe3ec;font-size:15px;font-weight:900;border-top:1px solid rgba(255,255,255,.25);}' +
   '.pstbl td.hq.y{background:#dc2626;color:#fff;font-size:15px;}' +
   '.pstbl td.hq .hqn{display:block;font-size:19px;line-height:1.1;margin-top:2px;white-space:nowrap;}' +
+  '.pstbl th.s,.pstbl.h6 th.s{background:#facc15;color:#0f172a;font-weight:900;}' +
+  '.pstbl td.s,.pstbl.h6 td.s{background:#fef08a;color:#0f172a;font-size:22px;font-weight:900;}' +
   '.pstitle{color:#fff;font-weight:900;font-size:26px;line-height:1.3;margin:18px 4px 4px;text-align:center;}' +
   '.psnone{color:#fde047;font-weight:900;font-size:28px;line-height:1.4;text-align:center;margin:14px 0 6px;text-shadow:0 2px 6px rgba(0,0,0,.35);}' +
   '.pstnote{color:#eaf6fb;font-weight:700;font-size:14px;line-height:1.5;margin:4px 4px 10px;}' +

@@ -12502,7 +12502,7 @@ var PROCSTOCKCSS_ =
   '.pstbl.h6 td.n{font-size:12px;padding-left:6px;}' +
   /* ★同日 まるちゃん「ここの左は青い背景でスペースあけて 別の数だから」＝🍅宅の列の左に、背景の青が見える隙間 */
   '.pstbl.h6{background:transparent;box-shadow:none;}' +
-  '.pstbl.h6 td:not(.o):not(.hm):not(.gap):not(.hq){background:#fff;}' +
+  '.pstbl.h6 td:not(.o):not(.hm):not(.gap):not(.hq):not(.s){background:#fff;}' +
   /* 列が増えても言葉の途中で折り返さない（見出しは<br>の所だけで改行・品物名は1行） */
   '.pstbl.h6 th{white-space:nowrap;font-size:10px;padding:6px 1px;}' +
   '.pstbl.h6 td.n{white-space:nowrap;font-size:11px;padding-left:5px;}' +
@@ -12522,6 +12522,9 @@ var PROCSTOCKCSS_ =
   '.pstbl td.hq{background:transparent;color:#cfe3ec;font-size:15px;font-weight:900;border-top:1px solid rgba(255,255,255,.25);}' +
   '.pstbl td.hq.y{background:#dc2626;color:#fff;font-size:15px;}' +
   '.pstbl td.hq .hqn{display:block;font-size:19px;line-height:1.1;margin-top:2px;white-space:nowrap;}' +
+  // ★2026-12-26 まるちゃん「お店の在庫数の字はほかより目立たせて・黄色背景に（お店在庫は目立たせたい）」
+  '.pstbl th.s,.pstbl.h6 th.s{background:#facc15;color:#0f172a;font-weight:900;}' +
+  '.pstbl td.s,.pstbl.h6 td.s{background:#fef08a;color:#0f172a;font-size:22px;font-weight:900;}' +
   '.pstitle{color:#fff;font-weight:900;font-size:26px;line-height:1.3;margin:18px 4px 4px;text-align:center;}' +
   '.psnone{color:#fde047;font-weight:900;font-size:28px;line-height:1.4;text-align:center;margin:14px 0 6px;text-shadow:0 2px 6px rgba(0,0,0,.35);}' +
   '.pstnote{color:#eaf6fb;font-weight:700;font-size:14px;line-height:1.5;margin:4px 4px 10px;}' +
@@ -12716,11 +12719,12 @@ function procStockScript_(C) {
     var home = false;
     for (var q = 0; q < t.rows.length; q++) if (t.rows[q].length > 5) home = true;
     var h = '<div class="pstitle">' + (md.length === 2 ? (+md[0]) + '月' + (+md[1]) + '日<br>' : '') + 'プロセル在庫の補充必要数</div>' +
-      '<div class="pstbl' + (home ? ' h6' : '') + '"><table><thead><tr><th>品物</th><th>今の<br>お店在庫' + (t.est ? '<br>(推定)' : '') + '</th><th>1か月の<br>予約分</th><th>予備分</th><th class="o">必要<br>補充数</th>' +
+      '<div class="pstbl' + (home ? ' h6' : '') + '"><table><thead><tr><th>品物</th><th class="s">今の<br>お店在庫' + (t.est ? '<br>(推定)' : '') + '</th><th>1か月の<br>予約分</th><th>予備分</th><th class="o">必要<br>補充数</th>' +
       (home ? '<th class="gap"></th><th class="hm">🍅宅<br>在庫数</th><th class="hq">本社に<br>注文<br>必要？</th>' : '') + '</tr></thead><tbody>';
     for (var i = 0; i < t.rows.length; i++) {
       var x = t.rows[i];
-      h += '<tr><td class="n">' + esc(x[0]) + '</td><td>' + esc(x[1]) + '</td><td>' + esc(x[2]) + '</td><td>' + esc(x[3]) + '</td>' +
+      // ★2026-12-26 まるちゃん「お店の在庫数の字はほかより目立たせて・黄色背景に」＝今のお店在庫の列（.s）
+      h += '<tr><td class="n">' + esc(x[0]) + '</td><td class="s">' + esc(x[1]) + '</td><td>' + esc(x[2]) + '</td><td>' + esc(x[3]) + '</td>' +
         '<td class="o' + (x[4] ? '' : ' z') + '">' + esc(x[4]) + '</td>' +
         (home ? '<td class="gap"></td><td class="hm">' + esc(x[5] === undefined ? '' : x[5]) + '</td>' +
           // ★2026-12-26 まるちゃん依頼「本社に注文必要？ 必要なら目立つように・それ以外は×」（判断は自宅PCの procell_forecast.order_mark・ここは描くだけ）
