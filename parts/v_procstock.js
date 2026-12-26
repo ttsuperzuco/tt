@@ -127,7 +127,8 @@ function procStockScript_(C) {
       h += '<tr><td class="n">' + esc(x[0]) + '</td><td>' + esc(x[1]) + '</td><td>' + esc(x[2]) + '</td><td>' + esc(x[3]) + '</td>' +
         '<td class="o' + (x[4] ? '' : ' z') + '">' + esc(x[4]) + '</td>' +
         (home ? '<td class="gap"></td><td class="hm">' + esc(x[5] === undefined ? '' : x[5]) + '</td>' +
-          '<td class="hq' + (x[6] === '必要' ? ' y' : '') + '">' + esc(x[6] === undefined ? '' : x[6]) + '</td>' : '') + '</tr>';
+          '<td class="hq' + (x[6] === '必要' ? ' y' : '') + '">' + esc(x[6] === undefined ? '' : x[6]) +
+          (x[6] === '必要' && x[7] !== undefined && x[7] !== '' ? '<span class="hqn">' + esc(x[7]) + '個</span>' : '') + '</td>' : '') + '</tr>';
     }
     h += '</tbody></table></div>';
     var any = false;

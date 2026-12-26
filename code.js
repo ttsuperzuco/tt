@@ -12508,6 +12508,7 @@ var PROCSTOCKCSS_ =
   '.pstbl th.hq{background:#7a5c2e;line-height:1.15;}' +
   '.pstbl td.hq{background:transparent;color:#cfe3ec;font-size:15px;font-weight:900;border-top:1px solid rgba(255,255,255,.25);}' +
   '.pstbl td.hq.y{background:#dc2626;color:#fff;font-size:15px;}' +
+  '.pstbl td.hq .hqn{display:block;font-size:19px;line-height:1.1;margin-top:2px;white-space:nowrap;}' +
   '.pstitle{color:#fff;font-weight:900;font-size:26px;line-height:1.3;margin:18px 4px 4px;text-align:center;}' +
   '.psnone{color:#fde047;font-weight:900;font-size:28px;line-height:1.4;text-align:center;margin:14px 0 6px;text-shadow:0 2px 6px rgba(0,0,0,.35);}' +
   '.pstnote{color:#eaf6fb;font-weight:700;font-size:14px;line-height:1.5;margin:4px 4px 10px;}' +
@@ -12654,7 +12655,9 @@ function procStockScript_(C) {
         '<td class="o' + (x[4] ? '' : ' z') + '">' + esc(x[4]) + '</td>' +
         (home ? '<td class="gap"></td><td class="hm">' + esc(x[5] === undefined ? '' : x[5]) + '</td>' +
           // ★2026-12-26 まるちゃん依頼「本社に注文必要？ 必要なら目立つように・それ以外は×」（判断は自宅PCの procell_forecast.order_mark・ここは描くだけ）
-          '<td class="hq' + (x[6] === '必要' ? ' y' : '') + '">' + esc(x[6] === undefined ? '' : x[6]) + '</td>' : '') + '</tr>';
+          '<td class="hq' + (x[6] === '必要' ? ' y' : '') + '">' + esc(x[6] === undefined ? '' : x[6]) +
+          // ★同日 まるちゃん🎤「必要なときは必要の注文数も入れたい」＝その下に本社に注文する数（自宅PCが出した8つ目）
+          (x[6] === '必要' && x[7] !== undefined && x[7] !== '' ? '<span class="hqn">' + esc(x[7]) + '個</span>' : '') + '</td>' : '') + '</tr>';
     }
     h += '</tbody></table></div>';
     // ★2026-10-02 まるちゃん指定：補充が1つも要らない時は、表の下に大きく目立つ色で知らせる。
