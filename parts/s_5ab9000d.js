@@ -1262,7 +1262,7 @@ function renderHanbaiPage_(base, staff, dev, product) {
       '<div id="hbNote" style="display:none">' + inBack + head('📝', '備考入力') + sum +
         '<div class="hbhint">感想やその他備考を書いてください😊' +
           '<small class="hbnoteex">例：<span>「このお茶さっぱりしていてすごく美味しい！！」</span><span>「日本にお土産で持って帰りたい！」</span>' +
-          '<span>「ホホバを使ってからホホバを手放せません！」</span></small></div>' +
+          '<span>「ホホバを使ってからホホバを手放せません！」</span><span>「お茶の味がもっと濃いほうがいいと思う」</span></small></div>' +
         '<textarea class="hbin" id="hbNoteIn" maxlength="200" placeholder="空欄可"></textarea>' +
         '<button type="button" class="exgo" id="hbNoteGo">次へ</button>' +
       '</div>' +

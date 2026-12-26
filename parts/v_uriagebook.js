@@ -2219,7 +2219,7 @@ function renderUriageBookPage_(base, staff, dev) {
             '<button type="button" class="ubcntok" data-k="ok">この内容でOK</button></div>' +
           '<div id="ubFwNote"><div class="ubfwnote">感想やその他備考を書いてください😊' +
             '<span class="ubfwex">例：</span><span class="ubfwex">「このお茶さっぱりしていてすごく美味しい！！」</span>' +
-            '<span class="ubfwex">「日本にお土産で持って帰りたい！」</span><span class="ubfwex">「ホホバを使ってからホホバを手放せません！」</span></div>' +
+            '<span class="ubfwex">「日本にお土産で持って帰りたい！」</span><span class="ubfwex">「ホホバを使ってからホホバを手放せません！」</span><span class="ubfwex">「お茶の味がもっと濃いほうがいいと思う」</span></div>' +
             '<textarea id="ubFwNoteIn" class="ubfwin ubfwta" maxlength="200" placeholder="空欄可"></textarea>' +
             '<button type="button" class="ubcntok" data-k="ok">次へ</button></div>' +
           '<div id="ubFwAmt"><div class="ubfwnote" id="ubFwAmtNote"></div><div class="ubfwsign" id="ubFwSign"><button type="button" data-sg="">＋ 売上</button><button type="button" data-sg="-">− 経費など</button></div>' +
