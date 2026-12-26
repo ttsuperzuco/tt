@@ -1021,7 +1021,7 @@ function uriageBookScript_(C) {
     if (q[0] === '返金' && REFSEL) { fwStep('ref'); return; }
     fwStep(fwJojoba() ? 'pick' : q[2] ? 'cnt' : 'txt');
   }
-  var REFSEL = (window.__SZ_ROLE_ || '') === '開発', REFREQ = 0;
+  var REFSEL = true, REFREQ = 0;   
   function refMd(d) { var m = String(d || '').match(/^\d{4}-(\d{2})-(\d{2})/); return m ? (+m[1]) + '/' + (+m[2]) : ''; }
   function refItem(c) {   
     return refMd(c.date) + ' ' + (c.item || '') + (c.kind === 'inv' ? '（發票' + c.no3 + '）' : '（發票なし）');

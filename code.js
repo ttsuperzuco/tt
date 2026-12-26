@@ -14403,11 +14403,11 @@ function uriageBookScript_(C) {
     FW.ref = null; FW.cands = null; FW.refTxt = '';
     $('ubFw').style.display = 'flex';
     // ★2026-12-26 まるちゃん「客番号をいれたら、どれに対応する返金かえらばせたらどう？」「全部推奨」「見本ok」
-    //   ＝返金は、その方の過去90日の購入（發票あり・なし）から選ぶ。新しい流れは開発だけに見せる（ルール16）。
+    //   ＝返金は、その方の過去90日の購入（發票あり・なし）から選ぶ（同日 まるちゃん「②」＝スタッフにも出す）。
     if (q[0] === '返金' && REFSEL) { fwStep('ref'); return; }
     fwStep(fwJojoba() ? 'pick' : q[2] ? 'cnt' : 'txt');
   }
-  var REFSEL = (window.__SZ_ROLE_ || '') === '開発', REFREQ = 0;
+  var REFSEL = true, REFREQ = 0;   // ★2026-12-26 まるちゃん「②」＝スタッフにも出す（最初は開発だけだった）
   function refMd(d) { var m = String(d || '').match(/^\d{4}-(\d{2})-(\d{2})/); return m ? (+m[1]) + '/' + (+m[2]) : ''; }
   function refItem(c) {   // 「12/1 VIO次回分（發票881）」「11/20 グミ茶 1袋（發票なし）」
     return refMd(c.date) + ' ' + (c.item || '') + (c.kind === 'inv' ? '（發票' + c.no3 + '）' : '（發票なし）');
@@ -17536,7 +17536,7 @@ function hanbaiScript_(C) {
         HPLAN[x[1]] = x[8] || '';
         h += '<div class="hbhold"><div class="t">' + esc(x[1]) + ' ' + esc(x[2]) + '<br><b>残り' + x[4] + U + '</b>' +
           (x[4] !== x[3] ? ' <small style="display:inline">（' + x[3] + U + 'のうち）</small>' : '') +
-          '<span class="pl' + (x[8] ? '' : ' no') + '">🗓 受け取り予定：' + esc(x[8] || '未定') + '</span>' +
+          '<span class="pl' + (x[8] ? '' : ' no') + '">🎁 受け取り予定：' + esc(x[8] || '未定') + '</span>' +
           '<span class="pl">📅 次回のご予約：' + esc(x[7] ? holdDay(x[7]) : 'なし') + '</span>' +
           '<small>' + esc(String(x[5]).slice(5).replace('-', '/')) + ' 登録' + (x[6] ? '　📝' + esc(x[6]) : '') + '</small></div>' +
           '<div class="bt"><button type="button" class="pn" data-p="' + esc(x[1]) + '" data-n="' + esc(x[2]) + '">予定</button>' +
@@ -17558,7 +17558,7 @@ function hanbaiScript_(C) {
       var pf = pb.getAttribute('data-p'), pn = pb.getAttribute('data-n');
       var mk = szPopup_('<div>' + esc(pf + ' ' + pn) + '<br>受け取り予定を入力してください😊</div>' +
         '<input type="text" class="hbplanin" maxlength="80" placeholder="例：1/9のご来店時・1/6以降に郵送">',
-        { isHtml: true, icon: '🗓', cancel: true, yesLabel: '保存する', onYes: function () {
+        { isHtml: true, icon: '🎁', cancel: true, yesLabel: '保存する', onYes: function () {
           var v = String(inp.value || '').trim();
           if (v === (HPLAN[pf] || '')) return;
           ask({ kind: 'hold_plan', product: P.id, fnum: pf, plan: v, staff: who() }, '保存しています', function (err, d) {

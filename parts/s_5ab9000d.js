@@ -293,7 +293,7 @@ function hanbaiScript_(C) {
         HPLAN[x[1]] = x[8] || '';
         h += '<div class="hbhold"><div class="t">' + esc(x[1]) + ' ' + esc(x[2]) + '<br><b>残り' + x[4] + U + '</b>' +
           (x[4] !== x[3] ? ' <small style="display:inline">（' + x[3] + U + 'のうち）</small>' : '') +
-          '<span class="pl' + (x[8] ? '' : ' no') + '">🗓 受け取り予定：' + esc(x[8] || '未定') + '</span>' +
+          '<span class="pl' + (x[8] ? '' : ' no') + '">🎁 受け取り予定：' + esc(x[8] || '未定') + '</span>' +
           '<span class="pl">📅 次回のご予約：' + esc(x[7] ? holdDay(x[7]) : 'なし') + '</span>' +
           '<small>' + esc(String(x[5]).slice(5).replace('-', '/')) + ' 登録' + (x[6] ? '　📝' + esc(x[6]) : '') + '</small></div>' +
           '<div class="bt"><button type="button" class="pn" data-p="' + esc(x[1]) + '" data-n="' + esc(x[2]) + '">予定</button>' +
@@ -315,7 +315,7 @@ function hanbaiScript_(C) {
       var pf = pb.getAttribute('data-p'), pn = pb.getAttribute('data-n');
       var mk = szPopup_('<div>' + esc(pf + ' ' + pn) + '<br>受け取り予定を入力してください😊</div>' +
         '<input type="text" class="hbplanin" maxlength="80" placeholder="例：1/9のご来店時・1/6以降に郵送">',
-        { isHtml: true, icon: '🗓', cancel: true, yesLabel: '保存する', onYes: function () {
+        { isHtml: true, icon: '🎁', cancel: true, yesLabel: '保存する', onYes: function () {
           var v = String(inp.value || '').trim();
           if (v === (HPLAN[pf] || '')) return;
           ask({ kind: 'hold_plan', product: P.id, fnum: pf, plan: v, staff: who() }, '保存しています', function (err, d) {
