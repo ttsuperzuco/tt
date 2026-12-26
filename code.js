@@ -17066,6 +17066,8 @@ var HANBAICSS_ =
   '.hbbig .hbsub{display:block;font-size:15px;font-weight:700;color:#475569;margin-top:4px;word-break:keep-all;}' +
   '.hbhint{color:#eaf6fb;font-weight:800;font-size:17px;line-height:1.5;margin:6px 4px 10px;}' +
   '.hbhint .hbnoteex{display:block;font-size:15px;font-weight:700;color:#fde68a;margin-top:4px;}' +
+  // ★同日 まるちゃん「つながってると、例がみえにくいよ。　一つ一行」
+  '.hbhint .hbnoteex span{display:block;}' +
   '.hbsum{background:rgba(255,255,255,.16);color:#fff;border-radius:12px;padding:8px 12px;margin:2px 0 12px;font-weight:800;font-size:16px;line-height:1.5;}' +
   '.hbsum:empty{display:none;}' +
   '.hbpay .hbbig{justify-content:center;font-size:28px;padding:26px 18px;}' +
@@ -18599,7 +18601,8 @@ function renderHanbaiPage_(base, staff, dev, product) {
         //   例　このお茶美味しい！！」日本にお土産で持って帰りたい！」　「ホホバ大好き！！」　をみせる」（書かなくても登録はできる＝今まで通り）
         //   ★同日 まるちゃん「「このお茶さっぱりしていてすごく美味しい！！」「ホホバを使ってからホホバを手放せません！」」＝1つ目と3つ目の例を差し替え
         '<div class="hbhint">お客様の感想などを書いてください😊' +
-          '<small class="hbnoteex">例：「このお茶さっぱりしていてすごく美味しい！！」「日本にお土産で持って帰りたい！」「ホホバを使ってからホホバを手放せません！」</small></div>' +
+          '<small class="hbnoteex">例：<span>「このお茶さっぱりしていてすごく美味しい！！」</span><span>「日本にお土産で持って帰りたい！」</span>' +
+          '<span>「ホホバを使ってからホホバを手放せません！」</span></small></div>' +
         '<textarea class="hbin" id="hbNoteIn" maxlength="200"></textarea>' +
         '<button type="button" class="exgo" id="hbNoteGo">次へ</button>' +
       '</div>' +
