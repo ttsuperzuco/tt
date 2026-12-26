@@ -1261,7 +1261,7 @@ function renderHanbaiPage_(base, staff, dev, product) {
       '</div>' +
       '<div id="hbNote" style="display:none">' + inBack + head('📝', '備考入力') + sum +
         '<div class="hbhint">お客様の感想などを書いてください😊' +
-          '<small class="hbnoteex">例：「このお茶美味しい！！」「日本にお土産で持って帰りたい！」「ホホバ大好き！！」</small></div>' +
+          '<small class="hbnoteex">例：「このお茶さっぱりしていてすごく美味しい！！」「日本にお土産で持って帰りたい！」「ホホバを使ってからホホバを手放せません！」</small></div>' +
         '<textarea class="hbin" id="hbNoteIn" maxlength="200"></textarea>' +
         '<button type="button" class="exgo" id="hbNoteGo">次へ</button>' +
       '</div>' +

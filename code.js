@@ -18597,8 +18597,9 @@ function renderHanbaiPage_(base, staff, dev, product) {
       '<div id="hbNote" style="display:none">' + inBack + head('📝', '備考入力') + sum +
         // ★2026-12-26 まるちゃん「空欄かじゃなくて　お客様の感想などを書いてください　にこにこまーくにして
         //   例　このお茶美味しい！！」日本にお土産で持って帰りたい！」　「ホホバ大好き！！」　をみせる」（書かなくても登録はできる＝今まで通り）
+        //   ★同日 まるちゃん「「このお茶さっぱりしていてすごく美味しい！！」「ホホバを使ってからホホバを手放せません！」」＝1つ目と3つ目の例を差し替え
         '<div class="hbhint">お客様の感想などを書いてください😊' +
-          '<small class="hbnoteex">例：「このお茶美味しい！！」「日本にお土産で持って帰りたい！」「ホホバ大好き！！」</small></div>' +
+          '<small class="hbnoteex">例：「このお茶さっぱりしていてすごく美味しい！！」「日本にお土産で持って帰りたい！」「ホホバを使ってからホホバを手放せません！」</small></div>' +
         '<textarea class="hbin" id="hbNoteIn" maxlength="200"></textarea>' +
         '<button type="button" class="exgo" id="hbNoteGo">次へ</button>' +
       '</div>' +
