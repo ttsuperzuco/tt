@@ -117,7 +117,7 @@ function procStockScript_(C) {
     var s = document.createElement('script'); s.src = C.exec + '?' + q + '&cb=' + Date.now();
     s.onerror = function () { cb({ ok: false, error: '通信エラーです' }); }; document.body.appendChild(s);
   }
-  function fail(msg) { sending = false; $('psSend').disabled = false; $('psSt').textContent = ''; popup(msg); }
+  function fail(msg) { sending = false; szOvHide_(); $('psSend').disabled = false; $('psSt').textContent = ''; popup(msg); }
   var polls = 0, doneAt = '';
   function poll(id) {
     polls++;
@@ -127,6 +127,7 @@ function procStockScript_(C) {
       if (r.status === 'pending' || r.status === 'running' || r.status === 'queued' || r.status === '') { setTimeout(function () { poll(id); }, 1000); return; }
       if (r.status !== 'done') { fail('登録できませんでした：' + (r.result || r.status)); return; }
       sending = false;
+      szOvHide_();
       if (isMove()) {
         $('psDoneMsg').innerHTML = '在庫移動を登録しました<small>' +
           (toShop ? 'お店の在庫に足し、🍅宅の在庫から減らしました' : 'お店の在庫はそのままで、🍅宅の在庫だけ減らしました') + '</small><small>' + esc(doneAt.slice(0, 16).replace(/-/g, '/')) + '　' + esc(staffLabel) + '</small>';
@@ -240,6 +241,14 @@ function procStockScript_(C) {
     if (sending) return;
     sending = true; polls = 0; doneAt = stamp(new Date());
     $('psSend').disabled = true; $('psSt').textContent = '登録しています…';
+    var tl = 0; for (var k in counts) tl += counts[k];
+    szOvShow_(szBusyHtml_(
+      !isMove() ? 'お店の在庫数を登録しています'
+        : (toShop ? '🍅宅からお店へ ' + tl + '個 の移動を登録しています' : '🍅宅の在庫から ' + tl + '個 減らしています'),
+      !isMove() ? '入力した在庫数を記録しています。終わったら自動で切り替わりますので、少しお待ちください😊'
+        : (toShop ? 'お店の在庫に足して、🍅宅の在庫から減らしています。終わったら自動で切り替わりますので、少しお待ちください😊'
+                  : 'お店の在庫はそのままで、🍅宅の在庫だけ減らしています。終わったら自動で切り替わりますので、少しお待ちください😊')),
+      '#2C7A99');
     jsonp({ action: 'submit', key: C.key, op: 'procell_stock_save',
             who: window.__SZ_WHO_ || '', role: window.__SZ_ROLE_ || '', device: window.__SZ_DEVICE_ || '',
             fields: JSON.stringify({ staff: staffLabel, at: doneAt, counts: counts, kind: isMove() ? 'move' : '', to_shop: isMove() ? toShop : true }) },
