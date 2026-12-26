@@ -683,7 +683,7 @@ function hanbaiScript_(C) {
   var ADIG = '';
   function openAmt() {
     ADIG = (S.amount === '' ? '' : String(S.amount));
-    $('hbAmtHead').textContent = '販売金額（' + unit() + '）';
+    $('hbAmtHead').textContent = '合計販売金額';
     aDraw(); show('hbAmt');
   }
   function aDraw() { $('hbAmtBox').innerHTML = ADIG ? esc(yen(ADIG)) + '<span class="u">' + unit() + '</span>' : '<span class="ph">金額を入力してください😊</span>'; }

@@ -17291,7 +17291,8 @@ function hanbaiScript_(C) {
   var ADIG = '';
   function openAmt() {
     ADIG = (S.amount === '' ? '' : String(S.amount));
-    $('hbAmtHead').textContent = '販売金額（' + unit() + '）';
+    // ★2026-12-26 まるちゃん（金額の画面の写真に「合計販売金額」）＝見出しを「合計販売金額」に
+    $('hbAmtHead').textContent = '合計販売金額';
     aDraw(); show('hbAmt');
   }
   function aDraw() { $('hbAmtBox').innerHTML = ADIG ? esc(yen(ADIG)) + '<span class="u">' + unit() + '</span>' : '<span class="ph">金額を入力してください😊</span>'; }
