@@ -37,7 +37,9 @@ function procStockScript_(C) {
     cur = i; fromList = !!back; digits = (vals[i] !== undefined) ? String(vals[i]) : '';
     $('psStep').textContent = (i + 1) + ' / ' + ITEMS.length;
     $('psName').textContent = ITEMS[i];
-    $('psSub').textContent = isMove() ? '家からお店へ移した数（移していない品物は 0）' : '';
+    var hm = isMove() ? homeOf(ITEMS[i]) : null;
+    $('psSub').innerHTML = isMove() ? '<span class="nw">家からお店へ移した数</span><wbr><span class="nw">（移していない品物は 0）</span>' +
+      (hm !== null ? '<br><span class="nw">🍅宅の在庫：' + hm + '個</span>' : '') : '';
     $('psSub').style.display = isMove() ? '' : 'none';
     var hn = document.querySelector('#psItem .bname'); if (hn) { hn.textContent = isMove() ? '🍅宅➡お店　在庫移動入力' : 'お店　現在個数入力'; hn.style.fontSize = isMove() ? '22px' : ''; }
     $('psWho1').textContent = '入力する人：' + staffLabel;
@@ -54,8 +56,19 @@ function procStockScript_(C) {
     var b = e.target.closest('button'); if (!b) return;
     press(b.getAttribute('data-k') || b.textContent);
   });
+  function homeOf(name) {
+    var rs = (latest && latest.rows) || [];
+    for (var j = 0; j < rs.length; j++) {
+      if (rs[j][0] === name && rs[j].length > 5 && rs[j][5] !== '' && rs[j][5] !== null && !isNaN(+rs[j][5])) return Math.max(0, +rs[j][5]);
+    }
+    return null;
+  }
   function ok() {
     if (digits === '') { popup('数量を入力してください😊 （無い時は 0）'); return; }
+    if (isMove()) {
+      var hm = homeOf(ITEMS[cur]);
+      if (hm !== null && parseInt(digits, 10) > hm) { popup('🍅宅の在庫（' + hm + '個）より多い数は入力できません。数量をご確認くださいませ🙇'); return; }
+    }
     vals[cur] = parseInt(digits, 10);
     if (fromList || cur === ITEMS.length - 1) openList(); else openItem(cur + 1, false);
   }
