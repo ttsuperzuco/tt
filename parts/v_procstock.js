@@ -158,25 +158,39 @@ function procStockScript_(C) {
     box.innerHTML = h;
   }
 
-  var latest = null;
+  var latest = null, latestDone = false, nowWanted = false;
   function loadLatest() {
     jsonp({ action: 'data', name: 'procell_stock_latest.json' }, function (p) {
-      if (!p || !p.rows || !p.rows.length || !/^\d{4}-\d{2}-\d{2}/.test(p.at || '')) return;
+      latestDone = true;
+      if (!p || !p.rows || !p.rows.length || !/^\d{4}-\d{2}-\d{2}/.test(p.at || '')) {
+        if (nowWanted) $('psNowWho').textContent = 'まだ在庫の登録がありません';
+        return;
+      }
       latest = p;
       var md = p.at.slice(5, 10).split('-');
       $('psNowBtn').innerHTML = '<span>現在庫数</span><wbr><span>（' + (p.est ? '推定・' : '') + (+md[0]) + '/' + (+md[1]) + (p.est ? '' : '時点') + '）</span>';
       $('psNowBtn').style.display = '';
+      if (nowWanted) openNow();
     });
   }
   $('psNowBtn').addEventListener('click', function () {
-    if (!latest) return;
+    if (!latest) {
+      nowWanted = true;
+      $('psNowTbl').innerHTML = '';
+      $('psNowWho').textContent = latestDone ? 'まだ在庫の登録がありません' : '読み込んでいます…';
+      show('psNow');
+      return;
+    }
+    openNow();
+  });
+  function openNow() {
     var e = latest.est;
     $('psNowWho').textContent = (e && e.base_at)
       ? e.base_at.slice(0, 16).replace(/-/g, '/') + '　' + (e.base_staff || '') + 'さんが数えた在庫から、その後の施術で使った分を引いた推定です'
       : '登録：' + latest.at.slice(0, 16).replace(/-/g, '/') + '　' + (latest.staff || '');
     drawTable(latest, $('psNowTbl'), latest.at);
     show('psNow');
-  });
+  }
   $('psBackNow').addEventListener('click', function (e) { e.preventDefault(); show('psMenu'); });
   $('psSend').addEventListener('click', function () {
     if (sending) return;
@@ -242,7 +256,7 @@ function renderProcStockPage_(base, staff, dev) {
     '<div class="ps">' +
       '<div id="psMenu">' + head('📦', 'プロセル在庫') +
         '<button type="button" class="exgo" id="psStart">お店　現在個数入力</button>' +
-        '<button type="button" class="psnowbtn" id="psNowBtn" style="display:none">現在庫数</button>' +
+        '<button type="button" class="psnowbtn" id="psNowBtn">現在庫数</button>' +
       '</div>' +
       '<div id="psNow" style="display:none">' + inBack('psBackNow') + head('📦', '現在庫数') +
         '<div class="psnowwho" id="psNowWho"></div>' +

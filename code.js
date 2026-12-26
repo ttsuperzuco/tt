@@ -12701,26 +12701,42 @@ function procStockScript_(C) {
   // ── ★2026-12-26 まるちゃん依頼「補充表は登録した日しか出ない→『現在庫数（12/23時点）』ボタンを作る」（全員）──
   //   受付係が登録のたびに置く procell_stock_latest.json（その時に出した表そのまま）を読み、
   //   ボタンの日付と、押した時の表に使う（ここは描くだけ）。読めない・まだ登録が無い時はボタンを出さない。
-  var latest = null;
+  // ★同日 まるちゃん「現在個数のボタンを最初からだして」＝ボタンは最初から出し、読めたら日付を足す。
+  //   読む前に押された時は「読み込んでいます」を出して、読めたらその場で表を描く。
+  var latest = null, latestDone = false, nowWanted = false;
   function loadLatest() {
     jsonp({ action: 'data', name: 'procell_stock_latest.json' }, function (p) {
-      if (!p || !p.rows || !p.rows.length || !/^\d{4}-\d{2}-\d{2}/.test(p.at || '')) return;
+      latestDone = true;
+      if (!p || !p.rows || !p.rows.length || !/^\d{4}-\d{2}-\d{2}/.test(p.at || '')) {
+        if (nowWanted) $('psNowWho').textContent = 'まだ在庫の登録がありません';
+        return;
+      }
       latest = p;
       var md = p.at.slice(5, 10).split('-');
       // ★同日 まるちゃん🎤「今のお店在庫を推定にして毎日更新」＝毎晩、自宅PCが数えた数から使った数を引いて置き直す（p.est が付く）
       $('psNowBtn').innerHTML = '<span>現在庫数</span><wbr><span>（' + (p.est ? '推定・' : '') + (+md[0]) + '/' + (+md[1]) + (p.est ? '' : '時点') + '）</span>';
       $('psNowBtn').style.display = '';
+      if (nowWanted) openNow();
     });
   }
   $('psNowBtn').addEventListener('click', function () {
-    if (!latest) return;
+    if (!latest) {
+      nowWanted = true;
+      $('psNowTbl').innerHTML = '';
+      $('psNowWho').textContent = latestDone ? 'まだ在庫の登録がありません' : '読み込んでいます…';
+      show('psNow');
+      return;
+    }
+    openNow();
+  });
+  function openNow() {
     var e = latest.est;
     $('psNowWho').textContent = (e && e.base_at)
       ? e.base_at.slice(0, 16).replace(/-/g, '/') + '　' + (e.base_staff || '') + 'さんが数えた在庫から、その後の施術で使った分を引いた推定です'
       : '登録：' + latest.at.slice(0, 16).replace(/-/g, '/') + '　' + (latest.staff || '');
     drawTable(latest, $('psNowTbl'), latest.at);
     show('psNow');
-  });
+  }
   $('psBackNow').addEventListener('click', function (e) { e.preventDefault(); show('psMenu'); });
   $('psSend').addEventListener('click', function () {
     if (sending) return;
@@ -12793,7 +12809,7 @@ function renderProcStockPage_(base, staff, dev) {
     '<div class="ps">' +
       '<div id="psMenu">' + head('📦', 'プロセル在庫') +
         '<button type="button" class="exgo" id="psStart">お店　現在個数入力</button>' +
-        '<button type="button" class="psnowbtn" id="psNowBtn" style="display:none">現在庫数</button>' +
+        '<button type="button" class="psnowbtn" id="psNowBtn">現在庫数</button>' +
       '</div>' +
       '<div id="psNow" style="display:none">' + inBack('psBackNow') + head('📦', '現在庫数') +
         '<div class="psnowwho" id="psNowWho"></div>' +
@@ -13192,11 +13208,141 @@ function ubWatchTick_() {
     ubJsonp_({ action: 'status', key: UB_KEY_, id: o.id }, function (s) {
       delete ubChecking_[o.id];
       if (!s || !s.ok || s.status === 'pending' || s.status === 'running' || s.status === 'queued' || s.status === '') return;
+      if ((s.status === 'done' || s.status === 'error') && typeof SZOUTBOX_ !== 'undefined') SZOUTBOX_.doneCid(o.id);
       if (s.status === 'done') ubDone_(o, true, s.result); else ubDone_(o, false, s.result);
     });
   });
 }
 function ubWatch_() { if (ubWatchTimer_) return; ubWatchTimer_ = setInterval(ubWatchTick_, 2500); ubWatchTick_(); }
+
+// ========== ズコの入力を必ず残す共通の送り口（2026-12-26 まるちゃん「①②③推奨で作って」） ==========
+// ★きっかけ＝同日11:06〜14:30、売上帳簿の「これで登録」を押しても画面が送らずに戻り、スタッフの入力がどこにも残らなかった。
+//   まるちゃん「書き込みが成功することとサーバーに送ることは別」「入力データは必ずサーバーに送る・成功したら消す」
+//   「ズコの共通ルールにした方がいい」「データが消えたら分析のしようがない」。
+// ★流れ：①押したら、送る前に中身をこの端末（localStorage sz_outbox）に残し、入力の番号（__in）を付ける
+//   ②送る（届いたら「届いた」、届かなければ「まだ」）③受付係が処理を終えたら端末の分を消す
+//   ④まだ届いていない物は、ズコのどの画面を開いていても自動で送り直す（受付係が番号で二重に書かない＝共通\zuko_inputlog.py）
+//   ⑤watch() した画面で「登録」等を押したのに、送り口にも渡らず、ポップアップも出なかった時は、押した印を受付係へ送る（op=inputlog）。
+// ★サーバー側の記録＝共有データ置き場\zuko_input_log.sqlite（成功した物も1年残す・分析用）。
+// ★使い方：SZOUTBOX_.add(画面, op, fields, 何を押したか) → 送る → 届いたら .sent(番号, 依頼の番号, fields)／届かなければ .unsent(番号, fields)。
+//   自分で送らない画面は SZOUTBOX_.send(画面, op, fields, 何を押したか) だけでよい。新しい画面の書き込みは必ずここを通す（共通\画面\CLAUDE.md）。
+var SZOUTBOX_ = (function () {
+  var K = 'sz_outbox', busy = {}, lastAdd = 0, timer = null, wrapped = false, roots = [];
+  var PRESS_RE = /^(これで登録|この内容で登録|以上の内容で(追加|入力|修正|記録))/;
+  function p2(n) { return ('0' + n).slice(-2); }
+  function stamp() { var d = new Date(); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()); }
+  function list() { try { return JSON.parse(localStorage.getItem(K) || '[]') || []; } catch (e) { return []; } }
+  function save(a) {
+    var lim = Date.now() - 30 * 86400000;   // たまる物の上限＝30日より古い物・200件より前は消す（サーバーには残っている）
+    a = a.filter(function (e) { return (e.t || 0) > lim; }).slice(-200);
+    try { localStorage.setItem(K, JSON.stringify(a)); } catch (e) {}
+  }
+  function upd(id, fn) { var a = list(); for (var i = 0; i < a.length; i++) if (a[i].id === id) { fn(a[i]); break; } save(a); draw(); }
+  function jp(p, cb) {
+    var n = '__szob' + Date.now() + Math.floor(Math.random() * 100000);
+    window[n] = function (r) { try { delete window[n]; } catch (e) {} cb(r); };
+    var q = 'callback=' + n; for (var k in p) q += '&' + k + '=' + encodeURIComponent(p[k]);
+    var s = document.createElement('script'); s.src = UB_EXEC_ + '?' + q + '&cb=' + Date.now();
+    s.onerror = function () { try { delete window[n]; } catch (e) {} cb(null); }; (document.body || document.documentElement).appendChild(s);
+  }
+  function add(screen, op, fields, label) {
+    var e = { id: 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), at: stamp(), t: Date.now(), ts: Date.now(),
+              screen: screen, op: op, label: label || '', st: 'sending', cid: '', tries: 0,
+              who: window.__SZ_WHO_ || '', role: window.__SZ_ROLE_ || '', device: window.__SZ_DEVICE_ || '' };
+    fields.__in = e.id; fields.__inat = e.at; fields.__insc = screen; fields.__inlb = label || '';
+    e.fields = fields;
+    var a = list(); a.push(e); save(a); lastAdd = Date.now(); start();
+    return e;
+  }
+  function sent(id, cid, fields) { upd(id, function (e) { e.st = 'sent'; e.cid = cid; e.ts = Date.now(); if (fields) e.fields = fields; }); }
+  function unsent(id, fields) { upd(id, function (e) { e.st = 'new'; e.tries++; e.ts = Date.now(); if (fields) e.fields = fields; }); }
+  function doneCid(cid) { if (!cid) return; save(list().filter(function (e) { return e.cid !== cid; })); draw(); }
+  // 送るだけの画面用（結果は待たない＝受付係が処理したら次の見回りで消える）
+  function send(screen, op, fields, label, cb) {
+    var e = add(screen, op, fields, label);
+    jp({ action: 'submit', key: UB_KEY_, op: op, who: e.who, role: e.role, device: e.device, fields: JSON.stringify(fields) }, function (r) {
+      if (r && r.ok && r.id) sent(e.id, r.id); else unsent(e.id);
+      if (cb) cb(!!(r && r.ok && r.id), r);
+    });
+    return e;
+  }
+  function resend(e) {
+    busy[e.id] = 1;
+    jp({ action: 'submit', key: UB_KEY_, op: e.op, who: e.who, role: e.role, device: e.device, fields: JSON.stringify(e.fields || {}) }, function (r) {
+      delete busy[e.id];
+      if (!(r && r.ok && r.id)) { unsent(e.id); return; }
+      sent(e.id, r.id);
+      // 売上帳簿は、どの画面にいても結果の箱を出す見張り（ubPendAdd_）にも渡す
+      if (e.op === 'uriagebook' && typeof ubPendAdd_ === 'function') ubPendAdd_({ id: r.id, at: Date.now(), row: (e.fields || {}).row || 0, action: (e.fields || {}).action, number: (e.fields || {}).number || '' });
+    });
+  }
+  function check(e) {
+    busy[e.id] = 1;
+    jp({ action: 'status', key: UB_KEY_, id: e.cid }, function (s) {
+      delete busy[e.id];
+      if (!s || !s.ok) return;
+      if (s.status === 'done' || s.status === 'error') { doneCid(e.cid); return; }
+      if (s.status === 'notfound') resend(e);   // 窓口の列から消えた＝送り直して受付係の記録から結果をもらう（二重には書かれない）
+      else upd(e.id, function (x) { x.ts = Date.now(); });
+    });
+  }
+  function tick() {
+    var a = list(), now = Date.now();
+    if (!a.length) { clearInterval(timer); timer = null; draw(); return; }
+    a.forEach(function (e) {
+      if (busy[e.id]) return;
+      var age = now - (e.ts || e.t || 0);
+      if (((e.st === 'new' && age > 15000) || (e.st === 'sending' && age > 90000)) && (e.tries || 0) < 60) resend(e);
+      else if (e.st === 'sent' && age > 60000) check(e);
+    });
+    draw();
+  }
+  function start() { if (!timer) timer = setInterval(tick, 10000); }
+  // まだ届いていない入力がある時だけ、画面の下に1行出す（押すと一覧）
+  function draw() {
+    if (typeof document === 'undefined' || !document.body) return;
+    var n = list().filter(function (e) { return e.st === 'new'; }).length, b = document.getElementById('szObBar');
+    if (!n) { if (b) b.remove(); return; }
+    if (!b) {
+      b = document.createElement('div'); b.id = 'szObBar';
+      b.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:9998;background:#fde047;color:#0f172a;border-radius:12px;padding:10px 12px;font-weight:800;font-size:14px;line-height:1.5;box-shadow:0 2px 8px rgba(0,0,0,.25);word-break:keep-all;overflow-wrap:anywhere;cursor:pointer;';
+      b.onclick = function () {
+        var h = list().filter(function (e) { return e.st === 'new'; }).map(function (e) { return '・' + e.at.slice(11, 16) + ' ' + (e.label || e.op); }).join('\n');
+        if (typeof szPopup_ === 'function') szPopup_('まだ届いていない入力です。自動で送り直しています。少し待っててくださいね🥺\n' + h);
+      };
+      document.body.appendChild(b);
+    }
+    b.textContent = '⚠️ まだ届いていない入力が' + n + '件あります。自動で送り直しています🥺';
+  }
+  // 押したのに送られていない（画面の不具合）を見つける＝watch() した画面の「登録」等のボタンだけ
+  function watch(el, screen) { if (el) roots.push({ el: el, screen: screen }); }
+  function wrapPopup() {
+    if (wrapped || typeof szPopup_ !== 'function') return;
+    wrapped = true;
+    var orig = szPopup_;
+    szPopup_ = function () { window.__szLastPop = Date.now(); return orig.apply(this, arguments); };
+  }
+  if (typeof document !== 'undefined') {
+    document.addEventListener('click', function (ev) {
+      var b = ev.target && ev.target.closest && ev.target.closest('button');
+      if (!b || !roots.length) return;
+      var lb = String(b.textContent || '').trim();
+      if (!PRESS_RE.test(lb)) return;
+      var r = null; for (var i = 0; i < roots.length; i++) if (roots[i].el.contains(b)) { r = roots[i]; break; }
+      if (!r) return;
+      wrapPopup();
+      var t0 = Date.now(), at = stamp();
+      setTimeout(function () {
+        if (lastAdd >= t0 || (window.__szLastPop || 0) >= t0) return;   // 送り口に渡った／入力の確認などのポップアップが出た
+        if (document.querySelector('.szpopmask') || document.getElementById('ubMask')) return;
+        jp({ action: 'submit', key: UB_KEY_, op: 'inputlog', who: window.__SZ_WHO_ || '', role: window.__SZ_ROLE_ || '', device: window.__SZ_DEVICE_ || '',
+             fields: JSON.stringify({ in_id: 'o' + t0.toString(36), at: at, screen: r.screen, label: lb.slice(0, 40), page: String((b.parentNode && b.parentNode.textContent) || '').slice(0, 300) }) }, function () {});
+      }, 4000);
+    }, true);
+    setTimeout(function () { if (list().length) { start(); tick(); } }, 3000);
+  }
+  return { add: add, send: send, sent: sent, unsent: unsent, doneCid: doneCid, watch: watch, list: list };
+})();
 
 function uriageBookScript_(C) {
   function $(id) { return document.getElementById(id); }
@@ -13489,7 +13635,7 @@ function uriageBookScript_(C) {
   //  すぐ戻れる。画面には先に反映して見せ（その行は薄く）、失敗した時だけ知らせのポップアップを出す（まるちゃん 2026-11-07）。
   function ask(fields, title, onOk, quiet) {
     // ★2026-11-14 作廢の一覧（voidlist）は売上表の読み直しとは別に頼む（重なっても捨てない）
-    var lq = quiet && fields.action !== 'voidlist';
+    var lq = quiet && fields.action !== 'voidlist', OB = null;
     // ★2026-11-18 本番は見るだけ＝書く用事は送らずに知らせる（作廢の一覧・認証は売上表に書かないので通す）
     if (!quiet && D && D.readonly && fields.action !== 'voidsend') {
       popup('今は本番の売上表の表示のみです。修正は売上表に直接入力してください🙇');
@@ -13499,6 +13645,8 @@ function uriageBookScript_(C) {
       if (loading) { if (fields.voids) VOIDS_INFLIGHT = false; return; }
       loading = true; setWhen('最新の売上表を読んでいます…'); staleWhen();
     } else if (!quiet) {
+      // ★2026-12-26 送る前にこの端末に残す（ズコの入力を必ず残す共通の送り口＝SZOUTBOX_）
+      OB = SZOUTBOX_.add('uriagebook', 'uriagebook', fields, title);
       PEND.push(fields); applyPend(); draw();
       popup('バックグラウンドで書き込みします。しばらく時間がかかります。', { icon: '📝' });
       if (onOk) onOk();
@@ -13542,8 +13690,10 @@ function uriageBookScript_(C) {
       //     行の追加・削除などは二重になると困るので送り直さず、売上表を確かめてから押し直してもらう。
       if (!quiet && (!r || !r.ok || !r.id)) {
         var er = String((r && r.error) || ''), busyR = /集中/.test(er), netR = !r || /通信/.test(er);
-        var same = { coins: 1, pay: 1, edit: 1, oedit: 1 }[fields.action];
+        var same = { coins: 1, pay: 1, edit: 1, oedit: 1 }[fields.action] || !!OB;   // ★2026-12-26 入力の番号付き＝受付係が二重に書かないので、どの用事も送り直してよい
         if (sendTries < 2 && (busyR || (netR && same))) { sendTries++; setTimeout(go, busyR ? 8000 : 3000); return; }
+        // ★2026-12-26 まるちゃん「入力データは必ずサーバーに送る」＝届かなかった入力は端末に残し、自動で送り直す（画面の下に件数を出す）
+        if (OB) { SZOUTBOX_.unsent(OB.id, fields); settle(); draw(); popup('通信が切れたため、まだ届いていません。入力は残してあるので、自動で送り直します。少し待っててくださいね🥺'); return; }
         if (busyR) { fail(er); return; }
         if (netR) { fail('通信が切れて、売上帳簿への依頼を送れませんでした。' + (same ? 'もう一度押してください🙇' : '売上表に入っていないか確認してから、もう一度押してください🙇')); return; }
         fail(''); return;
@@ -13553,6 +13703,7 @@ function uriageBookScript_(C) {
         // ★書く用事の結果は、ズコのどの画面にいても箱で知らせる見張り（ubPendAdd_）に任せる。
         //   この画面が開いていれば、終わった合図（ubdone）で薄い表示を戻して読み直す。
         fields.__id = r.id;
+        if (OB) SZOUTBOX_.sent(OB.id, r.id, fields);
         ubPendAdd_({ id: r.id, at: Date.now(), row: fields.row || 0, action: fields.action, number: fields.number || '' });
         return;
       }
@@ -13979,6 +14130,8 @@ function uriageBookScript_(C) {
   //   入力修正欄と『この内容でOK』ボタン。次にそのまま金額を入力させる。次にそのまま支払方法を入力させて、確認画面を出させて
   //   その場で登録させちゃう」＝画面は顧客番号・氏名・内容のボタンだけ。ボタンからは1つのポップアップの中で
   //   内容 → 金額 → 支払方法 → 確認 → 登録 と進む（戻るで1つ前に戻れる）。
+  // ★2026-12-26 この画面の「これで登録」等を押したのに送られなかった時に、受付係へ印を送る（ズコの入力を必ず残す共通の送り口）
+  SZOUTBOX_.watch(document.querySelector('.ubhome') || document.body, 'uriagebook');
   var OK2 = padKit($('ubOther'), { num: { kind: 'num', max: 4 } },
     function (k) { if (k === 'num' && OW) OW.run(); });
   var OW = nameWatch(OK2, 'ubOthName', 'ubOthNameMsg');
@@ -14081,17 +14234,10 @@ function uriageBookScript_(C) {
               staff: (typeof SZSTAFF_ !== 'undefined' && SZSTAFF_.auto && SZSTAFF_.auto()) || window.__SZ_WHO_ || '',
               note: '売上帳簿の發票なしから' };
     if (/^[FMN]\d{1,4}$/.test(num)) { f.cust_kind = 'number'; f.fnum = num; f.name = nm; } else { f.cust_kind = 'outside'; f.name = nm || 'お名前なし'; }
-    var cb = '__ubmini' + Date.now();
-    window[cb] = function (r) {
-      try { delete window[cb]; } catch (e) {}
-      if (!r || !r.ok) popup('ミニボトルの記録が送れませんでした。りゅうさんに連絡してください🙇');
-    };
-    var q = 'callback=' + cb + '&action=submit&key=' + encodeURIComponent(C.key) + '&op=hanbai&who=' + encodeURIComponent(window.__SZ_WHO_ || '') +
-      '&role=' + encodeURIComponent(window.__SZ_ROLE_ || '') + '&device=' + encodeURIComponent(window.__SZ_DEVICE_ || '') +
-      '&fields=' + encodeURIComponent(JSON.stringify(f));
-    var s = document.createElement('script'); s.src = C.exec + '?' + q + '&cb=' + Date.now();
-    s.onerror = function () { popup('ミニボトルの記録が送れませんでした。りゅうさんに連絡してください🙇'); };
-    document.body.appendChild(s);
+    // ★2026-12-26 共通の送り口（SZOUTBOX_）＝届かなかった時も端末に残し、自動で送り直す
+    SZOUTBOX_.send('uriagebook', 'hanbai', f, 'ミニボトル', function (ok) {
+      if (!ok) popup('通信が切れたため、ミニボトルの記録がまだ届いていません。入力は残してあるので、自動で送り直します。少し待っててくださいね🥺');
+    });
   }
   function drawConf() {
     var who = fwWho(), a = fwAmount();

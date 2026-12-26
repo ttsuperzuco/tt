@@ -3252,7 +3252,7 @@ var UB_FAIL_ = 'スプレッドシートの売上帳簿への書き込みが失�
 var ubWatchTimer_ = null, ubPopQ_ = [], ubChecking_ = {};
 function ubPendList_() { try { return JSON.parse(localStorage.getItem(UB_PEND_KEY_) || '[]'); } catch (e) { return []; } }
 function ubPendSave_(a) { try { localStorage.setItem(UB_PEND_KEY_, JSON.stringify(a)); } catch (e) {} }
-
+function ubPendAdd_(o) { var a = ubPendList_(); a.push(o); ubPendSave_(a); ubWatch_(); }
 function ubPendDrop_(id) { ubPendSave_(ubPendList_().filter(function (x) { return x.id !== id; })); }
 var UB_VS_KEY_ = 'sz_ub_voidsending';
 function ubVsGet_() {
@@ -3300,11 +3300,125 @@ function ubWatchTick_() {
     ubJsonp_({ action: 'status', key: UB_KEY_, id: o.id }, function (s) {
       delete ubChecking_[o.id];
       if (!s || !s.ok || s.status === 'pending' || s.status === 'running' || s.status === 'queued' || s.status === '') return;
+      if ((s.status === 'done' || s.status === 'error') && typeof SZOUTBOX_ !== 'undefined') SZOUTBOX_.doneCid(o.id);
       if (s.status === 'done') ubDone_(o, true, s.result); else ubDone_(o, false, s.result);
     });
   });
 }
 function ubWatch_() { if (ubWatchTimer_) return; ubWatchTimer_ = setInterval(ubWatchTick_, 2500); ubWatchTick_(); }
+var SZOUTBOX_ = (function () {
+  var K = 'sz_outbox', busy = {}, lastAdd = 0, timer = null, wrapped = false, roots = [];
+  var PRESS_RE = /^(これで登録|この内容で登録|以上の内容で(追加|入力|修正|記録))/;
+  function p2(n) { return ('0' + n).slice(-2); }
+  function stamp() { var d = new Date(); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()); }
+  function list() { try { return JSON.parse(localStorage.getItem(K) || '[]') || []; } catch (e) { return []; } }
+  function save(a) {
+    var lim = Date.now() - 30 * 86400000;   
+    a = a.filter(function (e) { return (e.t || 0) > lim; }).slice(-200);
+    try { localStorage.setItem(K, JSON.stringify(a)); } catch (e) {}
+  }
+  function upd(id, fn) { var a = list(); for (var i = 0; i < a.length; i++) if (a[i].id === id) { fn(a[i]); break; } save(a); draw(); }
+  function jp(p, cb) {
+    var n = '__szob' + Date.now() + Math.floor(Math.random() * 100000);
+    window[n] = function (r) { try { delete window[n]; } catch (e) {} cb(r); };
+    var q = 'callback=' + n; for (var k in p) q += '&' + k + '=' + encodeURIComponent(p[k]);
+    var s = document.createElement('script'); s.src = UB_EXEC_ + '?' + q + '&cb=' + Date.now();
+    s.onerror = function () { try { delete window[n]; } catch (e) {} cb(null); }; (document.body || document.documentElement).appendChild(s);
+  }
+  function add(screen, op, fields, label) {
+    var e = { id: 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), at: stamp(), t: Date.now(), ts: Date.now(),
+              screen: screen, op: op, label: label || '', st: 'sending', cid: '', tries: 0,
+              who: window.__SZ_WHO_ || '', role: window.__SZ_ROLE_ || '', device: window.__SZ_DEVICE_ || '' };
+    fields.__in = e.id; fields.__inat = e.at; fields.__insc = screen; fields.__inlb = label || '';
+    e.fields = fields;
+    var a = list(); a.push(e); save(a); lastAdd = Date.now(); start();
+    return e;
+  }
+  function sent(id, cid, fields) { upd(id, function (e) { e.st = 'sent'; e.cid = cid; e.ts = Date.now(); if (fields) e.fields = fields; }); }
+  function unsent(id, fields) { upd(id, function (e) { e.st = 'new'; e.tries++; e.ts = Date.now(); if (fields) e.fields = fields; }); }
+  function doneCid(cid) { if (!cid) return; save(list().filter(function (e) { return e.cid !== cid; })); draw(); }
+  function send(screen, op, fields, label, cb) {
+    var e = add(screen, op, fields, label);
+    jp({ action: 'submit', key: UB_KEY_, op: op, who: e.who, role: e.role, device: e.device, fields: JSON.stringify(fields) }, function (r) {
+      if (r && r.ok && r.id) sent(e.id, r.id); else unsent(e.id);
+      if (cb) cb(!!(r && r.ok && r.id), r);
+    });
+    return e;
+  }
+  function resend(e) {
+    busy[e.id] = 1;
+    jp({ action: 'submit', key: UB_KEY_, op: e.op, who: e.who, role: e.role, device: e.device, fields: JSON.stringify(e.fields || {}) }, function (r) {
+      delete busy[e.id];
+      if (!(r && r.ok && r.id)) { unsent(e.id); return; }
+      sent(e.id, r.id);
+      if (e.op === 'uriagebook' && typeof ubPendAdd_ === 'function') ubPendAdd_({ id: r.id, at: Date.now(), row: (e.fields || {}).row || 0, action: (e.fields || {}).action, number: (e.fields || {}).number || '' });
+    });
+  }
+  function check(e) {
+    busy[e.id] = 1;
+    jp({ action: 'status', key: UB_KEY_, id: e.cid }, function (s) {
+      delete busy[e.id];
+      if (!s || !s.ok) return;
+      if (s.status === 'done' || s.status === 'error') { doneCid(e.cid); return; }
+      if (s.status === 'notfound') resend(e);   
+      else upd(e.id, function (x) { x.ts = Date.now(); });
+    });
+  }
+  function tick() {
+    var a = list(), now = Date.now();
+    if (!a.length) { clearInterval(timer); timer = null; draw(); return; }
+    a.forEach(function (e) {
+      if (busy[e.id]) return;
+      var age = now - (e.ts || e.t || 0);
+      if (((e.st === 'new' && age > 15000) || (e.st === 'sending' && age > 90000)) && (e.tries || 0) < 60) resend(e);
+      else if (e.st === 'sent' && age > 60000) check(e);
+    });
+    draw();
+  }
+  function start() { if (!timer) timer = setInterval(tick, 10000); }
+  function draw() {
+    if (typeof document === 'undefined' || !document.body) return;
+    var n = list().filter(function (e) { return e.st === 'new'; }).length, b = document.getElementById('szObBar');
+    if (!n) { if (b) b.remove(); return; }
+    if (!b) {
+      b = document.createElement('div'); b.id = 'szObBar';
+      b.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:9998;background:#fde047;color:#0f172a;border-radius:12px;padding:10px 12px;font-weight:800;font-size:14px;line-height:1.5;box-shadow:0 2px 8px rgba(0,0,0,.25);word-break:keep-all;overflow-wrap:anywhere;cursor:pointer;';
+      b.onclick = function () {
+        var h = list().filter(function (e) { return e.st === 'new'; }).map(function (e) { return '・' + e.at.slice(11, 16) + ' ' + (e.label || e.op); }).join('\n');
+        if (typeof szPopup_ === 'function') szPopup_('まだ届いていない入力です。自動で送り直しています。少し待っててくださいね🥺\n' + h);
+      };
+      document.body.appendChild(b);
+    }
+    b.textContent = '⚠️ まだ届いていない入力が' + n + '件あります。自動で送り直しています🥺';
+  }
+  function watch(el, screen) { if (el) roots.push({ el: el, screen: screen }); }
+  function wrapPopup() {
+    if (wrapped || typeof szPopup_ !== 'function') return;
+    wrapped = true;
+    var orig = szPopup_;
+    szPopup_ = function () { window.__szLastPop = Date.now(); return orig.apply(this, arguments); };
+  }
+  if (typeof document !== 'undefined') {
+    document.addEventListener('click', function (ev) {
+      var b = ev.target && ev.target.closest && ev.target.closest('button');
+      if (!b || !roots.length) return;
+      var lb = String(b.textContent || '').trim();
+      if (!PRESS_RE.test(lb)) return;
+      var r = null; for (var i = 0; i < roots.length; i++) if (roots[i].el.contains(b)) { r = roots[i]; break; }
+      if (!r) return;
+      wrapPopup();
+      var t0 = Date.now(), at = stamp();
+      setTimeout(function () {
+        if (lastAdd >= t0 || (window.__szLastPop || 0) >= t0) return;   
+        if (document.querySelector('.szpopmask') || document.getElementById('ubMask')) return;
+        jp({ action: 'submit', key: UB_KEY_, op: 'inputlog', who: window.__SZ_WHO_ || '', role: window.__SZ_ROLE_ || '', device: window.__SZ_DEVICE_ || '',
+             fields: JSON.stringify({ in_id: 'o' + t0.toString(36), at: at, screen: r.screen, label: lb.slice(0, 40), page: String((b.parentNode && b.parentNode.textContent) || '').slice(0, 300) }) }, function () {});
+      }, 4000);
+    }, true);
+    setTimeout(function () { if (list().length) { start(); tick(); } }, 3000);
+  }
+  return { add: add, send: send, sent: sent, unsent: unsent, doneCid: doneCid, watch: watch, list: list };
+})();
 
 
 

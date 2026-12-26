@@ -250,7 +250,6 @@ var UBPAYCSS_ =
   '.ubpick{max-height:88vh;overflow-y:auto;}' +
   '.ubpbd.cert{background:#ede9fe;color:#5b21b6;}.ubpnote.cert{background:#ede9fe;color:#4c1d95;}' +
   '#ubPFpay button.on{background:#fde047;border-color:#fde047;color:#0f172a;}';
-function ubPendAdd_(o) { var a = ubPendList_(); a.push(o); ubPendSave_(a); ubWatch_(); }
 function uriageBookScript_(C) {
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -488,7 +487,7 @@ function uriageBookScript_(C) {
   }
 
   function ask(fields, title, onOk, quiet) {
-    var lq = quiet && fields.action !== 'voidlist';
+    var lq = quiet && fields.action !== 'voidlist', OB = null;
     if (!quiet && D && D.readonly && fields.action !== 'voidsend') {
       popup('今は本番の売上表の表示のみです。修正は売上表に直接入力してください🙇');
       return;
@@ -497,6 +496,7 @@ function uriageBookScript_(C) {
       if (loading) { if (fields.voids) VOIDS_INFLIGHT = false; return; }
       loading = true; setWhen('最新の売上表を読んでいます…'); staleWhen();
     } else if (!quiet) {
+      OB = SZOUTBOX_.add('uriagebook', 'uriagebook', fields, title);
       PEND.push(fields); applyPend(); draw();
       popup('バックグラウンドで書き込みします。しばらく時間がかかります。', { icon: '📝' });
       if (onOk) onOk();
@@ -526,8 +526,9 @@ function uriageBookScript_(C) {
             device: window.__SZ_DEVICE_ || '', fields: JSON.stringify(fields) }, function (r) {
       if (!quiet && (!r || !r.ok || !r.id)) {
         var er = String((r && r.error) || ''), busyR = /集中/.test(er), netR = !r || /通信/.test(er);
-        var same = { coins: 1, pay: 1, edit: 1, oedit: 1 }[fields.action];
+        var same = { coins: 1, pay: 1, edit: 1, oedit: 1 }[fields.action] || !!OB;   
         if (sendTries < 2 && (busyR || (netR && same))) { sendTries++; setTimeout(go, busyR ? 8000 : 3000); return; }
+        if (OB) { SZOUTBOX_.unsent(OB.id, fields); settle(); draw(); popup('通信が切れたため、まだ届いていません。入力は残してあるので、自動で送り直します。少し待っててくださいね🥺'); return; }
         if (busyR) { fail(er); return; }
         if (netR) { fail('通信が切れて、売上帳簿への依頼を送れませんでした。' + (same ? 'もう一度押してください🙇' : '売上表に入っていないか確認してから、もう一度押してください🙇')); return; }
         fail(''); return;
@@ -535,6 +536,7 @@ function uriageBookScript_(C) {
       if (!r || !r.ok || !r.id) { fail(''); return; }
       if (!quiet) {
         fields.__id = r.id;
+        if (OB) SZOUTBOX_.sent(OB.id, r.id, fields);
         ubPendAdd_({ id: r.id, at: Date.now(), row: fields.row || 0, action: fields.action, number: fields.number || '' });
         return;
       }
@@ -914,6 +916,7 @@ function uriageBookScript_(C) {
   });
   $('ubAddBack').addEventListener('click', function (e) { e.preventDefault(); show('ubInv'); });
 
+  SZOUTBOX_.watch(document.querySelector('.ubhome') || document.body, 'uriagebook');
   var OK2 = padKit($('ubOther'), { num: { kind: 'num', max: 4 } },
     function (k) { if (k === 'num' && OW) OW.run(); });
   var OW = nameWatch(OK2, 'ubOthName', 'ubOthNameMsg');
@@ -1004,17 +1007,9 @@ function uriageBookScript_(C) {
               staff: (typeof SZSTAFF_ !== 'undefined' && SZSTAFF_.auto && SZSTAFF_.auto()) || window.__SZ_WHO_ || '',
               note: '売上帳簿の發票なしから' };
     if (/^[FMN]\d{1,4}$/.test(num)) { f.cust_kind = 'number'; f.fnum = num; f.name = nm; } else { f.cust_kind = 'outside'; f.name = nm || 'お名前なし'; }
-    var cb = '__ubmini' + Date.now();
-    window[cb] = function (r) {
-      try { delete window[cb]; } catch (e) {}
-      if (!r || !r.ok) popup('ミニボトルの記録が送れませんでした。りゅうさんに連絡してください🙇');
-    };
-    var q = 'callback=' + cb + '&action=submit&key=' + encodeURIComponent(C.key) + '&op=hanbai&who=' + encodeURIComponent(window.__SZ_WHO_ || '') +
-      '&role=' + encodeURIComponent(window.__SZ_ROLE_ || '') + '&device=' + encodeURIComponent(window.__SZ_DEVICE_ || '') +
-      '&fields=' + encodeURIComponent(JSON.stringify(f));
-    var s = document.createElement('script'); s.src = C.exec + '?' + q + '&cb=' + Date.now();
-    s.onerror = function () { popup('ミニボトルの記録が送れませんでした。りゅうさんに連絡してください🙇'); };
-    document.body.appendChild(s);
+    SZOUTBOX_.send('uriagebook', 'hanbai', f, 'ミニボトル', function (ok) {
+      if (!ok) popup('通信が切れたため、ミニボトルの記録がまだ届いていません。入力は残してあるので、自動で送り直します。少し待っててくださいね🥺');
+    });
   }
   function drawConf() {
     var who = fwWho(), a = fwAmount();
