@@ -12759,7 +12759,7 @@ function renderProcStockPage_(base, staff, dev) {
     '<div class="home">' + backBar_(base, staff, dev) +
     '<div class="ps">' +
       '<div id="psMenu">' + head('📦', 'プロセル在庫') +
-        '<button type="button" class="exgo" id="psStart">現在庫入力</button>' +
+        '<button type="button" class="exgo" id="psStart">お店　現在個数入力</button>' +
         '<button type="button" class="psnowbtn" id="psNowBtn" style="display:none">現在庫数</button>' +
       '</div>' +
       '<div id="psNow" style="display:none">' + inBack('psBackNow') + head('📦', '現在庫数') +
@@ -12770,7 +12770,7 @@ function renderProcStockPage_(base, staff, dev) {
         '<div class="pshint">入力する人を選択してください😊</div>' +
         '<div class="pspeople" id="psPeople"></div>' +
       '</div>' +
-      '<div id="psItem" style="display:none">' + inBack('psBackItem') + head('📦', '現在庫入力') +
+      '<div id="psItem" style="display:none">' + inBack('psBackItem') + head('📦', 'お店　現在個数入力') +
         '<div class="psstep" id="psStep"></div>' +
         '<div class="psname" id="psName"></div>' +
         '<div class="exbox psbox" id="psBox"></div>' +
