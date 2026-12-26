@@ -110,6 +110,61 @@
   .pwgo:disabled{ opacity:.6; }
   .pwerr{ margin-top:16px; font-size:15px; color:#ffd7d7; min-height:1.4em; }
 </style>
+<!-- ★2026-12-26 まるちゃん（パソコンで🇹🇼が「TW」と出る→「直して」）＝Windowsは国旗の絵文字が無く、文字2つで出る。
+     旗が出ない端末の時だけ、🇹🇼・🇯🇵の文字を小さな枠で包み、自前の旗の絵を背景に出す（文字そのものは残す＝
+     画面の文を読む処理・送る値は何も変わらない）。旗が出る端末（スマホ）では何もしない。ズコで使う旗はこの2つだけ。 -->
+<style>
+  .szflg{ display:inline-block; width:1.4em; height:.95em; vertical-align:-.1em; overflow:hidden; color:transparent;
+          text-indent:3em; white-space:nowrap; background:center/100% 100% no-repeat; border-radius:2px;
+          box-shadow:0 0 0 1px rgba(0,0,0,.12); }
+  .szflg.tw{ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 160'%3E%3Crect width='240' height='160' fill='%23fe0000'/%3E%3Crect width='120' height='80' fill='%23000095'/%3E%3Cg transform='translate(60 40)'%3E%3Cpolygon fill='%23fff' points='0,-30 4.5,-16.8 15,-26 12.3,-12.3 26,-15 16.8,-4.5 30,0 16.8,4.5 26,15 12.3,12.3 15,26 4.5,16.8 0,30 -4.5,16.8 -15,26 -12.3,12.3 -26,15 -16.8,4.5 -30,0 -16.8,-4.5 -26,-15 -12.3,-12.3 -15,-26 -4.5,-16.8'/%3E%3Ccircle r='17' fill='%23000095'/%3E%3Ccircle r='15' fill='%23fff'/%3E%3C/g%3E%3C/svg%3E"); }
+  .szflg.jp{ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 160'%3E%3Crect width='240' height='160' fill='%23fff'/%3E%3Ccircle cx='120' cy='80' r='48' fill='%23bc002d'/%3E%3C/svg%3E"); }
+</style>
+<script>
+(function () {
+  var TW = '\uD83C\uDDF9\uD83C\uDDFC', JP = '\uD83C\uDDEF\uD83C\uDDF5';
+  function hasFlag() {   // 旗が色付きで描けるか（Windowsは灰色の文字になる）
+    try {
+      var c = document.createElement('canvas'); c.width = c.height = 32;
+      var x = c.getContext('2d'); x.textBaseline = 'top'; x.font = '28px sans-serif'; x.fillText(TW, 0, 0);
+      var d = x.getImageData(0, 0, 32, 32).data;
+      for (var i = 0; i < d.length; i += 4) if (d[i + 3] > 0 && Math.abs(d[i] - d[i + 2]) > 60) return true;
+      return false;
+    } catch (e) { return true; }
+  }
+  if (hasFlag()) return;
+  var RE = /\uD83C\uDDF9\uD83C\uDDFC|\uD83C\uDDEF\uD83C\uDDF5/;
+  var SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, OPTION: 1, SELECT: 1, TITLE: 1, svg: 1 };
+  function fixText(t) {
+    var p = t.parentNode;
+    if (!p || SKIP[p.nodeName] || (p.classList && p.classList.contains('szflg')) || p.isContentEditable) return;
+    var v = t.nodeValue, m;
+    if (!v || !(m = RE.exec(v))) return;
+    var rest = t.splitText(m.index); rest.splitText(m[0].length);
+    var sp = document.createElement('span'); sp.className = 'szflg ' + (m[0] === TW ? 'tw' : 'jp');
+    p.replaceChild(sp, rest); sp.appendChild(rest);
+    fixText(sp.nextSibling && sp.nextSibling.nodeType === 3 ? sp.nextSibling : document.createTextNode(''));
+  }
+  function walk(n) {
+    if (n.nodeType === 3) { fixText(n); return; }
+    if (n.nodeType !== 1 || SKIP[n.nodeName]) return;
+    var w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT, null, false), a = [], t;
+    while ((t = w.nextNode())) if (RE.test(t.nodeValue)) a.push(t);
+    for (var i = 0; i < a.length; i++) fixText(a[i]);
+  }
+  function start() {
+    walk(document.body);
+    new MutationObserver(function (ms) {
+      for (var i = 0; i < ms.length; i++) {
+        var m = ms[i];
+        if (m.type === 'characterData') fixText(m.target);
+        else for (var j = 0; j < m.addedNodes.length; j++) walk(m.addedNodes[j]);
+      }
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+})();
+</script>
 </head>
 <body>
 <div id="root"></div>
