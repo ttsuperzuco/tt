@@ -12504,6 +12504,8 @@ var PROCSTOCKCSS_ =
   '.pstbl.h6 th{white-space:nowrap;font-size:10px;padding:6px 1px;}' +
   '.pstbl.h6 td.n{white-space:nowrap;font-size:11px;padding-left:5px;}' +
   '.pstbl.h6 .gap{width:8px;min-width:8px;padding:0;background:transparent;border:0;}' +
+  '.ps .exgo.psmove{background:#7a5c2e;margin-top:12px;}' +
+  '.pssub{color:#fde68a;text-align:center;font-size:15px;font-weight:900;margin:2px 0 8px;}' +
   /* ★2026-12-26 まるちゃん「入力した数と推定のズレを比べた表」（ズレがある時だけ・補充の表の前に出す） */
   '.psdft{color:#fff;text-align:center;font-size:24px;font-weight:900;line-height:1.35;margin:8px 0 12px;}' +
   '.psdf td{font-size:18px;}' +
@@ -12535,6 +12537,9 @@ function procStockScript_(C) {
     window.scrollTo(0, 0);
   }
   var vals = {}, cur = 0, fromList = false, digits = '', staffLabel = '', sending = false;
+  // ★2026-12-26 まるちゃん「🍅宅➡お店　在庫移動入力」＝同じ入力の流れを mode='move' で使う（数は家からお店へ移した数）
+  var mode = 'stock';
+  function isMove() { return mode === 'move'; }
   function cfg() { try { return JSON.parse(localStorage.getItem('sz_cfg') || '{}'); } catch (e) { return {}; } }
   function labels() { return (typeof _labelsFromCfg_ === 'function') ? _labelsFromCfg_(cfg()) : {}; }
   // お店のパソコン（お店受付PC・パソコン版のズコ）とお店スマホは、誰が入れたか分からない＝人をえらぶ。
@@ -12563,6 +12568,9 @@ function procStockScript_(C) {
     cur = i; fromList = !!back; digits = (vals[i] !== undefined) ? String(vals[i]) : '';
     $('psStep').textContent = (i + 1) + ' / ' + ITEMS.length;
     $('psName').textContent = ITEMS[i];
+    $('psSub').textContent = isMove() ? '家からお店へ移した数（移していない品物は 0）' : '';
+    $('psSub').style.display = isMove() ? '' : 'none';
+    var hn = document.querySelector('#psItem .bname'); if (hn) hn.textContent = isMove() ? '🍅宅➡お店　在庫移動入力' : 'お店　現在個数入力';
     $('psWho1').textContent = '入力する人：' + staffLabel;
     $('psOk').textContent = fromList ? 'これでOK → 一覧へもどる' : (i === ITEMS.length - 1 ? 'これでOK → 一覧へ' : 'これでOK → 次へ');
     drawBox(); show('psItem');
@@ -12606,6 +12614,8 @@ function procStockScript_(C) {
     }
     $('psRows').innerHTML = h;
     $('psWho2').textContent = '入力する人：' + staffLabel;
+    var hl = document.querySelector('#psList .bname'); if (hl) hl.textContent = isMove() ? '移した数' : '入力した在庫';
+    $('psSend').textContent = isMove() ? 'これで登録' : 'これで在庫を登録';
     $('psSt').textContent = '';
     $('psSend').disabled = false;
     show('psList');
@@ -12638,6 +12648,15 @@ function procStockScript_(C) {
       if (r.status === 'pending' || r.status === 'running' || r.status === 'queued' || r.status === '') { setTimeout(function () { poll(id); }, 1000); return; }
       if (r.status !== 'done') { fail('登録できませんでした：' + (r.result || r.status)); return; }
       sending = false;
+      if (isMove()) {
+        // 在庫移動は補充の表を出さない（推定の表は「現在庫数（推定・◯/◯）」で見られる＝読み直してボタンの日付を新しくする）
+        $('psDoneMsg').innerHTML = '在庫移動を登録しました<small>' + esc(doneAt.slice(0, 16).replace(/-/g, '/')) + '　' + esc(staffLabel) + '</small>';
+        $('psDoneMsg').style.display = '';
+        $('psTbl').innerHTML = '';
+        show('psDone');
+        setTimeout(loadLatest, 4000);
+        return;
+      }
       $('psDoneMsg').innerHTML = '在庫を登録しました<small>' + esc(doneAt.slice(0, 16).replace(/-/g, '/')) + '　' + esc(staffLabel) + '</small>';
       drawTable(r.result);
       // ★2026-12-26 まるちゃん決定：推定とのズレがある時だけ先に「プロセル在庫にズレがあります」→「確認しました。補充の表へ」。
@@ -12732,7 +12751,8 @@ function procStockScript_(C) {
   function openNow() {
     var e = latest.est;
     $('psNowWho').textContent = (e && e.base_at)
-      ? e.base_at.slice(0, 16).replace(/-/g, '/') + '　' + (e.base_staff || '') + 'さんが数えた在庫から、その後の施術で使った分を引いた推定です'
+      ? e.base_at.slice(0, 16).replace(/-/g, '/') + '　' + (e.base_staff || '') + 'さんが数えた在庫' +
+        (e.moved ? 'に、その後🍅宅から移した分を足し、施術で使った分を引いた推定です' : 'から、その後の施術で使った分を引いた推定です')
       : '登録：' + latest.at.slice(0, 16).replace(/-/g, '/') + '　' + (latest.staff || '');
     drawTable(latest, $('psNowTbl'), latest.at);
     show('psNow');
@@ -12740,24 +12760,39 @@ function procStockScript_(C) {
   $('psBackNow').addEventListener('click', function (e) { e.preventDefault(); show('psMenu'); });
   $('psSend').addEventListener('click', function () {
     if (sending) return;
-    var counts = {};
+    var counts = {}, total = 0;
     for (var i = 0; i < ITEMS.length; i++) {
       if (vals[i] === undefined) { popup(ITEMS[i] + ' の数がまだ入っていません'); return; }
-      counts[ITEMS[i]] = vals[i];
+      counts[ITEMS[i]] = vals[i]; total += vals[i];
     }
+    if (!isMove()) { sendNow(counts); return; }
+    // ★2026-12-26 まるちゃん🎤「今回入力した数量をお店の在庫数に足してもよろしいでしょうか、というボックスを出す」
+    if (!total) { popup('移した品物がありません。移した数を入力してください😊'); return; }
+    szPopup_('今回入力した数量をお店の在庫数に足してもよろしいでしょうか？',
+      { cancel: true, icon: '📦', yesLabel: 'はい', noLabel: 'いいえ', onYes: function () { sendNow(counts); } });
+  });
+  function sendNow(counts) {
+    if (sending) return;
     sending = true; polls = 0; doneAt = stamp(new Date());
     $('psSend').disabled = true; $('psSt').textContent = '登録しています…';
     jsonp({ action: 'submit', key: C.key, op: 'procell_stock_save',
             who: window.__SZ_WHO_ || '', role: window.__SZ_ROLE_ || '', device: window.__SZ_DEVICE_ || '',
-            fields: JSON.stringify({ staff: staffLabel, at: doneAt, counts: counts }) },
+            fields: JSON.stringify({ staff: staffLabel, at: doneAt, counts: counts, kind: isMove() ? 'move' : '' }) },
       function (r) {
         if (!r || !r.ok || !r.id) { fail('登録できませんでした：' + ((r && r.error) || '不明')); return; }
         setTimeout(function () { poll(r.id); }, 1000);
       });
-  });
+  }
 
   // ── はじめ ──
   $('psStart').addEventListener('click', function () {
+    mode = 'stock';
+    vals = {};
+    if (needPick()) { staffLabel = ''; drawPeople(); show('psWho'); }
+    else { staffLabel = autoLabel(); openItem(0, false); }
+  });
+  $('psMove').addEventListener('click', function () {
+    mode = 'move';
     vals = {};
     if (needPick()) { staffLabel = ''; drawPeople(); show('psWho'); }
     else { staffLabel = autoLabel(); openItem(0, false); }
@@ -12809,6 +12844,8 @@ function renderProcStockPage_(base, staff, dev) {
     '<div class="ps">' +
       '<div id="psMenu">' + head('📦', 'プロセル在庫') +
         '<button type="button" class="exgo" id="psStart">お店　現在個数入力</button>' +
+        // ★2026-12-26 まるちゃん「お店の下に 🍅宅➡お店 在庫移動入力 ボタンをつくって」
+        '<button type="button" class="exgo psmove" id="psMove">🍅宅➡お店　在庫移動入力</button>' +
         '<button type="button" class="psnowbtn" id="psNowBtn">現在庫数</button>' +
       '</div>' +
       '<div id="psNow" style="display:none">' + inBack('psBackNow') + head('📦', '現在庫数') +
@@ -12822,6 +12859,7 @@ function renderProcStockPage_(base, staff, dev) {
       '<div id="psItem" style="display:none">' + inBack('psBackItem') + head('📦', 'お店　現在個数入力') +
         '<div class="psstep" id="psStep"></div>' +
         '<div class="psname" id="psName"></div>' +
+        '<div class="pssub" id="psSub" style="display:none"></div>' +
         '<div class="exbox psbox" id="psBox"></div>' +
         '<div class="expad" id="psPad">' + EXPADHTML_ + '</div>' +
         '<button type="button" class="exgo" id="psOk">これでOK → 次へ</button>' +
