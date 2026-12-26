@@ -15746,7 +15746,7 @@ function renderUriageBookPage_(base, staff, dev) {
             '<button type="button" class="ubcntok" data-k="ok">この内容でOK</button></div>' +
           // ★2026-12-26 まるちゃん「はっぴょうなしのところも　びこうをにゅうりょくさせたい　NO31とグミ茶だけ」→「それで作って」
           //   ＝ホホバ・グミ茶だけ、内容の確認の次に備考（書かなくても進める）。売上帳簿の文には入れず、販売管理表の備考へ届ける。
-          '<div id="ubFwNote"><div class="ubfwnote">お客様の感想などを書いてください😊' +
+          '<div id="ubFwNote"><div class="ubfwnote">感想やその他備考を書いてください😊' +
             '<span class="ubfwex">例：</span><span class="ubfwex">「このお茶さっぱりしていてすごく美味しい！！」</span>' +
             '<span class="ubfwex">「日本にお土産で持って帰りたい！」</span><span class="ubfwex">「ホホバを使ってからホホバを手放せません！」</span></div>' +
             '<textarea id="ubFwNoteIn" class="ubfwin ubfwta" maxlength="200"></textarea>' +
@@ -18631,7 +18631,8 @@ function renderHanbaiPage_(base, staff, dev, product) {
         // ★2026-12-26 まるちゃん「空欄かじゃなくて　お客様の感想などを書いてください　にこにこまーくにして
         //   例　このお茶美味しい！！」日本にお土産で持って帰りたい！」　「ホホバ大好き！！」　をみせる」（書かなくても登録はできる＝今まで通り）
         //   ★同日 まるちゃん「「このお茶さっぱりしていてすごく美味しい！！」「ホホバを使ってからホホバを手放せません！」」＝1つ目と3つ目の例を差し替え
-        '<div class="hbhint">お客様の感想などを書いてください😊' +
+        // ★2026-12-26 まるちゃん「感想やその他備考を書いて」＝案内の文を変えた（發票なしの備考も同じ）
+        '<div class="hbhint">感想やその他備考を書いてください😊' +
           '<small class="hbnoteex">例：<span>「このお茶さっぱりしていてすごく美味しい！！」</span><span>「日本にお土産で持って帰りたい！」</span>' +
           '<span>「ホホバを使ってからホホバを手放せません！」</span></small></div>' +
         '<textarea class="hbin" id="hbNoteIn" maxlength="200"></textarea>' +
