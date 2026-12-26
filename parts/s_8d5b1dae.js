@@ -35,6 +35,9 @@ var PROCSTOCKCSS_ =
   '.pstbl.h6{background:transparent;box-shadow:none;}' +
   '.pstbl.h6 td:not(.o):not(.hm):not(.gap){background:#fff;}' +
   '.pstbl.h6 .gap{width:8px;min-width:8px;padding:0;background:transparent;border:0;}' +
+  '.pstbl th.hq{background:#7a5c2e;line-height:1.15;}' +
+  '.pstbl td.hq{background:#fdf6ec;color:#94a3b8;font-size:15px;font-weight:900;}' +
+  '.pstbl td.hq.y{background:#dc2626;color:#fff;font-size:15px;}' +
   '.pstitle{color:#fff;font-weight:900;font-size:26px;line-height:1.3;margin:18px 4px 4px;text-align:center;}' +
   '.psnone{color:#fde047;font-weight:900;font-size:28px;line-height:1.4;text-align:center;margin:14px 0 6px;text-shadow:0 2px 6px rgba(0,0,0,.35);}' +
   '.pstnote{color:#eaf6fb;font-weight:700;font-size:14px;line-height:1.5;margin:4px 4px 10px;}' +

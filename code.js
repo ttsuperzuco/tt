@@ -12500,6 +12500,10 @@ var PROCSTOCKCSS_ =
   '.pstbl.h6{background:transparent;box-shadow:none;}' +
   '.pstbl.h6 td:not(.o):not(.hm):not(.gap){background:#fff;}' +
   '.pstbl.h6 .gap{width:8px;min-width:8px;padding:0;background:transparent;border:0;}' +
+  /* ★2026-12-26 「本社に注文必要？」の列（必要＝赤地に白で目立たせる・×＝薄い灰色） */
+  '.pstbl th.hq{background:#7a5c2e;line-height:1.15;}' +
+  '.pstbl td.hq{background:#fdf6ec;color:#94a3b8;font-size:15px;font-weight:900;}' +
+  '.pstbl td.hq.y{background:#dc2626;color:#fff;font-size:15px;}' +
   '.pstitle{color:#fff;font-weight:900;font-size:26px;line-height:1.3;margin:18px 4px 4px;text-align:center;}' +
   '.psnone{color:#fde047;font-weight:900;font-size:28px;line-height:1.4;text-align:center;margin:14px 0 6px;text-shadow:0 2px 6px rgba(0,0,0,.35);}' +
   '.pstnote{color:#eaf6fb;font-weight:700;font-size:14px;line-height:1.5;margin:4px 4px 10px;}' +
@@ -12639,12 +12643,14 @@ function procStockScript_(C) {
     for (var q = 0; q < t.rows.length; q++) if (t.rows[q].length > 5) home = true;
     var h = '<div class="pstitle">' + (md.length === 2 ? (+md[0]) + '月' + (+md[1]) + '日<br>' : '') + 'プロセル在庫の補充必要数</div>' +
       '<div class="pstbl' + (home ? ' h6' : '') + '"><table><thead><tr><th>品物</th><th>今の<br>お店在庫</th><th>1か月の<br>予約分</th><th>予備分</th><th class="o">必要<br>補充数</th>' +
-      (home ? '<th class="gap"></th><th class="hm">🍅宅<br>在庫数</th>' : '') + '</tr></thead><tbody>';
+      (home ? '<th class="gap"></th><th class="hm">🍅宅<br>在庫数</th><th class="hq">本社に<br>注文<br>必要？</th>' : '') + '</tr></thead><tbody>';
     for (var i = 0; i < t.rows.length; i++) {
       var x = t.rows[i];
       h += '<tr><td class="n">' + esc(x[0]) + '</td><td>' + esc(x[1]) + '</td><td>' + esc(x[2]) + '</td><td>' + esc(x[3]) + '</td>' +
         '<td class="o' + (x[4] ? '' : ' z') + '">' + esc(x[4]) + '</td>' +
-        (home ? '<td class="gap"></td><td class="hm">' + esc(x[5] === undefined ? '' : x[5]) + '</td>' : '') + '</tr>';
+        (home ? '<td class="gap"></td><td class="hm">' + esc(x[5] === undefined ? '' : x[5]) + '</td>' +
+          // ★2026-12-26 まるちゃん依頼「本社に注文必要？ 必要なら目立つように・それ以外は×」（判断は自宅PCの procell_forecast.order_mark・ここは描くだけ）
+          '<td class="hq' + (x[6] === '必要' ? ' y' : '') + '">' + esc(x[6] === undefined ? '' : x[6]) + '</td>' : '') + '</tr>';
     }
     h += '</tbody></table></div>';
     // ★2026-10-02 まるちゃん指定：補充が1つも要らない時は、表の下に大きく目立つ色で知らせる。
