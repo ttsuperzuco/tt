@@ -13049,6 +13049,7 @@ var UBCSS_ =
   '.ubpay button.on::before{content:"✓ ";}' +
   '.ubpay.ubpay2{grid-template-columns:repeat(2,1fr);}' +
   '.ubquick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 8px;}' +
+  '.ubquick button.on{border-color:#2563eb;background:#dbeafe;color:#1e3a8a;}' +
   '.ubquick button{border:2px solid #cbd5e1;background:#f8fafc;color:#0f172a;border-radius:10px;padding:12px 2px;font:inherit;font-size:14px;font-weight:900;cursor:pointer;line-height:1.25;word-break:keep-all;}' +
   '.ubcnt{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9000;align-items:center;justify-content:center;padding:16px;}' +
   '.ubcntbox{background:#fff;border-radius:16px;padding:18px 16px;width:100%;max-width:360px;color:#0f172a;}' +
@@ -13644,7 +13645,9 @@ function uriageBookScript_(C) {
         var tr9 = y9.amount == null && y9.transfer != null;
         var v9 = tr9 ? Number(y9.transfer) : y9.amount;
         var kd = ubOthKind_(y9.label, v9);
+        // ★2026-12-26 まるちゃん「これ時間もだそうよ」「發票ありとおなじで時刻でだす」＝一番左に時刻（足した時刻・係が付ける。前からの行は空）
         return '<tr class="r' + (y9._pend ? ' pend' : '') + (y9._del ? ' del' : '') + (v9 == null || kd === '記録済み' ? ' vd' : '') + '" data-q="' + q9 + '">' +
+          '<td class="w">' + esc(y9.time || '') + '</td>' +
           '<td class="cu e" data-c="J" data-p="cu">' + (sp9.num ? '<span class="nm">' + ubNameHtml_(sp9.name) + '</span><span class="sub">' + esc(sp9.num) + '</span>' : '') + '</td>' +
           '<td class="d e" data-c="J" data-p="dt">' + esc(sp9.rest) + '</td>' +
           '<td class="n e" data-c="K">' + (tr9 ? '<span class="ubtrf">振込</span>' : '') +
@@ -13671,14 +13674,14 @@ function uriageBookScript_(C) {
           if (v9 < 0) rsum += v9;
         }
       }
-      var TH = '<div class="ubtbl ubsp"><table><thead><tr><th>お客様</th><th>明細</th><th class="r">金額</th><th></th></tr></thead><tbody>';
+      var TH = '<div class="ubtbl ubsp"><table><thead><tr><th>時刻</th><th>お客様</th><th>明細</th><th class="r">金額</th><th></th></tr></thead><tbody>';
       // ★2026-12-17 まるちゃん「合計６件　51560（うち振込50000）とかにすれば？」＝合計の下に「うち振込」を添える（返金も同じく添える）。
-      o = TH + (ob || '<tr><td colspan="4" class="ubnone">まだ行がありません</td></tr>') +
-        '</tbody><tfoot><tr><td colspan="2">合計（' + on + '件）</td><td class="n">' + osum.toLocaleString('ja-JP') +
+      o = TH + (ob || '<tr><td colspan="5" class="ubnone">まだ行がありません</td></tr>') +
+        '</tbody><tfoot><tr><td colspan="3">合計（' + on + '件）</td><td class="n">' + osum.toLocaleString('ja-JP') +
         (tsum9 ? '<div class="ubtrnote">（うち振込 ' + tsum9.toLocaleString('ja-JP') + '）</div>' : '') +
         (rsum ? '<div class="ubtrnote">（うち返金 ' + rsum.toLocaleString('ja-JP') + '）</div>' : '') + '</td><td></td></tr></tfoot></table></div>';
       if (eb) o += '<div class="ubexh">💸 経費（売上には含めません）</div>' + TH + eb +
-        '</tbody><tfoot><tr><td colspan="2">経費の合計（' + en + '件）</td><td class="n">' + esum.toLocaleString('ja-JP') + '</td><td></td></tr></tfoot></table></div>';
+        '</tbody><tfoot><tr><td colspan="3">経費の合計（' + en + '件）</td><td class="n">' + esum.toLocaleString('ja-JP') + '</td><td></td></tr></tfoot></table></div>';
       $('ubOthers').innerHTML = o;
     }
     // ★2026-11-14 發票の作廢＝今日打った發票の記録（取り込みが残した物）から選ぶ。番号を打たせない（打ち間違い・書き忘れを無くす）。
@@ -14318,8 +14321,16 @@ function uriageBookScript_(C) {
     function (k) { if (k === 'num' && OW) OW.run(); });
   var OW = nameWatch(OK2, 'ubOthName', 'ubOthNameMsg');
   $('ubOthName').addEventListener('focus', OK2.close);
+  var OTH_PICK = null;   // 選んだ内容（お客様を聞く内容の時、「次へ」を押すまで持っておく）
+  function othCust(q) {   // 顧客番号・氏名の欄と「次へ」を出す・隠す。選んだボタンに色を付ける
+    OTH_PICK = q;
+    [].forEach.call(document.querySelectorAll('#ubOther .ubocu'), function (x) { x.style.display = q ? '' : 'none'; });
+    if (!q) $('ubOthNameMsg').style.display = 'none';
+    $('ubOthNumLb').textContent = q && q[0] === '返金' ? '顧客番号（返金は必須）' : '顧客番号（未記入可）';
+    [].forEach.call($('ubOthQuick').querySelectorAll('button'), function (b) { b.classList.toggle('on', !!q && OTH_QUICK[+b.getAttribute('data-i')] === q); });
+  }
   $('ubGoOther').addEventListener('click', function () {
-    OW.reset(); OK2.set('num', ''); OK2.close(); $('ubFw').style.display = 'none'; show('ubOther');
+    OW.reset(); OK2.set('num', ''); OK2.close(); othCust(null); $('ubFw').style.display = 'none'; show('ubOther');
   });
   $('ubOthBack').addEventListener('click', function (e) { e.preventDefault(); $('ubFw').style.display = 'none'; show('ubNoInv'); });
   // ★2026-12-18 まるちゃん「推奨どおりで作って」＝よく使う項目のボタン（9〜12月の発票なし165行の多い順）。
@@ -14359,12 +14370,23 @@ function uriageBookScript_(C) {
     var b = e.target.closest('button'); if (!b) return;
     var q = OTH_QUICK[+b.getAttribute('data-i')];
     OK2.close();
+    if (q[0] === '経費') { OW.reset(); OK2.set('num', ''); othCust(null); fwStart(q); return; }   // 経費＝お客様を聞かない
+    othCust(q);
+    try { $('ubOthNext').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e2) {}
+  });
+  $('ubOthNext').addEventListener('click', function () {
+    var q = OTH_PICK; if (!q) return;
+    OK2.close();
+    if (q[0] === '返金' && !OK2.raw('num')) { popup('返金はお客様番号を入力してください😊'); return; }
+    fwStart(q);
+  });
+  function fwStart(q) {
     FW = { q: q, step: '', what: q[0] === 'その他' ? '' : q[0], amt: '', neg: q[1] === '-', pay: '現金', sell: 0, gift: 0,
            pick: {}, sc: { mini: 0 }, gk: {} };
     var L0 = fwSetL() || []; for (var li = 0; li < L0.length; li++) FW.sc[L0[li].k] = 0;
     $('ubFw').style.display = 'flex';
     fwStep(fwJojoba() ? 'pick' : q[2] ? 'cnt' : 'txt');
-  });
+  }
   function drawPick() {
     var h = '';
     var L = fwSetL() || [];
@@ -15568,13 +15590,17 @@ function renderUriageBookPage_(base, staff, dev) {
         '<div class="ubf">' +
           // ★2026-11-08 まるちゃん「顧客番号（未記入可）・氏名（未記入可）の欄（ひとますでいい・欄の後ろに様）」
           //   表には今までと同じ形「F000○○様　プロセルアフターセラム」で書く（番号＋氏名＋様＋全角の空白＋内容）。
-          '<label>顧客番号（未記入可）</label><div class="ubrow"><div class="ubnumrow"><div class="ubbox" data-pk="num" data-ph="押して入力"></div>' +
-            '<button type="button" data-pok="num" class="ubok" style="display:none">入力OK</button></div></div>' +
-          '<label>氏名（未記入可）</label><div class="ubnamerow"><input id="ubOthName"><span class="ubu">様</span></div>' +
-            '<div class="ubnf" id="ubOthNameMsg" style="display:none">該当する顧客が存在しません</div>' +
           // ★2026-12-18 まるちゃん「よく使う項目は選択できるようにしたら？」＝押すと内容と金額が入る（手入力もそのまま使える）。
+          // ★2026-12-26 まるちゃん「①②推奨」＝内容を先に選ぶ（前は氏名の欄が一番上＝そこに「経費」と書かれた）。
+          //   経費はお客様を聞かずにそのまま進む。ほかの内容は、選んだ後に顧客番号・氏名の欄と「次へ」を出す（.ubocu）。
+          //   返金は顧客番号が必須（まるちゃん決定：返金の行の頭の番号で、その方の發票が作廢されたかを機械が見るため）。
           '<label>内容（ボタンを押してください😊）</label><div class="ubquick" id="ubOthQuick"></div>' +
+          '<label class="ubocu" id="ubOthNumLb" style="display:none">顧客番号（未記入可）</label><div class="ubrow ubocu" style="display:none"><div class="ubnumrow"><div class="ubbox" data-pk="num" data-ph="押して入力"></div>' +
+            '<button type="button" data-pok="num" class="ubok" style="display:none">入力OK</button></div></div>' +
+          '<label class="ubocu" style="display:none">氏名（未記入可）</label><div class="ubnamerow ubocu" style="display:none"><input id="ubOthName"><span class="ubu">様</span></div>' +
+            '<div class="ubnf" id="ubOthNameMsg" style="display:none">該当する顧客が存在しません</div>' +
         '</div>' +
+        '<button type="button" class="exgo ubocu" id="ubOthNext" style="display:none">次へ</button>' +
         '<div class="ubcnt" id="ubFw" style="display:none"><div class="ubcntbox">' +
           '<div class="ubcntttl" id="ubFwTtl"></div>' +
           // ★2026-12-26 ホホバNo.31は、先に中身を選ぶ（複数選択可）→ 選んだ物の数（ubFwSetRows）
