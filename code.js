@@ -12496,6 +12496,10 @@ var PROCSTOCKCSS_ =
   '.pstbl.h6 th{font-size:11px;padding:6px 2px;}' +
   '.pstbl.h6 td{padding:8px 2px;}' +
   '.pstbl.h6 td.n{font-size:12px;padding-left:6px;}' +
+  /* ★同日 まるちゃん「ここの左は青い背景でスペースあけて 別の数だから」＝🍅宅の列の左に、背景の青が見える隙間 */
+  '.pstbl.h6{background:transparent;box-shadow:none;}' +
+  '.pstbl.h6 td:not(.o):not(.hm):not(.gap){background:#fff;}' +
+  '.pstbl.h6 .gap{width:8px;min-width:8px;padding:0;background:transparent;border:0;}' +
   '.pstitle{color:#fff;font-weight:900;font-size:26px;line-height:1.3;margin:18px 4px 4px;text-align:center;}' +
   '.psnone{color:#fde047;font-weight:900;font-size:28px;line-height:1.4;text-align:center;margin:14px 0 6px;text-shadow:0 2px 6px rgba(0,0,0,.35);}' +
   '.pstnote{color:#eaf6fb;font-weight:700;font-size:14px;line-height:1.5;margin:4px 4px 10px;}' +
@@ -12635,12 +12639,12 @@ function procStockScript_(C) {
     for (var q = 0; q < t.rows.length; q++) if (t.rows[q].length > 5) home = true;
     var h = '<div class="pstitle">' + (md.length === 2 ? (+md[0]) + '月' + (+md[1]) + '日<br>' : '') + 'プロセル在庫の補充必要数</div>' +
       '<div class="pstbl' + (home ? ' h6' : '') + '"><table><thead><tr><th>品物</th><th>今の<br>お店在庫</th><th>1か月の<br>予約分</th><th>予備分</th><th class="o">必要<br>補充数</th>' +
-      (home ? '<th class="hm">🍅宅<br>在庫数</th>' : '') + '</tr></thead><tbody>';
+      (home ? '<th class="gap"></th><th class="hm">🍅宅<br>在庫数</th>' : '') + '</tr></thead><tbody>';
     for (var i = 0; i < t.rows.length; i++) {
       var x = t.rows[i];
       h += '<tr><td class="n">' + esc(x[0]) + '</td><td>' + esc(x[1]) + '</td><td>' + esc(x[2]) + '</td><td>' + esc(x[3]) + '</td>' +
         '<td class="o' + (x[4] ? '' : ' z') + '">' + esc(x[4]) + '</td>' +
-        (home ? '<td class="hm">' + esc(x[5] === undefined ? '' : x[5]) + '</td>' : '') + '</tr>';
+        (home ? '<td class="gap"></td><td class="hm">' + esc(x[5] === undefined ? '' : x[5]) + '</td>' : '') + '</tr>';
     }
     h += '</tbody></table></div>';
     // ★2026-10-02 まるちゃん指定：補充が1つも要らない時は、表の下に大きく目立つ色で知らせる。

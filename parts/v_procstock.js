@@ -121,12 +121,12 @@ function procStockScript_(C) {
     for (var q = 0; q < t.rows.length; q++) if (t.rows[q].length > 5) home = true;
     var h = '<div class="pstitle">' + (md.length === 2 ? (+md[0]) + '月' + (+md[1]) + '日<br>' : '') + 'プロセル在庫の補充必要数</div>' +
       '<div class="pstbl' + (home ? ' h6' : '') + '"><table><thead><tr><th>品物</th><th>今の<br>お店在庫</th><th>1か月の<br>予約分</th><th>予備分</th><th class="o">必要<br>補充数</th>' +
-      (home ? '<th class="hm">🍅宅<br>在庫数</th>' : '') + '</tr></thead><tbody>';
+      (home ? '<th class="gap"></th><th class="hm">🍅宅<br>在庫数</th>' : '') + '</tr></thead><tbody>';
     for (var i = 0; i < t.rows.length; i++) {
       var x = t.rows[i];
       h += '<tr><td class="n">' + esc(x[0]) + '</td><td>' + esc(x[1]) + '</td><td>' + esc(x[2]) + '</td><td>' + esc(x[3]) + '</td>' +
         '<td class="o' + (x[4] ? '' : ' z') + '">' + esc(x[4]) + '</td>' +
-        (home ? '<td class="hm">' + esc(x[5] === undefined ? '' : x[5]) + '</td>' : '') + '</tr>';
+        (home ? '<td class="gap"></td><td class="hm">' + esc(x[5] === undefined ? '' : x[5]) + '</td>' : '') + '</tr>';
     }
     h += '</tbody></table></div>';
     var any = false;
