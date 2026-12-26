@@ -12570,7 +12570,7 @@ function procStockScript_(C) {
     $('psName').textContent = ITEMS[i];
     $('psSub').textContent = isMove() ? '家からお店へ移した数（移していない品物は 0）' : '';
     $('psSub').style.display = isMove() ? '' : 'none';
-    var hn = document.querySelector('#psItem .bname'); if (hn) hn.textContent = isMove() ? '🍅宅➡お店　在庫移動入力' : 'お店　現在個数入力';
+    var hn = document.querySelector('#psItem .bname'); if (hn) { hn.textContent = isMove() ? '🍅宅➡お店　在庫移動入力' : 'お店　現在個数入力'; hn.style.fontSize = isMove() ? '22px' : ''; }
     $('psWho1').textContent = '入力する人：' + staffLabel;
     $('psOk').textContent = fromList ? 'これでOK → 一覧へもどる' : (i === ITEMS.length - 1 ? 'これでOK → 一覧へ' : 'これでOK → 次へ');
     drawBox(); show('psItem');
