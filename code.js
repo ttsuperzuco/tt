@@ -12492,7 +12492,8 @@ var PROCSTOCKCSS_ =
   '.pstbl td.o.z{background:#f1f5f9;color:#94a3b8;font-size:16px;}' +
   /* ★2026-12-26 「🍅宅 在庫数」の列（6列になる時は少し詰める） */
   '.pstbl th.hm{background:#7a5c2e;}' +
-  '.pstbl td.hm{background:#fdf6ec;color:#7a5c2e;font-size:17px;font-weight:900;}' +
+  /* ★同日 まるちゃん🎤「白が背景だと左のお店の数と混ざる→青の背景に」＝🍅宅の2列は背景の青のまま・白い字 */
+  '.pstbl td.hm{background:transparent;color:#fff;font-size:17px;font-weight:900;border-top:1px solid rgba(255,255,255,.25);}' +
   '.pstbl.h6 th{font-size:11px;padding:6px 2px;}' +
   '.pstbl.h6 td{padding:8px 2px;}' +
   '.pstbl.h6 td.n{font-size:12px;padding-left:6px;}' +
@@ -12505,7 +12506,7 @@ var PROCSTOCKCSS_ =
   '.pstbl.h6 .gap{width:8px;min-width:8px;padding:0;background:transparent;border:0;}' +
   /* ★2026-12-26 「本社に注文必要？」の列（必要＝赤地に白で目立たせる・×＝薄い灰色） */
   '.pstbl th.hq{background:#7a5c2e;line-height:1.15;}' +
-  '.pstbl td.hq{background:#fdf6ec;color:#94a3b8;font-size:15px;font-weight:900;}' +
+  '.pstbl td.hq{background:transparent;color:#cfe3ec;font-size:15px;font-weight:900;border-top:1px solid rgba(255,255,255,.25);}' +
   '.pstbl td.hq.y{background:#dc2626;color:#fff;font-size:15px;}' +
   '.pstitle{color:#fff;font-weight:900;font-size:26px;line-height:1.3;margin:18px 4px 4px;text-align:center;}' +
   '.psnone{color:#fde047;font-weight:900;font-size:28px;line-height:1.4;text-align:center;margin:14px 0 6px;text-shadow:0 2px 6px rgba(0,0,0,.35);}' +
