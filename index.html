@@ -2073,7 +2073,13 @@
       }
     }
     // スタッフURLで名前が未選択なら、まず名前を選ばせる（選ぶまで他は出さない）。
-    if (staff && !who) { showPicker(people, labels, (cfg && cfg.claimed) || {}); return; }
+    // ★2026-12-26 まるちゃん「マンゴーさん・ココナッツさん（退職）とりんごさん（受付だけ）はスマホで登録できないようにして」
+    //   ＝tile_settings.json の noPhone に書いた人は名前選びに出さない（自動監視の tile_settings.py の NO_PHONE が正本・受付係でも断る）。
+    if (staff && !who) {
+      var noPhone = (cfg && cfg.noPhone) || [];
+      showPicker((people || []).filter(function (p) { return noPhone.indexOf(p) < 0; }), labels, (cfg && cfg.claimed) || {});
+      return;
+    }
 
     // 権限判定は code.js の関数を再利用＝GAS(①)と完全一致。
     var allow = (typeof personPerms_ === 'function')
