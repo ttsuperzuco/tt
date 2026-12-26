@@ -14198,7 +14198,9 @@ function uriageBookScript_(C) {
       var who = fwWho();
       $('ubFw').style.display = 'none';
       if (FW.mini) fwMini(FW.mini);   // ★2026-12-26 ミニボトルは販売管理の別の表へ（売上帳簿には書かない）
-      if (!FW.sell && !FW.gift) { show('ubNoInv'); return; }
+      // ★2026-12-26 Wakoさん「發票なしの売上が何度やっても反映されない」＝この条件に FW.mini が無く、
+      //   数を数えない項目（剃毛代・経費・その他 等＝sell・gift がいつも0）まで書かずに戻っていた（11:06〜）。ミニボトルだけの時に限る。
+      if (FW.mini && !FW.sell && !FW.gift) { show('ubNoInv'); return; }
       ask({ action: 'other', label: who ? who + '　' + FW.what : FW.what, amount: fwAmount(), pay: FW.pay }, 'その他を追加しています', function () { show('ubNoInv'); });
     }
   });

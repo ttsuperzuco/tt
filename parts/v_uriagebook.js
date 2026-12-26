@@ -1114,7 +1114,7 @@ function uriageBookScript_(C) {
       var who = fwWho();
       $('ubFw').style.display = 'none';
       if (FW.mini) fwMini(FW.mini);   
-      if (!FW.sell && !FW.gift) { show('ubNoInv'); return; }
+      if (FW.mini && !FW.sell && !FW.gift) { show('ubNoInv'); return; }
       ask({ action: 'other', label: who ? who + '　' + FW.what : FW.what, amount: fwAmount(), pay: FW.pay }, 'その他を追加しています', function () { show('ubNoInv'); });
     }
   });
