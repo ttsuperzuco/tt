@@ -13080,6 +13080,8 @@ var UBCSS_ =
   '.ubrf.done{background:#f1f5f9;border-style:dashed;}' +
   '.ubrf.none{text-align:center;font-size:16px;font-weight:800;color:#475569;border-style:dashed;}' +
   '.ubfwconf b.warn{color:#b91c1c;}' +
+  '.ubfwnote .ubfwex{display:block;color:#b45309;}' +
+  '.ubfwta{min-height:96px;resize:vertical;font-size:17px;font-weight:700;}' +
   '.ubfwin{width:100%;box-sizing:border-box;font:inherit;font-size:19px;font-weight:800;padding:12px;border:2px solid #94a3b8;border-radius:10px;}' +
   '.ubfwsign{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;}' +
   '.ubfwsign button,.ubfwpad button{border:2px solid #cbd5e1;background:#f8fafc;border-radius:10px;font:inherit;font-weight:900;cursor:pointer;color:#0f172a;}' +
@@ -14369,10 +14371,10 @@ function uriageBookScript_(C) {
   function fwGK() { return fwSetL() === NO31_SETS_; }
   function fwStep(st) {
     FW.step = st;
-    var P = { pick: 'ubFwPick', ref: 'ubFwRef', cnt: 'ubFwCnt', txt: 'ubFwTxt', amt: 'ubFwAmt', pay: 'ubFwPay', conf: 'ubFwConf' };
+    var P = { pick: 'ubFwPick', ref: 'ubFwRef', cnt: 'ubFwCnt', txt: 'ubFwTxt', note: 'ubFwNote', amt: 'ubFwAmt', pay: 'ubFwPay', conf: 'ubFwConf' };
     for (var k in P) $(P[k]).style.display = k === st ? '' : 'none';
     $('ubFwTtl').textContent = { pick: FW.q[0] + '：何を販売しましたか？', ref: '返金：どれの返金ですか？', cnt: fwJojoba() ? FW.q[0] + '：数の入力' : FW.q[0],
-      txt: '内容の確認', amt: '金額の入力', pay: '支払方法', conf: 'この内容で登録しますか？' }[st];
+      txt: '内容の確認', note: '備考入力', amt: '金額の入力', pay: '支払方法', conf: 'この内容で登録しますか？' }[st];
     if (st === 'pick') drawPick();
     if (st === 'ref') refLoad();
     if (st === 'txt') $('ubFwTxtNote').textContent = FW.ref && FW.ref.kind === 'none' ? '何の返金か入力してください😊（例：グミ茶1袋）' : '必要なら直してください😊（例：ホホバ3本）';
@@ -14381,6 +14383,7 @@ function uriageBookScript_(C) {
     if (st === 'txt') { var el = $('ubFwLabel'); el.value = FW.ref && FW.ref.kind === 'none' ? FW.refTxt : FW.what; try { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } catch (e2) {} }
     if (st === 'amt') drawAmt();
     if (st === 'conf') drawConf();
+    if (st === 'note') { var ne = $('ubFwNoteIn'); ne.value = FW.note || ''; try { ne.focus(); } catch (e4) {} }
   }
   $('ubOthQuick').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
@@ -14525,6 +14528,16 @@ function uriageBookScript_(C) {
       if (!ok) popup('通信が切れたため、ミニボトルの記録がまだ届いていません。入力は残してあるので、自動で送り直します。少し待っててくださいね🥺');
     });
   }
+  // ★2026-12-26 まるちゃん「はっぴょうなしのところも　びこうをにゅうりょくさせたい　NO31とグミ茶だけ」＝備考を販売管理へ送る。
+  //   売上帳簿に書いた行の文（label）と今日の日付で置き、帳簿から販売管理.py が同じ行を写す時に販売管理表の備考に入れる。
+  function fwNote(label, note) {
+    var d = new Date(), day = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    var f = { kind: 'book_note', product: fwSetL() === GUMI_SETS_ ? 'gumicha' : 'no31', date: day, label: label, note: note,
+              staff: (typeof SZSTAFF_ !== 'undefined' && SZSTAFF_.auto && SZSTAFF_.auto()) || window.__SZ_WHO_ || '' };
+    SZOUTBOX_.send('uriagebook', 'hanbai', f, '備考', function (ok) {
+      if (!ok) popup('通信が切れたため、備考がまだ届いていません。入力は残してあるので、自動で送り直します。少し待っててくださいね🥺');
+    });
+  }
   function drawConf() {
     var who = fwWho(), a = fwAmount();
     if (FW.mini && !FW.sell && !FW.gift) {   // ★2026-12-26 ミニボトルだけ＝売上帳簿には書かない
@@ -14551,15 +14564,17 @@ function uriageBookScript_(C) {
       (FW.mini ? '<div><span>ミニボトル</span><b>' + FW.mini + '本（売上帳簿には載りません）</b></div>' : '') +
       '<div><span>内容</span><b>' + esc(FW.what) + '</b></div>' +
       '<div><span>金額</span><b>' + (a < 0 ? '−' : '') + Math.abs(a).toLocaleString() + ' 元</b></div>' +
-      '<div><span>支払方法</span><b>' + esc(FW.pay) + '</b></div>';
+      '<div><span>支払方法</span><b>' + esc(FW.pay) + '</b></div>' +
+      (fwJojoba() && FW.note ? '<div><span>備考</span><b>' + esc(FW.note) + '</b></div>' : '');
   }
   $('ubFw').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     var k = b.getAttribute('data-k');
     if (k === 'cancel') { $('ubFw').style.display = 'none'; return; }
     if (k === 'back') {
-      var prev = { cnt: fwJojoba() ? 'pick' : '', txt: FW.ref ? 'ref' : FW.q[2] ? 'cnt' : '', amt: FW.ref && FW.ref.kind !== 'none' ? 'ref' : 'txt',
-                   pay: 'amt', conf: (FW.q[2] && !FW.sell) ? 'txt' : 'pay' }[FW.step];
+      var prev = { cnt: fwJojoba() ? 'pick' : '', txt: FW.ref ? 'ref' : FW.q[2] ? 'cnt' : '', note: 'txt',
+                   amt: FW.ref && FW.ref.kind !== 'none' ? 'ref' : fwJojoba() ? 'note' : 'txt',
+                   pay: 'amt', conf: (FW.q[2] && !FW.sell) ? (fwJojoba() ? 'note' : 'txt') : 'pay' }[FW.step];
       if (prev) fwStep(prev); else $('ubFw').style.display = 'none';
       return;
     }
@@ -14628,6 +14643,14 @@ function uriageBookScript_(C) {
       FW.what = $('ubFwLabel').value.trim();
       if (!FW.what) { popup('内容を入力してください😊'); return; }
       if (FW.ref && FW.ref.kind === 'none') { FW.refTxt = FW.what; FW.what = '返金（一覧に無い購入：' + FW.refTxt + '）'; FW.neg = true; }
+      if (fwJojoba()) { fwStep('note'); return; }   // ★2026-12-26 ホホバ・グミ茶は次に備考
+      return fwAfterNote();
+    }
+    if (FW.step === 'note' && k === 'ok') {
+      FW.note = String($('ubFwNoteIn').value || '').trim().slice(0, 200);
+      return fwAfterNote();
+    }
+    function fwAfterNote() {
       // プレゼントだけ＝0元（金額と支払方法は聞かずに確認へ）
       if (FW.q[2] && !FW.sell) { FW.amt = ''; FW.neg = false; FW.pay = '現金'; fwStep('conf'); return; }
       fwStep('amt'); return;
@@ -14668,6 +14691,7 @@ function uriageBookScript_(C) {
       // ★2026-12-26 返金で發票ありの品（まだ作廢していない）を選んだ時は、登録と一緒に受付係がその發票を作廢（返金）する
       if (FW.ref && FW.ref.kind === 'inv' && !FW.ref.voided) of.ref_inv = FW.ref.number;
       ask(of, 'その他を追加しています', function () { show('ubNoInv'); });
+      if (fwJojoba() && FW.note) fwNote(of.label, FW.note);   // ★2026-12-26 備考は販売管理（op=hanbai）の別の表へ
     }
   });
 
@@ -15720,6 +15744,13 @@ function renderUriageBookPage_(base, staff, dev) {
           '<div id="ubFwRef"><div class="ubrfsub" id="ubFwRefSub"></div><div id="ubFwRefList"></div></div>' +
           '<div id="ubFwTxt"><div class="ubfwnote" id="ubFwTxtNote">必要なら直してください😊（例：ホホバ3本）</div><input id="ubFwLabel" class="ubfwin">' +
             '<button type="button" class="ubcntok" data-k="ok">この内容でOK</button></div>' +
+          // ★2026-12-26 まるちゃん「はっぴょうなしのところも　びこうをにゅうりょくさせたい　NO31とグミ茶だけ」→「それで作って」
+          //   ＝ホホバ・グミ茶だけ、内容の確認の次に備考（書かなくても進める）。売上帳簿の文には入れず、販売管理表の備考へ届ける。
+          '<div id="ubFwNote"><div class="ubfwnote">お客様の感想などを書いてください😊' +
+            '<span class="ubfwex">例：</span><span class="ubfwex">「このお茶さっぱりしていてすごく美味しい！！」</span>' +
+            '<span class="ubfwex">「日本にお土産で持って帰りたい！」</span><span class="ubfwex">「ホホバを使ってからホホバを手放せません！」</span></div>' +
+            '<textarea id="ubFwNoteIn" class="ubfwin ubfwta" maxlength="200"></textarea>' +
+            '<button type="button" class="ubcntok" data-k="ok">次へ</button></div>' +
           '<div id="ubFwAmt"><div class="ubfwnote" id="ubFwAmtNote"></div><div class="ubfwsign" id="ubFwSign"><button type="button" data-sg="">＋ 売上</button><button type="button" data-sg="-">− 経費など</button></div>' +
             '<div class="ubfwamt" id="ubFwAmtV"></div><div class="ubfwpad"><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button><button type="button" data-n="5">5</button><button type="button" data-n="6">6</button><button type="button" data-n="7">7</button><button type="button" data-n="8">8</button><button type="button" data-n="9">9</button><button type="button" data-n="0">0</button><button type="button" data-n="clr">全消し</button><button type="button" data-n="del">⌫</button></div>' +
             '<button type="button" class="ubcntok" data-k="ok">この金額でOK</button></div>' +
