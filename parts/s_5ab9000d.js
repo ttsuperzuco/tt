@@ -1151,7 +1151,7 @@ function renderHanbaiPage_(base, staff, dev, product) {
         '<div class="hbok" id="hbMenuMsg" style="display:none"></div>' +
         '<button type="button" class="hbbig" id="hbGoTW"><span class="i">🇹🇼</span>台湾販売入力</button>' +
         (P.jp ? '<button type="button" class="hbbig" id="hbGoJP"><span class="i">🇯🇵</span>日本販売入力</button>' : '') +
-        '<button type="button" class="hbbig" id="hbGoStock"><span class="i">📦</span>' + P.name + ' 在庫調整</button>' +
+        '<button type="button" class="hbbig" id="hbGoStock"><span class="i">📦</span>在庫調整</button>' +
         ((product !== 'gumicha') ? '<button type="button" class="hbbig" id="hbGoHold"><span class="i">🔖</span>取り置き</button>' : '') +
         '<button type="button" class="hbbig" id="hbGoList"><span class="i">📋</span>販売管理表</button>' +
       '</div>' +
@@ -1247,7 +1247,7 @@ function renderHanbaiPage_(base, staff, dev, product) {
         '<button type="button" class="exgo" id="hbSend">登録する</button>' +
         '<div class="hbst" id="hbSt"></div>' +
       '</div>' +
-      '<div id="hbStPlace" style="display:none">' + inBack + head('📦', P.name + ' 在庫調整') +
+      '<div id="hbStPlace" style="display:none">' + inBack + head('📦', '在庫調整') +
         '<button type="button" class="hbbig" id="hbStShop"><span class="i">🏪</span>お店の在庫調整</button>' +
         '<button type="button" class="hbbig" id="hbStHome"><span class="i">🍅</span>Tomato自宅在庫調整</button>' +
       '</div>' +

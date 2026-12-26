@@ -17926,7 +17926,8 @@ function renderHanbaiPage_(base, staff, dev, product) {
         '<button type="button" class="hbbig" id="hbGoTW"><span class="i">🇹🇼</span>台湾販売入力</button>' +
         (P.jp ? '<button type="button" class="hbbig" id="hbGoJP"><span class="i">🇯🇵</span>日本販売入力</button>' : '') +
         // ★2026-10-21 まるちゃん「三つ目に No31お店在庫入力 ボタンを付けたい。内容はプロセルの在庫入力と同じ」
-        '<button type="button" class="hbbig" id="hbGoStock"><span class="i">📦</span>' + P.name + ' 在庫調整</button>' +
+        // ★2026-12-26 まるちゃん「No31はいらない　もうその画面なんだから」＝ボタンと見出しに品物の名前を付けない
+        '<button type="button" class="hbbig" id="hbGoStock"><span class="i">📦</span>在庫調整</button>' +
         // ★2026-12-22 まるちゃん「取り置きっていう本数も入れて」＝取り置きの一覧・追加・取り消し（同日 まるちゃん「みなにだす」＝全員に出す）
         ((product !== 'gumicha') ? '<button type="button" class="hbbig" id="hbGoHold"><span class="i">🔖</span>取り置き</button>' : '') +
         '<button type="button" class="hbbig" id="hbGoList"><span class="i">📋</span>販売管理表</button>' +
@@ -18026,7 +18027,7 @@ function renderHanbaiPage_(base, staff, dev, product) {
         '<div class="hbst" id="hbSt"></div>' +
       '</div>' +
       // ★2026-10-21 No31 お店在庫入力＝今お店にある本数を数字で入れて登録する（プロセル在庫と同じ形）
-      '<div id="hbStPlace" style="display:none">' + inBack + head('📦', P.name + ' 在庫調整') +
+      '<div id="hbStPlace" style="display:none">' + inBack + head('📦', '在庫調整') +
         '<button type="button" class="hbbig" id="hbStShop"><span class="i">🏪</span>お店の在庫調整</button>' +
         '<button type="button" class="hbbig" id="hbStHome"><span class="i">🍅</span>Tomato自宅在庫調整</button>' +
       '</div>' +
