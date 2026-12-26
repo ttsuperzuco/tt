@@ -17142,6 +17142,12 @@ var HANBAICSS_ =
   '.hbhold .t{flex:1;font-weight:900;font-size:17px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere;}' +
   '.hbhold .t small{display:block;font-size:13px;font-weight:700;color:#64748b;}' +
   '.hbhold .t b{color:#b45309;white-space:nowrap;}' +
+  // ★2026-12-26 まるちゃん「いつ取りに来るか記載して」＝次回のご予約と受け取り予定の行・予定のボタン
+  '.hbhold .pl{display:block;font-size:15px;font-weight:800;color:#0f172a;margin-top:4px;line-height:1.5;}' +
+  '.hbhold .pl.no{color:#b91c1c;}' +
+  '.hbhold .bt{display:flex;flex-direction:column;gap:8px;}' +
+  '.hbhold button.pn{background:#dbeafe;color:#1d4ed8;}' +
+  '.hbplanin{width:100%;box-sizing:border-box;font:inherit;font-size:18px;padding:12px;border-radius:12px;border:2px solid #94a3b8;margin-top:6px;}' +
   '.hbhold button{background:#fee2e2;color:#b91c1c;border:0;border-radius:10px;padding:10px 12px;font:inherit;font-size:15px;font-weight:900;cursor:pointer;white-space:nowrap;}' +
   '.hbtot{background:#fff;color:#0f172a;border-radius:14px;padding:12px 14px;margin:0 0 10px;font-weight:900;font-size:18px;display:flex;justify-content:space-around;flex-wrap:wrap;gap:6px;}' +
   '.hbtbl{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.15);}' +
@@ -17525,17 +17531,44 @@ function hanbaiScript_(C) {
         (sh ? '<small>お店の在庫　全部で' + sh.left + U + '（<span style="white-space:nowrap">取り置きを除くと' + sh.free + U + '</span>）</small>' : '');
       var h = '';
       for (var i = 0; i < hs.list.length; i++) {
-        var x = hs.list[i];   // [番号, お客様番号, お名前, 取り置き本数, 残り, 登録日, 備考]
+        var x = hs.list[i];   // [番号, お客様番号, お名前, 取り置き本数, 残り, 登録日, 備考, 次回のご予約, 受け取り予定]
+        // ★2026-12-26 まるちゃん「いつ取りに来るか記載して」＝受け取り予定（スタッフが書く）と次回のご予約（予約台帳から自動）
+        HPLAN[x[1]] = x[8] || '';
         h += '<div class="hbhold"><div class="t">' + esc(x[1]) + ' ' + esc(x[2]) + '<br><b>残り' + x[4] + U + '</b>' +
           (x[4] !== x[3] ? ' <small style="display:inline">（' + x[3] + U + 'のうち）</small>' : '') +
+          '<span class="pl' + (x[8] ? '' : ' no') + '">🗓 受け取り予定：' + esc(x[8] || '未定') + '</span>' +
+          '<span class="pl">📅 次回のご予約：' + esc(x[7] ? holdDay(x[7]) : 'なし') + '</span>' +
           '<small>' + esc(String(x[5]).slice(5).replace('-', '/')) + ' 登録' + (x[6] ? '　📝' + esc(x[6]) : '') + '</small></div>' +
-          '<button type="button" data-f="' + esc(x[1]) + '" data-n="' + esc(x[2]) + '">取り消し</button></div>';
+          '<div class="bt"><button type="button" class="pn" data-p="' + esc(x[1]) + '" data-n="' + esc(x[2]) + '">予定</button>' +
+          '<button type="button" data-f="' + esc(x[1]) + '" data-n="' + esc(x[2]) + '">取り消し</button></div></div>';
       }
       $('hbHoldRows').innerHTML = h || '<div class="hbempty">取り置きはありません</div>';
     });
   }
   $on('hbGoHold', 'click', function () { clearMsg(); holdOpen(); });
+  var HPLAN = {};
+  function holdDay(v) {   // "2027-01-09 15:30" → "1/9（土）15:30"
+    var m = /^(\d{4})-(\d{2})-(\d{2})\s*(.*)$/.exec(String(v)); if (!m) return v;
+    var w = '日月火水木金土'.charAt(new Date(+m[1], +m[2] - 1, +m[3]).getDay());
+    return (+m[2]) + '/' + (+m[3]) + '（' + w + '）' + (m[4] ? ' ' + m[4] : '');
+  }
   $('hbHoldRows').addEventListener('click', function (e) {
+    var pb = e.target.closest('button[data-p]');
+    if (pb) {   // ★2026-12-26 受け取り予定を書く（空にして保存すると「未定」に戻る）
+      var pf = pb.getAttribute('data-p'), pn = pb.getAttribute('data-n');
+      var mk = szPopup_('<div>' + esc(pf + ' ' + pn) + '<br>受け取り予定を入力してください😊</div>' +
+        '<input type="text" class="hbplanin" maxlength="80" placeholder="例：1/9のご来店時・1/6以降に郵送">',
+        { isHtml: true, icon: '🗓', cancel: true, yesLabel: '保存する', onYes: function () {
+          var v = String(inp.value || '').trim();
+          if (v === (HPLAN[pf] || '')) return;
+          ask({ kind: 'hold_plan', product: P.id, fnum: pf, plan: v, staff: who() }, '保存しています', function (err, d) {
+            if (err || !d || !d.ok) { popup('保存できませんでした：' + (err || (d && d.reason) || '不明')); return; }
+            holdOpen();
+          });
+        } });
+      var inp = mk.querySelector('.hbplanin'); inp.value = HPLAN[pf] || ''; try { inp.focus(); } catch (e3) {}
+      return;
+    }
     var b = e.target.closest('button[data-f]'); if (!b) return;
     var f = b.getAttribute('data-f'), n = b.getAttribute('data-n');
     var go = function () {
