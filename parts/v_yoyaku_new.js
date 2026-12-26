@@ -457,11 +457,11 @@ function renderNewReservationPage_(base, staff, dev) {
     'szOvShow_(szBusyHtml_(ibE(ibName(c))+" 様の<br>予約情報を<br>読み取り中です","終わると、開始時間の確認に進みます。少し待っててくださいね🥺"),"#2C7A99");readSend({yform:c.t});});}' +
     'function buildFields(extra){var sl=null,S=window.__nrSlots;' +
     'if(S&&S.length>=2){sl=[];for(var q=0;q<S.length;q++){if(S[q].kind==="counsel"&&sel.needc==="no")continue;' +
-    'sl.push({kind:(S[q].kind||"treat"),mark:(S[q].mark||""),label:(S[q].label||""),dur:sel["dur#"+q],staff:sel["staff#"+q],room:sel["room#"+q]});}if(sl.length<2)sl=null;}' +
+    'sl.push({kind:(S[q].kind||"treat"),mark:(S[q].mark||""),label:(S[q].label||""),dur:sel["dur#"+q],staff:sel["staff#"+q],room:sel["room#"+q]});}if(!sl.length)sl=null;}' +
     'var t0=null;if(sl){for(var w=0;w<sl.length;w++){if(sl[w].kind!=="counsel"){t0=sl[w];break;}}if(!t0)t0=sl[0];}' +
     'var _cs=(sel.needc==="no")?"":(NR.onlyCounselSlot(S)?(sel["staff#0"]||sel.counsel):sel.counsel);' +
     'var f={text:(txtEl.value||"").trim(),memo:(prevEl.value||""),dur:(t0?t0.dur:sel.dur),staff:(t0?t0.staff:sel.staff),counsel:_cs,room:(t0?t0.room:sel.room),gender:sel.gender,tw:sel.tw,rvdt:(window.__rvdt||null)};' +
-    'if(sl)f.slots=JSON.stringify(sl);' +
+    'if(sl&&sl.length>=2)f.slots=JSON.stringify(sl);' +
     'if(extra){for(var k in extra){f[k]=extra[k];}}return f;}' +
     'var titleEdited=false,titleReq=0,_titleTimer=null,titleStale=false,_titleKeep=null,_titleErr="";' +
     'function fillTitles(titles,disps){var wrap=document.getElementById("nrTitleWrap"),sec=document.getElementById("secTitle");if(!wrap||!sec)return;' +

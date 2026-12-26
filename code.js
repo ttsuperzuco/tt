@@ -9691,12 +9691,15 @@ function renderNewReservationPage_(base, staff, dev) {
     // ★「カウンセリング無し」を選んだ時は、カウンセリング担当を空で渡す＝枠を作らない（2026-08-21 まるちゃん）。
     'function buildFields(extra){var sl=null,S=window.__nrSlots;' +
     'if(S&&S.length>=2){sl=[];for(var q=0;q<S.length;q++){if(S[q].kind==="counsel"&&sel.needc==="no")continue;' +
-    'sl.push({kind:(S[q].kind||"treat"),mark:(S[q].mark||""),label:(S[q].label||""),dur:sel["dur#"+q],staff:sel["staff#"+q],room:sel["room#"+q]});}if(sl.length<2)sl=null;}' +
+    'sl.push({kind:(S[q].kind||"treat"),mark:(S[q].mark||""),label:(S[q].label||""),dur:sel["dur#"+q],staff:sel["staff#"+q],room:sel["room#"+q]});}if(!sl.length)sl=null;}' +
+    // ★2026-12-26 画面のテストの台本で見つけた不具合の直し：カウンセリング「必要なし」で枠が1つに減った時、
+    //   前は枠の並びを捨てて、画面に出ていない全体の欄（最初の値）の所要時間・担当・部屋を送っていた
+    //   ＝スタッフが枠の画面で選んだ物と違う予約が入る。残った1枠の選んだ値を送る（枠の並びは2つ以上の時だけ送る）。
     'var t0=null;if(sl){for(var w=0;w<sl.length;w++){if(sl[w].kind!=="counsel"){t0=sl[w];break;}}if(!t0)t0=sl[0];}' +
     // ★①相談だけ＝カウンセリングの枠が1つだけ残る。この時の担当は枠の中で選んだ人を渡す（2026-09-11）。
     'var _cs=(sel.needc==="no")?"":(NR.onlyCounselSlot(S)?(sel["staff#0"]||sel.counsel):sel.counsel);' +
     'var f={text:(txtEl.value||"").trim(),memo:(prevEl.value||""),dur:(t0?t0.dur:sel.dur),staff:(t0?t0.staff:sel.staff),counsel:_cs,room:(t0?t0.room:sel.room),gender:sel.gender,tw:sel.tw,rvdt:(window.__rvdt||null)};' +
-    'if(sl)f.slots=JSON.stringify(sl);' +
+    'if(sl&&sl.length>=2)f.slots=JSON.stringify(sl);' +
     'if(extra){for(var k in extra){f[k]=extra[k];}}return f;}' +
     // 画面のタイトル欄に、いま登録されるタイトルを出す（人が手で直したら自動で上書きしない）。
     'var titleEdited=false,titleReq=0,_titleTimer=null,titleStale=false,_titleKeep=null,_titleErr="";' +
