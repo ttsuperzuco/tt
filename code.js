@@ -13068,7 +13068,18 @@ var UBCSS_ =
   '.ubpk.on{background:#16a34a;color:#fff;border-color:#15803d;}.ubpk.on .ck{background:#fff;border-color:#fff;color:#16a34a;}.ubpk.on small{color:#dcfce7;}' +
   '.ubpknote{text-align:center;font-size:15px;font-weight:800;color:#475569;margin:-4px 0 6px;}' +
   '.ubsctot{text-align:center;font-size:17px;font-weight:900;margin:12px 0 4px;}' +
-  '.ubfwnote{font-size:14px;font-weight:700;color:#475569;margin:2px 2px 8px;word-break:keep-all;}' +
+  '.ubfwnote{font-size:14px;font-weight:700;color:#475569;margin:2px 2px 8px;word-break:keep-all;}.ubfwnote:empty{display:none;}' +
+  // ★2026-12-26 返金：どれの返金かを選ぶ一覧（まるちゃん「見本ok」）
+  '#ubFwRefList{max-height:56vh;overflow-y:auto;}' +
+  '.ubrfsub{text-align:center;font-size:14px;font-weight:800;color:#475569;margin:-4px 0 8px;word-break:keep-all;overflow-wrap:anywhere;}' +
+  '.ubrf{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:10px 12px;border:2px solid #cbd5e1;border-radius:14px;background:#f8fafc;color:#0f172a;font:inherit;text-align:left;cursor:pointer;}' +
+  '.ubrf .l1{display:flex;justify-content:space-between;gap:8px;font-size:18px;font-weight:900;word-break:keep-all;overflow-wrap:anywhere;}.ubrf .l1 span:last-child{white-space:nowrap;}' +
+  '.ubrf .l2{font-size:14px;font-weight:700;color:#475569;margin-top:2px;word-break:keep-all;overflow-wrap:anywhere;}' +
+  '.ubrf .tg{display:inline-block;font-size:13px;font-weight:900;padding:1px 8px;border-radius:999px;margin-left:4px;white-space:nowrap;}' +
+  '.ubrf .tg.iv{background:#dbeafe;color:#1d4ed8;}.ubrf .tg.no{background:#fef3c7;color:#92400e;}.ubrf .tg.vd{background:#e2e8f0;color:#475569;}' +
+  '.ubrf.done{background:#f1f5f9;border-style:dashed;}' +
+  '.ubrf.none{text-align:center;font-size:16px;font-weight:800;color:#475569;border-style:dashed;}' +
+  '.ubfwconf b.warn{color:#b91c1c;}' +
   '.ubfwin{width:100%;box-sizing:border-box;font:inherit;font-size:19px;font-weight:800;padding:12px;border:2px solid #94a3b8;border-radius:10px;}' +
   '.ubfwsign{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;}' +
   '.ubfwsign button,.ubfwpad button{border:2px solid #cbd5e1;background:#f8fafc;border-radius:10px;font:inherit;font-weight:900;cursor:pointer;color:#0f172a;}' +
@@ -13430,7 +13441,7 @@ var SZOUTBOX_ = (function () {
   //     ★本物の依頼は送り直さない：画面が「もう一度試してください」と出し、スタッフが押し直すので、送り直すと予約・LINEが二重になる。
   //     （自分で送り直す作りの売上帳簿は、前から add() で番号を付けているので、ここは通らない）
   //   ・読むだけの依頼の一覧＝画面のテストの台本の「比べない送信」と同じ物（ズコの台本テスト.py が食い違いを点検する）。
-  var READ_OPS = {'availability': '*', 'bc_list': '*', 'bc_tags': '*', 'bc_templates': '*', 'bc_waku': '*', 'bc_wakuimg': {'mode': ['auto', 'big', 'make', 'plan', 'recent']}, 'boot_timing': '*', 'claude_connect': {'act': ['list']}, 'customer_reservations': '*', 'existing_apply_memo': '*', 'existing_build_ctx': '*', 'facebook': {'kind': ['album_photos', 'albums', 'cm_list', 'detail', 'dm_list', 'dm_thread', 'insights', 'open', 'page_insights', 'perm_get', 'prof_get', 'sched_list', 'story_list', 'web']}, 'hachimitsu': {'act': ['history']}, 'hachimitsu_pc': {'act': ['history']}, 'hanbai': {'kind': ['cands', 'day', 'hold_list', 'list', 'lookup', 'stocknow']}, 'inputlog': '*', 'insta': {'kind': ['apv_list', 'apv_media', 'apv_trash', 'biz_get', 'detail', 'dm_list', 'dm_thread', 'dmpics', 'follows', 'hl_arch', 'hl_items', 'home', 'insights', 'more_dash', 'more_tagged', 'notifs', 'open', 'perm_get', 'places', 'stories', 'stories_web', 'uprof', 'web']}, 'instaphone': {'kind': ['phone_archive_list', 'phone_banners', 'phone_cf_list', 'phone_effects', 'phone_music', 'sched_list']}, 'new_availability': '*', 'new_customer_reservations': '*', 'new_slots': '*', 'no31review': {'kind': ['list']}, 'preview_new_titles': '*', 'preview_reservation': '*', 'sejutsugo_next_memo': '*', 'threads': {'kind': ['feed', 'insights', 'loc_search', 'open', 'profile_get', 'replies', 'sched_list', 'web']}, 'timedsend_list': '*', 'translate': '*', 'uriagebook': {'action': ['load', 'past', 'paycust', 'paylist', 'paytest', 'sheet', 'voidlist', 'walletload']}, 'yform': {'do': ['chats']}, 'yform_inbox': '*', 'zenjitsu_act': {'job': ['big_image', 'image_choices', 'image_settings', 'put_check', 'send_progress', 'send_status', 'sent_plans', 'wip_load']}};
+  var READ_OPS = {'availability': '*', 'bc_list': '*', 'bc_tags': '*', 'bc_templates': '*', 'bc_waku': '*', 'bc_wakuimg': {'mode': ['auto', 'big', 'make', 'plan', 'recent']}, 'boot_timing': '*', 'claude_connect': {'act': ['list']}, 'customer_reservations': '*', 'existing_apply_memo': '*', 'existing_build_ctx': '*', 'facebook': {'kind': ['album_photos', 'albums', 'cm_list', 'detail', 'dm_list', 'dm_thread', 'insights', 'open', 'page_insights', 'perm_get', 'prof_get', 'sched_list', 'story_list', 'web']}, 'hachimitsu': {'act': ['history']}, 'hachimitsu_pc': {'act': ['history']}, 'hanbai': {'kind': ['cands', 'day', 'hold_list', 'list', 'lookup', 'stocknow']}, 'inputlog': '*', 'insta': {'kind': ['apv_list', 'apv_media', 'apv_trash', 'biz_get', 'detail', 'dm_list', 'dm_thread', 'dmpics', 'follows', 'hl_arch', 'hl_items', 'home', 'insights', 'more_dash', 'more_tagged', 'notifs', 'open', 'perm_get', 'places', 'stories', 'stories_web', 'uprof', 'web']}, 'instaphone': {'kind': ['phone_archive_list', 'phone_banners', 'phone_cf_list', 'phone_effects', 'phone_music', 'sched_list']}, 'new_availability': '*', 'new_customer_reservations': '*', 'new_slots': '*', 'no31review': {'kind': ['list']}, 'preview_new_titles': '*', 'preview_reservation': '*', 'sejutsugo_next_memo': '*', 'threads': {'kind': ['feed', 'insights', 'loc_search', 'open', 'profile_get', 'replies', 'sched_list', 'web']}, 'timedsend_list': '*', 'translate': '*', 'uriagebook': {'action': ['load', 'past', 'paycust', 'paylist', 'paytest', 'refcands', 'sheet', 'voidlist', 'walletload']}, 'yform': {'do': ['chats']}, 'yform_inbox': '*', 'zenjitsu_act': {'job': ['big_image', 'image_choices', 'image_settings', 'put_check', 'send_progress', 'send_status', 'sent_plans', 'wip_load']}};
   function isRead(op, f) {
     var r = READ_OPS[op]; if (!r) return false; if (r === '*') return true;
     for (var k in r) if (r[k].indexOf(String((f || {})[k] == null ? '' : f[k])) >= 0) return true;
@@ -13644,7 +13655,7 @@ function uriageBookScript_(C) {
         // ★2026-12-17 まるちゃん「1・2やる」＝振込は売上帳簿の金額の1つ右の欄にある（レジの現金に足さないため）。画面では「振込 50,000」と出す。
         var tr9 = y9.amount == null && y9.transfer != null;
         var v9 = tr9 ? Number(y9.transfer) : y9.amount;
-        var kd = ubOthKind_(y9.label, v9);
+        var kd = ubOthKind_(y9.label, v9, y9.vdone);
         // ★2026-12-26 まるちゃん「これ時間もだそうよ」「發票ありとおなじで時刻でだす」＝一番左に時刻（足した時刻・係が付ける。前からの行は空）
         return '<tr class="r' + (y9._pend ? ' pend' : '') + (y9._del ? ' del' : '') + (v9 == null || kd === '記録済み' ? ' vd' : '') + '" data-q="' + q9 + '">' +
           '<td class="w">' + esc(y9.time || '') + '</td>' +
@@ -13661,7 +13672,7 @@ function uriageBookScript_(C) {
         // ★2026-12-19 まるちゃん「隠して」：金額の無い「作廢HT-…」のメモの行は売上ではないので出さない（売上表のメモは消さない）
         if (y9.amount == null && y9.transfer == null && /^\s*(作廢|做廢|作廃)/.test(y9.label || '')) continue;
         var v9 = y9.amount != null ? y9.amount : (y9.transfer != null ? Number(y9.transfer) : null);
-        var kd = ubOthKind_(y9.label, v9);
+        var kd = ubOthKind_(y9.label, v9, y9.vdone);
         if (kd === '経費') {
           eb += oRow(y9, q9, true);
           if (!y9._del) { en++; esum += -v9; }
@@ -14176,12 +14187,14 @@ function uriageBookScript_(C) {
   // ★2026-12-26 まるちゃん「経費は、別計算にして。そして毎日の売上に経費はいれないで。…返金は売り上げにふくめる」
   //   發票なしの1行を 売上／経費／記録済み（發票の返金で記録済み＝二重に引かない）に分ける。金額が空なら null。
   //   ★二重管理：事務所PCの 共通\発票なしの分け方.py と同じ決まり（直したら両方直し、--答え合わせ で一致を確かめる）。
-  function ubOthKind_(label, v) {
+  // ★同日 まるちゃん「発票があるのにここで記録した場合は、それは売上の返金にはならない」＝done＝サーバーが各行に付ける vdone
+  //   （その返金の發票が作廢されている＝作廢でその日の売上から外れている）。見分けは事務所PCの 発票なしの分け方.作廢済みの發票。
+  function ubOthKind_(label, v, done) {
     if (v == null) return null;
     if (v >= 0) return '売上';
     var t = String(label || '');
     try { t = t.normalize('NFKC'); } catch (e) {}
-    if (/返金|退款|退費/.test(t)) return /記録済/.test(t) ? '記録済み' : '売上';
+    if (/返金|退款|退費/.test(t)) return (done || /記録済/.test(t)) ? '記録済み' : '売上';
     return '経費';
   }
   // ── 發票なしの売上：枠を押して直す・×で消す（2026-11-08 まるちゃん「發票ありと同じにして」）──
@@ -14356,13 +14369,16 @@ function uriageBookScript_(C) {
   function fwGK() { return fwSetL() === NO31_SETS_; }
   function fwStep(st) {
     FW.step = st;
-    var P = { pick: 'ubFwPick', cnt: 'ubFwCnt', txt: 'ubFwTxt', amt: 'ubFwAmt', pay: 'ubFwPay', conf: 'ubFwConf' };
+    var P = { pick: 'ubFwPick', ref: 'ubFwRef', cnt: 'ubFwCnt', txt: 'ubFwTxt', amt: 'ubFwAmt', pay: 'ubFwPay', conf: 'ubFwConf' };
     for (var k in P) $(P[k]).style.display = k === st ? '' : 'none';
-    $('ubFwTtl').textContent = { pick: FW.q[0] + '：何を販売しましたか？', cnt: fwJojoba() ? FW.q[0] + '：数の入力' : FW.q[0],
+    $('ubFwTtl').textContent = { pick: FW.q[0] + '：何を販売しましたか？', ref: '返金：どれの返金ですか？', cnt: fwJojoba() ? FW.q[0] + '：数の入力' : FW.q[0],
       txt: '内容の確認', amt: '金額の入力', pay: '支払方法', conf: 'この内容で登録しますか？' }[st];
     if (st === 'pick') drawPick();
+    if (st === 'ref') refLoad();
+    if (st === 'txt') $('ubFwTxtNote').textContent = FW.ref && FW.ref.kind === 'none' ? '何の返金か入力してください😊（例：グミ茶1袋）' : '必要なら直してください😊（例：ホホバ3本）';
+    if (st === 'amt') $('ubFwAmtNote').textContent = FW.ref && FW.ref.kind !== 'none' ? refItem(FW.ref) + 'の金額を入力しました。一部だけ返金する時は修正してください😊' : '';
     if (st === 'cnt') drawCnt();
-    if (st === 'txt') { var el = $('ubFwLabel'); el.value = FW.what; try { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } catch (e2) {} }
+    if (st === 'txt') { var el = $('ubFwLabel'); el.value = FW.ref && FW.ref.kind === 'none' ? FW.refTxt : FW.what; try { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } catch (e2) {} }
     if (st === 'amt') drawAmt();
     if (st === 'conf') drawConf();
   }
@@ -14384,8 +14400,65 @@ function uriageBookScript_(C) {
     FW = { q: q, step: '', what: q[0] === 'その他' ? '' : q[0], amt: '', neg: q[1] === '-', pay: '現金', sell: 0, gift: 0,
            pick: {}, sc: { mini: 0 }, gk: {} };
     var L0 = fwSetL() || []; for (var li = 0; li < L0.length; li++) FW.sc[L0[li].k] = 0;
+    FW.ref = null; FW.cands = null; FW.refTxt = '';
     $('ubFw').style.display = 'flex';
+    // ★2026-12-26 まるちゃん「客番号をいれたら、どれに対応する返金かえらばせたらどう？」「全部推奨」「見本ok」
+    //   ＝返金は、その方の過去90日の購入（發票あり・なし）から選ぶ。新しい流れは開発だけに見せる（ルール16）。
+    if (q[0] === '返金' && REFSEL) { fwStep('ref'); return; }
     fwStep(fwJojoba() ? 'pick' : q[2] ? 'cnt' : 'txt');
+  }
+  var REFSEL = (window.__SZ_ROLE_ || '') === '開発', REFREQ = 0;
+  function refMd(d) { var m = String(d || '').match(/^\d{4}-(\d{2})-(\d{2})/); return m ? (+m[1]) + '/' + (+m[2]) : ''; }
+  function refItem(c) {   // 「12/1 VIO次回分（發票881）」「11/20 グミ茶 1袋（發票なし）」
+    return refMd(c.date) + ' ' + (c.item || '') + (c.kind === 'inv' ? '（發票' + c.no3 + '）' : '（發票なし）');
+  }
+  // その方の過去90日の購入を、受付係（売上帳簿の係 refcands）に頼み、この端末用の保存先 ubref_<端末>.json から読む（過去売上の検索と同じ形）
+  function refLoad() {
+    var num = String(OK2.get('num') || '').toUpperCase(), my = ++REFREQ, rid = 'r' + Date.now().toString(36);
+    var dv = String(window.__SZ_DEVICE_ || 'x').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 40) || 'x';
+    FW.cands = null;
+    $('ubFwRefSub').textContent = fwWho() + 'の過去90日の購入';
+    $('ubFwRefList').innerHTML = '<div class="ubfwnote">購入の一覧を読み込んでいます。少し待っててくださいね🥺</div>';
+    function fail() {
+      if (my !== REFREQ || FW.step !== 'ref') return;
+      $('ubFwRefList').innerHTML = '<div class="ubfwnote">購入の一覧を読み込めませんでした。もう一度試してもらえると嬉しいです🙇</div>' +
+        '<button type="button" class="ubrf none" data-k="retry">もう一度読み込む</button><button type="button" class="ubrf none" data-k="none">この中にありません</button>';
+    }
+    devKey(function (ex) {
+      var fl = { action: 'refcands', num: num, rid: rid }; for (var ek in ex) fl[ek] = ex[ek];
+      jsonp({ action: 'submit', key: C.key, op: 'uriagebook', who: window.__SZ_WHO_ || '', role: window.__SZ_ROLE_ || '',
+              device: window.__SZ_DEVICE_ || '', fields: JSON.stringify(fl) }, function (r) {
+        if (!r || !r.ok || !r.id) { fail(); return; }
+        var n = 0, max = (typeof LIMITS !== 'undefined') ? LIMITS.tries('uriagebook', 1000) : 300;
+        (function poll() {
+          if (my !== REFREQ) return;
+          n++; if (n > max) { fail(); return; }
+          jsonp({ action: 'status', key: C.key, id: r.id }, function (st) {
+            if (!st || !st.ok || st.status === 'pending' || st.status === 'running' || st.status === 'queued' || st.status === '') { setTimeout(poll, 800); return; }
+            if (st.status !== 'done') { fail(); return; }
+            jsonp({ action: 'data', name: 'ubref_' + dv + '.json' }, function (v) {
+              if (my !== REFREQ || FW.step !== 'ref') return;
+              v = (v && v.data && !v.rows) ? v.data : v;
+              if (!v || !v.rows || (v.rid && v.rid !== rid) || String(v.num || '').toUpperCase() !== num) { fail(); return; }
+              FW.cands = v.rows; drawRef();
+            });
+          });
+        })();
+      });
+    });
+  }
+  function drawRef() {
+    var L = FW.cands || [], h = '';
+    if (!L.length) h += '<div class="ubfwnote">過去90日の購入が見つかりませんでした。</div>';
+    for (var i = 0; i < L.length; i++) {
+      var c = L[i], iv = c.kind === 'inv', off = iv && (c.voided || c.old);
+      h += '<button type="button" class="ubrf' + (off ? ' done' : '') + '" data-ri="' + i + '"><div class="l1"><span>' + refMd(c.date) + '　' +
+        esc(c.item || '（明細なし）') + '</span><span>' + Number(c.amount || 0).toLocaleString('ja-JP') + '元</span></div><div class="l2">' + esc(c.pay || '') +
+        (iv ? '<span class="tg iv">發票' + esc(c.no3) + '</span>' + (c.voided ? '<span class="tg vd">作廢済み</span>' : c.old ? '<span class="tg vd">前の期</span>' : '')
+            : '<span class="tg no">發票なし</span>') +
+        (iv && c.voided ? '<br>もう売上から外れています' : iv && c.old ? '<br>前の期の發票のため、作廢できません' : '') + '</div></button>';
+    }
+    $('ubFwRefList').innerHTML = h + '<button type="button" class="ubrf none" data-k="none">この中にありません</button>';
   }
   function drawPick() {
     var h = '';
@@ -14460,6 +14533,19 @@ function uriageBookScript_(C) {
         '<div><span>売上帳簿</span><b>載りません（ミニボトルの記録だけに残します）</b></div>';
       return;
     }
+    if (FW.ref) {   // ★2026-12-26 返金で選んだ物と、作廢・売上への効き方（まるちゃん「見本ok」「②はい」）
+      var rc = FW.ref, iv = rc.kind === 'inv', ab = Math.abs(a), rest = iv && !rc.voided ? (rc.amount || 0) - ab : 0;
+      $('ubFwConfBody').innerHTML =
+        (who ? '<div><span>お客様</span><b>' + esc(who) + '</b></div>' : '') +
+        '<div><span>返金する品</span><b>' + esc(rc.kind === 'none' ? '一覧に無い購入（' + FW.refTxt + '）' : refItem(rc)) + '</b></div>' +
+        '<div><span>金額</span><b>−' + ab.toLocaleString() + ' 元</b></div>' +
+        '<div><span>支払方法</span><b>' + esc(FW.pay) + '</b></div>' +
+        (iv && !rc.voided ? '<div><span>發票</span><b class="warn">' + esc(rc.no3) + '番を作廢（返金）します' +
+          (rest > 0 ? '<br>残りの' + rest.toLocaleString() + '元は發票を出し直してください😊' : '') + '</b></div>' : '') +
+        '<div><span>売上</span><b>' + (iv ? (rc.voided ? 'すでに作廢済みのため、今日の売上からは引きません'
+          : refMd(rc.date) + 'の売上から外れます（今日の売上からは引きません）') : '今日の売上から' + ab.toLocaleString() + '元引きます') + '</b></div>';
+      return;
+    }
     $('ubFwConfBody').innerHTML =
       (who ? '<div><span>お客様</span><b>' + esc(who) + '</b></div>' : '') +
       (FW.mini ? '<div><span>ミニボトル</span><b>' + FW.mini + '本（売上帳簿には載りません）</b></div>' : '') +
@@ -14472,9 +14558,21 @@ function uriageBookScript_(C) {
     var k = b.getAttribute('data-k');
     if (k === 'cancel') { $('ubFw').style.display = 'none'; return; }
     if (k === 'back') {
-      var prev = { cnt: fwJojoba() ? 'pick' : '', txt: FW.q[2] ? 'cnt' : '', amt: 'txt', pay: 'amt', conf: (FW.q[2] && !FW.sell) ? 'txt' : 'pay' }[FW.step];
+      var prev = { cnt: fwJojoba() ? 'pick' : '', txt: FW.ref ? 'ref' : FW.q[2] ? 'cnt' : '', amt: FW.ref && FW.ref.kind !== 'none' ? 'ref' : 'txt',
+                   pay: 'amt', conf: (FW.q[2] && !FW.sell) ? 'txt' : 'pay' }[FW.step];
       if (prev) fwStep(prev); else $('ubFw').style.display = 'none';
       return;
+    }
+    if (FW.step === 'ref') {
+      if (k === 'retry') { refLoad(); return; }
+      if (k === 'none') { FW.ref = { kind: 'none' }; FW.what = ''; FW.amt = ''; FW.neg = true; fwStep('txt'); return; }
+      var ri = b.getAttribute('data-ri'); if (ri == null || !FW.cands) return;
+      var rc = FW.cands[+ri]; if (!rc) return;
+      if (rc.kind === 'inv' && rc.old && !rc.voided) { popup('前の期の發票のため、作廢できません。りゅうさんに連絡してください🙇'); return; }
+      FW.ref = rc;
+      FW.what = '返金（' + refMd(rc.date) + ' ' + (rc.kind === 'inv' ? '發票' + rc.no3 : (rc.item || '') + '・發票なし') + '）';
+      FW.amt = String(rc.amount || ''); FW.neg = true;
+      fwStep('amt'); return;
     }
     if (FW.step === 'pick') {
       var pk = b.getAttribute('data-sk');
@@ -14529,6 +14627,7 @@ function uriageBookScript_(C) {
     if (FW.step === 'txt' && k === 'ok') {
       FW.what = $('ubFwLabel').value.trim();
       if (!FW.what) { popup('内容を入力してください😊'); return; }
+      if (FW.ref && FW.ref.kind === 'none') { FW.refTxt = FW.what; FW.what = '返金（一覧に無い購入：' + FW.refTxt + '）'; FW.neg = true; }
       // プレゼントだけ＝0元（金額と支払方法は聞かずに確認へ）
       if (FW.q[2] && !FW.sell) { FW.amt = ''; FW.neg = false; FW.pay = '現金'; fwStep('conf'); return; }
       fwStep('amt'); return;
@@ -14542,6 +14641,10 @@ function uriageBookScript_(C) {
       if (v != null) { if (FW.amt.length < 7 && !(FW.amt === '' && v === '0')) FW.amt += v; drawAmt(); return; }
       if (k === 'ok') {
         if (!FW.amt) { popup('金額を入力してください😊'); return; }
+        if (FW.ref && !FW.neg) { popup('返金は「−」で入力してください😊'); return; }
+        if (FW.ref && FW.ref.amount && +FW.amt > FW.ref.amount) {
+          popup('選んだ品の金額（' + Number(FW.ref.amount).toLocaleString('ja-JP') + '元）より大きくなっています。金額をご確認くださいませ🙇'); return;
+        }
         fwStep('pay');
       }
       return;
@@ -14561,7 +14664,10 @@ function uriageBookScript_(C) {
       // ★2026-12-26 Wakoさん「發票なしの売上が何度やっても反映されない」＝この条件に FW.mini が無く、
       //   数を数えない項目（剃毛代・経費・その他 等＝sell・gift がいつも0）まで書かずに戻っていた（11:06〜）。ミニボトルだけの時に限る。
       if (FW.mini && !FW.sell && !FW.gift) { show('ubNoInv'); return; }
-      ask({ action: 'other', label: who ? who + '　' + FW.what : FW.what, amount: fwAmount(), pay: FW.pay }, 'その他を追加しています', function () { show('ubNoInv'); });
+      var of = { action: 'other', label: who ? who + '　' + FW.what : FW.what, amount: fwAmount(), pay: FW.pay };
+      // ★2026-12-26 返金で發票ありの品（まだ作廢していない）を選んだ時は、登録と一緒に受付係がその發票を作廢（返金）する
+      if (FW.ref && FW.ref.kind === 'inv' && !FW.ref.voided) of.ref_inv = FW.ref.number;
+      ask(of, 'その他を追加しています', function () { show('ubNoInv'); });
     }
   });
 
@@ -15611,9 +15717,10 @@ function renderUriageBookPage_(base, staff, dev) {
             '<div class="ubcntlb gf" id="ubCntLbG"></div><div class="ubcntrow"><button type="button" data-f="gift" data-d="-1">−</button><b class="gf" id="ubCntGift"></b><button type="button" data-f="gift" data-d="1">＋</button></div>' +
             '</div><button type="button" class="ubcntok" data-k="ok">OK</button>' +
           '</div>' +
-          '<div id="ubFwTxt"><div class="ubfwnote">必要なら直してください😊（例：ホホバ3本）</div><input id="ubFwLabel" class="ubfwin">' +
+          '<div id="ubFwRef"><div class="ubrfsub" id="ubFwRefSub"></div><div id="ubFwRefList"></div></div>' +
+          '<div id="ubFwTxt"><div class="ubfwnote" id="ubFwTxtNote">必要なら直してください😊（例：ホホバ3本）</div><input id="ubFwLabel" class="ubfwin">' +
             '<button type="button" class="ubcntok" data-k="ok">この内容でOK</button></div>' +
-          '<div id="ubFwAmt"><div class="ubfwsign" id="ubFwSign"><button type="button" data-sg="">＋ 売上</button><button type="button" data-sg="-">− 経費など</button></div>' +
+          '<div id="ubFwAmt"><div class="ubfwnote" id="ubFwAmtNote"></div><div class="ubfwsign" id="ubFwSign"><button type="button" data-sg="">＋ 売上</button><button type="button" data-sg="-">− 経費など</button></div>' +
             '<div class="ubfwamt" id="ubFwAmtV"></div><div class="ubfwpad"><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button><button type="button" data-n="5">5</button><button type="button" data-n="6">6</button><button type="button" data-n="7">7</button><button type="button" data-n="8">8</button><button type="button" data-n="9">9</button><button type="button" data-n="0">0</button><button type="button" data-n="clr">全消し</button><button type="button" data-n="del">⌫</button></div>' +
             '<button type="button" class="ubcntok" data-k="ok">この金額でOK</button></div>' +
           '<div id="ubFwPay"><div class="ubfwnote">振込は現金の合計に含めません</div><div class="ubfwpaybtn"><button type="button" data-pay="現金">💴 現金</button><button type="button" data-pay="振込">🏦 振込</button></div></div>' +
