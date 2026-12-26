@@ -3372,6 +3372,8 @@ var SZOUTBOX_ = (function () {
     a.forEach(function (e) {
       if (busy[e.id]) return;
       var age = now - (e.ts || e.t || 0);
+      if (e.st === 'tap') { if (age > 180000) e.st = 'unsent'; else return; }   
+      if (e.st === 'unsent') { if (age > 15000 && (e.tries || 0) < 60) sendUnsent(e); return; }
       if (((e.st === 'new' && age > 15000) || (e.st === 'sending' && age > 90000)) && (e.tries || 0) < 60) resend(e);
       else if (e.st === 'sent' && age > 60000) check(e);
     });
@@ -3419,7 +3421,62 @@ var SZOUTBOX_ = (function () {
     }, true);
     setTimeout(function () { if (list().length) { start(); tick(); } }, 3000);
   }
-  return { add: add, send: send, sent: sent, unsent: unsent, doneCid: doneCid, watch: watch, list: list };
+  var READ_OPS = {'availability': '*', 'bc_list': '*', 'bc_tags': '*', 'bc_templates': '*', 'bc_waku': '*', 'bc_wakuimg': {'mode': ['auto', 'big', 'make', 'plan', 'recent']}, 'boot_timing': '*', 'claude_connect': {'act': ['list']}, 'customer_reservations': '*', 'existing_apply_memo': '*', 'existing_build_ctx': '*', 'facebook': {'kind': ['album_photos', 'albums', 'cm_list', 'detail', 'dm_list', 'dm_thread', 'insights', 'open', 'page_insights', 'perm_get', 'prof_get', 'sched_list', 'story_list', 'web']}, 'hachimitsu': {'act': ['history']}, 'hachimitsu_pc': {'act': ['history']}, 'hanbai': {'kind': ['cands', 'day', 'hold_list', 'list', 'lookup', 'stocknow']}, 'inputlog': '*', 'insta': {'kind': ['apv_list', 'apv_media', 'apv_trash', 'biz_get', 'detail', 'dm_list', 'dm_thread', 'dmpics', 'follows', 'hl_arch', 'hl_items', 'home', 'insights', 'more_dash', 'more_tagged', 'notifs', 'open', 'perm_get', 'places', 'stories', 'stories_web', 'uprof', 'web']}, 'instaphone': {'kind': ['phone_archive_list', 'phone_banners', 'phone_cf_list', 'phone_effects', 'phone_music', 'sched_list']}, 'new_availability': '*', 'new_customer_reservations': '*', 'new_slots': '*', 'no31review': {'kind': ['list']}, 'preview_new_titles': '*', 'preview_reservation': '*', 'sejutsugo_next_memo': '*', 'threads': {'kind': ['feed', 'insights', 'loc_search', 'open', 'profile_get', 'replies', 'sched_list', 'web']}, 'timedsend_list': '*', 'translate': '*', 'uriagebook': {'action': ['load', 'past', 'paycust', 'paylist', 'paytest', 'sheet', 'voidlist', 'walletload']}, 'yform': {'do': ['chats']}, 'yform_inbox': '*', 'zenjitsu_act': {'job': ['big_image', 'image_choices', 'image_settings', 'put_check', 'send_progress', 'send_status', 'sent_plans', 'wip_load']}};
+  function isRead(op, f) {
+    var r = READ_OPS[op]; if (!r) return false; if (r === '*') return true;
+    for (var k in r) if (r[k].indexOf(String((f || {})[k] == null ? '' : f[k])) >= 0) return true;
+    return false;
+  }
+  var lastBtn = '', lastBtnAt = 0;
+  if (typeof document !== 'undefined') document.addEventListener('click', function (ev) {
+    var b = ev.target && ev.target.closest && ev.target.closest('button,[role=button],a');
+    if (b) { lastBtn = String(b.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40); lastBtnAt = Date.now(); }
+  }, true);
+  function qget(u, k) { var m = String(u).match(new RegExp('[?&]' + k + '=([^&]*)')); if (!m) return null; try { return decodeURIComponent(m[1].replace(/\+/g, ' ')); } catch (e) { return m[1]; } }
+  function qset(u, k, v) { return String(u).replace(new RegExp('([?&]' + k + '=)[^&]*'), '$1' + encodeURIComponent(v)); }
+  function tap(el, u) {
+    try {
+      if (qget(u, 'action') !== 'submit') return u;
+      var op = qget(u, 'op') || '', fs = qget(u, 'fields'), cb = qget(u, 'callback');
+      if (!op) return u;
+      var f; try { f = JSON.parse(fs || '{}'); } catch (e) { return u; }
+      if (!f || typeof f !== 'object' || f.__in || f.__big) return u;
+      var flat = {}, qs = String(u).split('?')[1] || '';
+      qs.split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) { var k = kv.slice(0, i); if (!/^(action|key|callback|cb|who|role|device|op|fields|dv|dk|tk)$/.test(k)) { try { flat[k] = decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' ')); } catch (e) {} } } });
+      var all = {}; for (var k1 in flat) all[k1] = flat[k1]; for (var k2 in f) all[k2] = f[k2];
+      if (isRead(op, all)) return u;
+      var sp = new URLSearchParams(location.search), screen = sp.get('view') || 'home';
+      var e = { id: 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), at: stamp(), t: Date.now(), ts: Date.now(),
+                screen: screen, op: op, label: (Date.now() - lastBtnAt < 60000 ? lastBtn : ''), st: 'tap', cid: '', tries: 0,
+                who: qget(u, 'who') || window.__SZ_WHO_ || '', role: qget(u, 'role') || window.__SZ_ROLE_ || '', device: qget(u, 'device') || window.__SZ_DEVICE_ || '' };
+      f.__in = e.id; f.__inat = e.at; f.__insc = screen; f.__inlb = e.label;
+      for (var k3 in f) all[k3] = f[k3];
+      e.fields = all;   
+      var a = list(); a.push(e); save(a);
+      var settled = false;
+      function fail() { if (settled) return; settled = true; upd(e.id, function (x) { x.st = 'unsent'; x.ts = Date.now(); }); start(); }
+      function okay(id) { if (settled) return; settled = true; save(list().filter(function (x) { return x.id !== e.id; })); }
+      if (cb && typeof window[cb] === 'function') {
+        var orig = window[cb];
+        window[cb] = function (r) { if (r && r.ok && r.id) okay(r.id); else fail(); return orig.apply(this, arguments); };
+      }
+      if (el && el.addEventListener) el.addEventListener('error', fail);
+      setTimeout(function () { if (!settled) fail(); }, 120000);   
+      return fs == null ? (u + '&fields=' + encodeURIComponent(JSON.stringify(f))) : qset(u, 'fields', JSON.stringify(f));
+    } catch (err) { return u; }
+  }
+  function sendUnsent(e) {
+    busy[e.id] = 1;
+    jp({ action: 'submit', key: UB_KEY_, op: 'inputlog', who: e.who, role: e.role, device: e.device,
+         fields: JSON.stringify({ kind: 'unsent', in_id: e.id, at: e.at, screen: e.screen, label: e.label, orig_op: e.op,
+           orig_fields: JSON.stringify(e.fields || {}).slice(0, 6000) }) }, function (r) {
+      delete busy[e.id];
+      if (r && r.ok && r.id) save(list().filter(function (x) { return x.id !== e.id; }));
+      else upd(e.id, function (x) { x.tries = (x.tries || 0) + 1; x.ts = Date.now(); });
+    });
+  }
+  if (typeof window !== 'undefined') window.__szObTap = tap;
+  return { add: add, send: send, sent: sent, unsent: unsent, doneCid: doneCid, watch: watch, list: list, tap: tap, isRead: isRead };
 })();
 
 
