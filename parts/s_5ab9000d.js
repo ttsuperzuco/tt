@@ -1149,11 +1149,11 @@ function renderHanbaiPage_(base, staff, dev, product) {
         '<div class="hbwho" id="hbWhoLine" style="display:none">販売した人：<b id="hbWhoName"></b>' +
           '<button type="button" id="hbWhoChange">変更</button></div>' +
         '<div class="hbok" id="hbMenuMsg" style="display:none"></div>' +
+        '<button type="button" class="hbbig" id="hbGoList"><span class="i">📋</span>販売管理表</button>' +
         '<button type="button" class="hbbig" id="hbGoTW"><span class="i">🇹🇼</span>台湾販売入力</button>' +
         (P.jp ? '<button type="button" class="hbbig" id="hbGoJP"><span class="i">🇯🇵</span>日本販売入力</button>' : '') +
         '<button type="button" class="hbbig" id="hbGoStock"><span class="i">📦</span>在庫調整</button>' +
         ((product !== 'gumicha') ? '<button type="button" class="hbbig" id="hbGoHold"><span class="i">🔖</span>取り置き</button>' : '') +
-        '<button type="button" class="hbbig" id="hbGoList"><span class="i">📋</span>販売管理表</button>' +
       '</div>' +
       '<div id="hbDate" style="display:none">' + inBack + head('📅', '', 'hbDateHead') +
         '<div class="hbhint">販売日</div>' +

@@ -17923,6 +17923,8 @@ function renderHanbaiPage_(base, staff, dev, product) {
         '<div class="hbwho" id="hbWhoLine" style="display:none">販売した人：<b id="hbWhoName"></b>' +
           '<button type="button" id="hbWhoChange">変更</button></div>' +
         '<div class="hbok" id="hbMenuMsg" style="display:none"></div>' +
+        // ★2026-12-26 まるちゃん「販売管理表が一番上に　グミ茶も」＝販売管理表のボタンを一番上へ（ホホバ・グミ茶は同じ画面の作り）
+        '<button type="button" class="hbbig" id="hbGoList"><span class="i">📋</span>販売管理表</button>' +
         '<button type="button" class="hbbig" id="hbGoTW"><span class="i">🇹🇼</span>台湾販売入力</button>' +
         (P.jp ? '<button type="button" class="hbbig" id="hbGoJP"><span class="i">🇯🇵</span>日本販売入力</button>' : '') +
         // ★2026-10-21 まるちゃん「三つ目に No31お店在庫入力 ボタンを付けたい。内容はプロセルの在庫入力と同じ」
@@ -17930,7 +17932,6 @@ function renderHanbaiPage_(base, staff, dev, product) {
         '<button type="button" class="hbbig" id="hbGoStock"><span class="i">📦</span>在庫調整</button>' +
         // ★2026-12-22 まるちゃん「取り置きっていう本数も入れて」＝取り置きの一覧・追加・取り消し（同日 まるちゃん「みなにだす」＝全員に出す）
         ((product !== 'gumicha') ? '<button type="button" class="hbbig" id="hbGoHold"><span class="i">🔖</span>取り置き</button>' : '') +
-        '<button type="button" class="hbbig" id="hbGoList"><span class="i">📋</span>販売管理表</button>' +
       '</div>' +
       '<div id="hbDate" style="display:none">' + inBack + head('📅', '', 'hbDateHead') +
         '<div class="hbhint">販売日</div>' +
