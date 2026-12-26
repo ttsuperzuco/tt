@@ -12737,6 +12737,13 @@ function renderProcStockPage_(base, staff, dev) {
 //  中身＝事務所PC側の係（発票から売上表\programs\売上帳簿の係.py）が uriagebook.json を保存先へ送る→ここは描くだけ。
 //  書く＝依頼保存先へ op=uriagebook（fields＝{action,…}）→受付係→係が表に書いて読み直す。
 //  ★テスト期間（2026-11-07〜）は「2026_帳簿_テスト」に書く（本番の売上表には一切ふれない・まるちゃん決定）。
+// ★2026-12-26 No.31のプレゼントでフルボトル・ミニボトルを選ぶボタンの見た目（売上帳簿の發票なし・販売管理の両方が使う＝先に置く）
+var NO31GKCSS_ =
+  '.n31gk{display:flex;gap:8px;margin-top:8px;}' +
+  '.n31gk button,.hbsc .n31gk button{flex:1;width:auto;height:auto;border:3px solid #fbcfe8;border-radius:12px;background:#fff;padding:10px 4px;font:inherit;font-size:17px;font-weight:900;color:#0f172a;cursor:pointer;line-height:1.3;}' +
+  '.n31gk button.on,.hbsc .n31gk button.on{background:#db2777;border-color:#be185d;color:#fff;}' +
+  '.n31gk button small{display:block;font-size:12px;font-weight:700;min-height:1em;}' +
+  '.n31sub{font-size:16px;font-weight:900;color:#be185d;margin-top:10px;}';
 var UBCSS_ =
   '.ub{width:100%;box-sizing:border-box;max-width:1200px;margin:0 auto;padding:0 6px 70px;text-align:left;}' +
   '.ubwide .home.ubhome,.ubwide .ub{max-width:none;}.ubwide .ub{padding-bottom:0;}' +
@@ -12855,7 +12862,7 @@ var UBCSS_ =
   '.ubcntrow{display:flex;align-items:center;justify-content:space-between;gap:10px;}' +
   '.ubcntrow button{width:64px;height:52px;border-radius:12px;border:2px solid #cbd5e1;background:#f8fafc;font:inherit;font-size:26px;font-weight:900;cursor:pointer;}' +
   '.ubcntrow b{flex:1;text-align:center;font-size:26px;white-space:nowrap;}' +
-  '.ubcntrow b.sl{color:#1d4ed8;}.ubcntrow b.gf{color:#be185d;}' +
+  '.ubcntrow b.sl{color:#1d4ed8;}.ubcntrow b.gf{color:#be185d;}' + NO31GKCSS_ +
   // ★2026-12-26 ホホバNo.31の中身を選ぶ（3本ギフトBOX・買2送1ｾｯﾄ・単品・プレゼント／複数選択可）＝ズコの台湾販売入力と同じ選び方
   '.ubpk{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin:8px 0;padding:12px;border:2px solid #cbd5e1;border-radius:14px;background:#f8fafc;color:#0f172a;font:inherit;font-size:19px;font-weight:900;text-align:left;cursor:pointer;}' +
   '.ubpk .ck{flex:0 0 28px;height:28px;border-radius:8px;border:3px solid #94a3b8;display:flex;align-items:center;justify-content:center;font-size:19px;color:#fff;box-sizing:border-box;}' +
@@ -13909,7 +13916,7 @@ function uriageBookScript_(C) {
     var q = OTH_QUICK[+b.getAttribute('data-i')];
     OK2.close();
     FW = { q: q, step: '', what: q[0] === 'その他' ? '' : q[0], amt: '', neg: q[1] === '-', pay: '現金', sell: 0, gift: 0,
-           pick: {}, sc: { box: 0, b2g1: 0, one: 0, gift: 0 } };
+           pick: {}, sc: { box: 0, b2g1: 0, one: 0, gift: 0, mini: 0 }, gk: {} };
     $('ubFw').style.display = 'flex';
     fwStep(fwJojoba() ? 'pick' : q[2] ? 'cnt' : 'txt');
   });
@@ -13927,14 +13934,24 @@ function uriageBookScript_(C) {
     $('ubFwCntFix').style.display = fwJojoba() ? 'none' : '';
     if (fwJojoba()) {
       var h = '';
+      var row = function (k, u, c) {
+        return '<div class="ubcntrow"><button type="button" data-sk="' + k + '" data-d="-1">−</button><b class="' + c + '">' +
+          (FW.sc[k] || 0) + ' ' + u + '</b><button type="button" data-sk="' + k + '" data-d="1">＋</button></div>';
+      };
       for (var i = 0; i < NO31_SETS_.length; i++) {
         var d = NO31_SETS_[i]; if (!FW.pick[d.k]) continue;
-        h += '<div class="ubcntlb ' + (d.k === 'gift' ? 'gf' : 'sl') + '">' + d.icon + ' ' + esc(d.nm) + '　' + esc(d.ask) + '</div>' +
-          '<div class="ubcntrow"><button type="button" data-sk="' + d.k + '" data-d="-1">−</button><b class="' + (d.k === 'gift' ? 'gf' : 'sl') + '">' +
-          (FW.sc[d.k] || 0) + ' ' + d.u + '</b><button type="button" data-sk="' + d.k + '" data-d="1">＋</button></div>';
+        if (d.k === 'gift') {   // ★2026-12-26 プレゼント＝フルボトル（40ml）・ミニボトルを選び、選んだ方だけ数を出す（ズコの台湾販売入力と同じ）
+          h += '<div class="ubcntlb gf">' + d.icon + ' ' + esc(d.nm) + '　どちらをあげましたか？（両方も可）</div>' + no31GiftBtns_(FW.gk);
+          for (var j = 0; j < NO31_GIFT_KINDS_.length; j++) {
+            var g = NO31_GIFT_KINDS_[j];
+            if (FW.gk[g.k]) h += '<div class="n31sub">' + g.long + ' 何本？</div>' + row(g.k, '本', 'gf');
+          }
+          continue;
+        }
+        h += '<div class="ubcntlb sl">' + d.icon + ' ' + esc(d.nm) + '　' + esc(d.ask) + '</div>' + row(d.k, d.u, 'sl');
       }
       var x = no31SetsCalc_(FW.sc);
-      $('ubFwSetRows').innerHTML = h + '<div class="ubsctot">合計 販売' + x.qty + '本（' + (x.gift ? '🎁' + x.gift + '本' : '🎁なし') + '）</div>';
+      $('ubFwSetRows').innerHTML = h + '<div class="ubsctot">合計 販売' + x.qty + '本（' + no31GiftText_(x.gift, x.mini) + '）</div>';
       return;
     }
     $('ubFwSetRows').innerHTML = '';
@@ -13976,21 +13993,27 @@ function uriageBookScript_(C) {
         var any = false;
         for (var pi = 0; pi < NO31_SETS_.length; pi++) {
           var kk = NO31_SETS_[pi].k;
-          if (FW.pick[kk]) { any = true; if (!FW.sc[kk]) FW.sc[kk] = 1; } else FW.sc[kk] = 0;   // はじめは1・外した物は0
+          if (FW.pick[kk]) { any = true; if (kk !== 'gift' && !FW.sc[kk]) FW.sc[kk] = 1; } else FW.sc[kk] = 0;   // はじめは1・外した物は0
         }
+        if (!FW.pick.gift) { FW.sc.mini = 0; FW.gk = {}; }   // プレゼントは次でフルボトル・ミニボトルを選ぶ
         if (!any) { popup('当てはまる物を1つ以上選択してください😊'); return; }
         fwStep('cnt');
       }
       return;
     }
     if (FW.step === 'cnt' && fwJojoba()) {
+      var gk = b.getAttribute('data-gk');
+      if (gk) { FW.gk[gk] = !FW.gk[gk]; FW.sc[gk] = FW.gk[gk] ? (FW.sc[gk] || 1) : 0; drawCnt(); return; }
       var sk = b.getAttribute('data-sk');
       if (sk) { FW.sc[sk] = Math.max(1, Math.min(99, (FW.sc[sk] || 0) + (+b.getAttribute('data-d')))); drawCnt(); return; }
       if (k === 'ok') {
+        if (FW.pick.gift && !FW.sc.gift && !FW.sc.mini) { popup('プレゼントは「フルボトル」か「ミニボトル」を選択してください😊'); return; }
         var x = no31SetsCalc_(FW.sc), st = no31SetsText_(x.sets, x.qty);
         FW.sell = x.qty; FW.gift = x.gift;
         // 「販売1本🎁1本」の形＋セットの時は後ろにかっこ（帳簿から販売管理.py がこのかっこからセットの数を読む）
-        FW.what = FW.q[0] + (x.qty ? '販売' + x.qty + '本' : '') + (x.gift ? '🎁' + x.gift + '本' : '') + (st ? '（' + st + '）' : '');
+        // ★2026-12-26 ミニボトルは「ミニ2本」。ミニボトルだけの時は40mlと紛れないように「ホホバNo.31ミニ🎁1本」（販売管理から帳簿へ.py の want と同じ）
+        if (!x.qty && !x.gift && x.mini) FW.what = FW.q[0].replace(/\s*[(（]\s*40\s*ml\s*[)）]/i, '') + 'ミニ🎁' + x.mini + '本';
+        else FW.what = FW.q[0] + (x.qty ? '販売' + x.qty + '本' : '') + (x.gift ? '🎁' + x.gift + '本' : '') + (x.mini ? 'ミニ' + x.mini + '本' : '') + (st ? '（' + st + '）' : '');
         FW.amt = x.qty ? String(x.amount) : ''; FW.neg = false;   // 金額は先に入れる（値引きした時は金額の画面で直す）
         fwStep('txt');
       }
@@ -16378,12 +16401,29 @@ var NO31_SETS_ = [
   { k: 'box', nm: '3本ギフトBOX', short: '3本ｷﾞﾌﾄBOX', icon: '🎁', sub: '3本 1,500元', size: 3, price: 1500, u: '箱', ask: '何箱？' },
   { k: 'b2g1', nm: '買2送1ｾｯﾄ', short: '買2送1ｾｯﾄ', icon: '🛍️', sub: '3本 1,980元', size: 3, price: 1980, u: 'セット', ask: '何セット？' },
   { k: 'one', nm: '単品', short: '単品', icon: '🧴', sub: '1本 990元', size: 1, price: 990, u: '本', ask: '何本？' },
-  { k: 'gift', nm: 'プレゼント', short: 'プレゼント', icon: '🎀', sub: '無料であげた本数', size: 1, price: 0, u: '本', ask: '何本？' }];
+  { k: 'gift', nm: 'プレゼント', short: 'プレゼント', icon: '🎀', sub: 'フルボトル（40ml）・ミニボトル', size: 1, price: 0, u: '本', ask: '何本？' }];
+// ★2026-12-26 まるちゃん「プレゼントがあるときは…ミニボトルとフルボトル（40ml）をえらべれば（両方選択か）」（見本OK・全部OK）
+//   ＝プレゼントの中で、どちらをあげたかを選ぶ（両方も可）。ミニボトル（mini）は40mlの在庫・販売・🎁の本数に入れず、別に数える。
+//   ★二重管理：帳簿の文「ミニ2本」「ホホバNo.31ミニ🎁1本」は 販売管理\programs\販売管理から帳簿へ.py の want・帳簿から販売管理.py の MINI_RE と同じ。
+var NO31_GIFT_KINDS_ = [{ k: 'gift', nm: 'フルボトル', sm: '40ml', long: 'フルボトル（40ml）' }, { k: 'mini', nm: 'ミニボトル', sm: '', long: 'ミニボトル' }];
+// プレゼントの言い方（短く＝「🎁1本＋ミニ2本」／どちらも無ければ「🎁なし」）
+function no31GiftText_(g, mi) { var a = []; if (g) a.push('🎁' + g + '本'); if (mi) a.push('ミニ' + mi + '本'); return a.length ? a.join('＋') : '🎁なし'; }
+// プレゼントの言い方（確認の画面＝「フルボトル 1本・ミニボトル 2本」／どちらも無ければ「なし」）
+function no31GiftWords_(g, mi) { var a = []; if (g) a.push('フルボトル ' + g + '本'); if (mi) a.push('ミニボトル ' + mi + '本'); return a.length ? a.join('・') : 'なし'; }
+// フルボトル・ミニボトルを選ぶボタン（on＝{gift:true,mini:false}）
+function no31GiftBtns_(on) {
+  var h = '';
+  for (var i = 0; i < NO31_GIFT_KINDS_.length; i++) {
+    var g = NO31_GIFT_KINDS_[i];
+    h += '<button type="button" data-gk="' + g.k + '"' + (on[g.k] ? ' class="on"' : '') + '>' + g.nm + '<small>' + g.sm + '</small></button>';
+  }
+  return '<div class="n31gk">' + h + '</div>';
+}
 // 選んだ数 {box,b2g1,one,gift} → 販売本数・🎁・保存する文字（"箱数,セット数"）・金額
 function no31SetsCalc_(n) {
   var q = 0, a = 0;
   for (var i = 0; i < 3; i++) { var d = NO31_SETS_[i], v = n[d.k] || 0; q += v * d.size; a += v * d.price; }
-  return { qty: q, gift: n.gift || 0, sets: (n.box || 0) + ',' + (n.b2g1 || 0), amount: a };
+  return { qty: q, gift: n.gift || 0, mini: n.mini || 0, sets: (n.box || 0) + ',' + (n.b2g1 || 0), amount: a };
 }
 // 保存した文字（"箱数,セット数"）と販売本数 → 「3本ｷﾞﾌﾄBOX×1＋単品1」（セットが無ければ ''）＝hanbai.py の sets_text と同じ
 function no31SetsText_(sets, qty) {
@@ -16529,7 +16569,7 @@ var HANBAICSS_ =
   '.hbpick small{display:block;font-size:15px;font-weight:700;color:#475569;margin-top:2px;}' +
   '.hbpick.on{background:#16a34a;color:#fff;border-color:#15803d;}.hbpick.on .ck{background:#fff;border-color:#fff;color:#16a34a;}.hbpick.on small{color:#dcfce7;}' +
   '.hbsc{background:#fff;border-radius:16px;padding:12px 14px;margin:10px 0;box-shadow:0 4px 14px rgba(0,0,0,.15);color:#0f172a;}' +
-  '.hbsc.gf{background:#fff1f2;}' +
+  '.hbsc.gf{background:#fff1f2;}' + NO31GKCSS_ +
   '.hbsc .lb{font-size:19px;font-weight:900;}.hbsc .lb small{font-size:14px;color:#475569;font-weight:700;margin-left:6px;}' +
   '.hbsc .row{display:flex;align-items:center;justify-content:space-between;margin-top:8px;}' +
   '.hbsc button{width:64px;height:54px;border:0;border-radius:14px;background:#e2e8f0;font:inherit;font-size:30px;font-weight:900;color:#0f172a;cursor:pointer;}' +
@@ -16619,14 +16659,22 @@ function hanbaiScript_(C) {
   function reset(country) {
     S = { country: country, date: ymd(new Date()), kind: '', sei: '', mei: '', yomi: '', fnum: '', name: '',
           qty: 0, gift: 0, pay: '', amount: '', note: '', place: '', sets: '', mix: '',
-          pick: {}, cnt: { box: 0, b2g1: 0, one: 0, gift: 0 } };
+          pick: {}, cnt: { box: 0, b2g1: 0, one: 0, gift: 0, mini: 0 }, mini: 0, gk: {} };
   }
   // ★2026-12-26 No.31の台湾のお店の販売は、中身（3本ギフトBOX・買2送1ｾｯﾄ・単品・プレゼント）を選ぶ（蝦皮・日本・グミ茶は今まで通り）
   function useSet() { return P.id === 'no31' && S.country === 'TW' && S.kind !== 'shopee'; }
   // 中身の言い方（確認の画面は改行、修正の画面は「、」でつなぐ）
   function mixText(sep) {
     var a = [];
-    for (var i = 0; i < NO31_SETS_.length; i++) { var d = NO31_SETS_[i], v = S.cnt[d.k] || 0; if (v) a.push(d.nm + '×' + v); }
+    for (var i = 0; i < NO31_SETS_.length; i++) {
+      var d = NO31_SETS_[i], v = S.cnt[d.k] || 0;
+      if (d.k === 'gift') {   // ★2026-12-26 プレゼントはフルボトル・ミニボトルに分けて書く
+        if (v) a.push('プレゼント（フルボトル）×' + v);
+        if (S.cnt.mini) a.push('プレゼント（ミニボトル）×' + S.cnt.mini);
+        continue;
+      }
+      if (v) a.push(d.nm + '×' + v);
+    }
     return a.join(sep || '、');
   }
   function custText() {
@@ -16652,7 +16700,7 @@ function hanbaiScript_(C) {
     var t = '';
     if (S.qty && (id === 'hbGift' || id === 'hbPlace' || id === 'hbPay' || id === 'hbAmt' || id === 'hbNote'))
       t += S.qty + U + (useSet() && no31SetsText_(S.sets, S.qty) ? '（' + no31SetsText_(S.sets, S.qty) + '）' : '');
-    if (id === 'hbPlace' || id === 'hbPay' || id === 'hbAmt' || id === 'hbNote') t += S.gift ? '（🎁' + S.gift + U + '）' : '（🎁なし）';
+    if (id === 'hbPlace' || id === 'hbPay' || id === 'hbAmt' || id === 'hbNote') t += useSet() ? '（' + no31GiftText_(S.gift, S.mini) + '）' : S.gift ? '（🎁' + S.gift + U + '）' : '（🎁なし）';
     if (S.amount !== '' && (id === 'hbPay' || id === 'hbNote')) t += '　' + yen(S.amount) + unit();
     if (S.pay && id === 'hbNote') t += '　' + esc(S.pay);
     if (S.country === 'JP' && S.place && (id === 'hbPay' || id === 'hbAmt' || id === 'hbNote')) t += '　' + PLACE_TX[S.place];
@@ -17248,37 +17296,58 @@ function hanbaiScript_(C) {
     var any = false;
     for (var i = 0; i < NO31_SETS_.length; i++) {
       var k = NO31_SETS_[i].k;
-      if (S.pick[k]) { any = true; if (!S.cnt[k]) S.cnt[k] = 1; } else S.cnt[k] = 0;   // はじめは1・外した物は0
+      if (S.pick[k]) { any = true; if (k !== 'gift' && !S.cnt[k]) S.cnt[k] = 1; } else S.cnt[k] = 0;   // はじめは1・外した物は0
     }
+    if (!S.pick.gift) { S.cnt.mini = 0; S.gk = {}; }   // プレゼントは次の画面でフルボトル・ミニボトルを選ぶ（はじめはどちらも選んでいない）
     if (!any) { popup('当てはまる物を1つ以上選択してください😊'); return; }
     openSetCnt();
   });
-  function openSetCnt() {
+  function openSetCnt() { drawSetRows(); show('hbSetCnt'); }
+  function cntRow(k) {
+    return '<div class="row"><button type="button" data-k="' + k + '" data-d="-1">−</button><b id="hbSc_' + k + '"></b>' +
+      '<button type="button" data-k="' + k + '" data-d="1">＋</button></div>';
+  }
+  function drawSetRows() {
     var h = '';
     for (var i = 0; i < NO31_SETS_.length; i++) {
       var d = NO31_SETS_[i]; if (!S.pick[d.k]) continue;
-      h += '<div class="hbsc' + (d.k === 'gift' ? ' gf' : '') + '"><div class="lb">' + d.icon + ' ' + esc(d.nm) + '<small>' + esc(d.ask) + '</small></div>' +
-        '<div class="row"><button type="button" data-k="' + d.k + '" data-d="-1">−</button><b id="hbSc_' + d.k + '"></b>' +
-        '<button type="button" data-k="' + d.k + '" data-d="1">＋</button></div></div>';
+      if (d.k === 'gift') {   // ★2026-12-26 プレゼント＝フルボトル（40ml）・ミニボトルを選び、選んだ方だけ数を出す
+        h += '<div class="hbsc gf"><div class="lb">' + d.icon + ' ' + esc(d.nm) + '<small>どちらをあげましたか？（両方も可）</small></div>' + no31GiftBtns_(S.gk);
+        for (var j = 0; j < NO31_GIFT_KINDS_.length; j++) {
+          var g = NO31_GIFT_KINDS_[j];
+          if (S.gk[g.k]) h += '<div class="n31sub">' + g.long + ' 何本？</div>' + cntRow(g.k);
+        }
+        h += '</div>';
+        continue;
+      }
+      h += '<div class="hbsc"><div class="lb">' + d.icon + ' ' + esc(d.nm) + '<small>' + esc(d.ask) + '</small></div>' + cntRow(d.k) + '</div>';
     }
-    $('hbSetRows').innerHTML = h; drawSetCnt(); show('hbSetCnt');
+    $('hbSetRows').innerHTML = h; drawSetCnt();
   }
   function drawSetCnt() {
     for (var i = 0; i < NO31_SETS_.length; i++) {
       var d = NO31_SETS_[i], el = $('hbSc_' + d.k); if (el) el.textContent = (S.cnt[d.k] || 0) + ' ' + d.u;
     }
+    var em = $('hbSc_mini'); if (em) em.textContent = (S.cnt.mini || 0) + ' 本';
     var x = no31SetsCalc_(S.cnt);
-    $('hbSetTot').textContent = '合計 販売' + x.qty + U + '（' + (x.gift ? '🎁' + x.gift + U : '🎁なし') + '）';
+    $('hbSetTot').textContent = '合計 販売' + x.qty + U + '（' + no31GiftText_(x.gift, x.mini) + '）';
   }
   $('hbSetRows').addEventListener('click', function (e) {
+    var gb = e.target.closest('button[data-gk]');
+    if (gb) {   // フルボトル・ミニボトルを選ぶ（選んだら1本から・外したら0本）
+      var gk = gb.getAttribute('data-gk'); S.gk[gk] = !S.gk[gk];
+      S.cnt[gk] = S.gk[gk] ? (S.cnt[gk] || 1) : 0;
+      drawSetRows(); return;
+    }
     var b = e.target.closest('button[data-k]'); if (!b) return;
     var k = b.getAttribute('data-k');
     S.cnt[k] = Math.max(1, Math.min(99, (S.cnt[k] || 0) + (+b.getAttribute('data-d'))));   // 0にしたい時は前の画面で外す
     drawSetCnt();
   });
   $('hbSetCntGo').addEventListener('click', function () {
+    if (S.pick.gift && !S.cnt.gift && !S.cnt.mini) { popup('プレゼントは「フルボトル」か「ミニボトル」を選択してください😊'); return; }
     var x = no31SetsCalc_(S.cnt);
-    S.qty = x.qty; S.gift = x.gift; S.sets = x.sets; S.mix = mixText(); S.qtySet = S.giftSet = true;
+    S.qty = x.qty; S.gift = x.gift; S.mini = x.mini; S.sets = x.sets; S.mix = mixText(); S.qtySet = S.giftSet = true;
     // 金額は先に計算して入れる（値引きした時は金額の画面で変える）。販売0本（プレゼントだけ）は金額も支払方法も無い。
     S.amount = x.qty ? x.amount : (S.editId ? '' : 0);
     if (!x.qty) S.pay = '';
@@ -17331,7 +17400,7 @@ function hanbaiScript_(C) {
       // 🔁の方は「🔁〇回 計〇本」（今回を入れた回数と本数）＝まるちゃん指定の書き方
       ['お客様', (S.country === 'JP' && !S.editId ? (S.kind === 'new' ? '【新規】' : '【🔁' + ((S.prevN || 0) + 1) + '回 計' + ((S.prevQ || 0) + S.qty) + U + '】') : '') + custText()],
       ['販売' + UN, S.qty + ' ' + U], ['プレゼント', S.gift ? S.gift + ' ' + U : 'なし']];
-    if (useSet()) rows.splice(3, 0, ['中身', mixText('\n')]);   // ★2026-12-26 選んだ中身（3本ギフトBOX×1 など）
+    if (useSet()) { rows.splice(3, 0, ['中身', mixText('\n')]); rows[5][1] = no31GiftWords_(S.gift, S.mini); }   // ★2026-12-26 選んだ中身（3本ギフトBOX×1 など）・プレゼントはフルボトル／ミニボトル
     if (S.country === 'JP') rows.push(['使った在庫', PLACE_TX[S.place] || '']);
     // ★0本（プレゼントだけ）の時は、お金のやりとりが無いので金額と支払方法を出さない。
     if (S.qty === 0) rows.push(['お支払い', 'なし（プレゼントだけ）']);
@@ -17373,7 +17442,7 @@ function hanbaiScript_(C) {
     if (S.editId) {
       sending = true; $('hbSend').disabled = true; $('hbSt').textContent = '修正しています…';
       ask({ kind: 'edit', product: P.id, rid: S.editId, qty: S.qty, gift: S.gift, amount: S.qty ? S.amount : 0, pay: S.pay, note: S.note, staff: who(),
-            place: S.country === 'JP' ? S.place : '', sets: useSet() ? S.sets : '' },
+            place: S.country === 'JP' ? S.place : '', sets: useSet() ? S.sets : '', mini: useSet() ? S.mini : 0 },
         '修正しています', function (err, d) {
           sending = false; $('hbSend').disabled = false; $('hbSt').textContent = '';
           if (err || !d || !d.ok) { popup('修正できませんでした：' + (err || (d && d.reason) || '不明')); return; }
@@ -17384,13 +17453,13 @@ function hanbaiScript_(C) {
     sending = true; $('hbSend').disabled = true; $('hbSt').textContent = '登録しています…';
     ask({ kind: 'save', product: P.id, country: S.country, date: S.date, cust_kind: S.kind, sei: S.sei, mei: S.mei, yomi: S.yomi,
           fnum: S.fnum, name: S.name, qty: S.qty, gift: S.gift, pay: S.pay, amount: S.amount, note: S.note, staff: who(), at: stamp(new Date()),
-          place: S.country === 'JP' ? S.place : '', sets: useSet() ? S.sets : '' },
+          place: S.country === 'JP' ? S.place : '', sets: useSet() ? S.sets : '', mini: useSet() ? S.mini : 0 },
       '登録しています', function (err, d) {
         sending = false; $('hbSend').disabled = false; $('hbSt').textContent = '';
         if (err || !d || !d.ok) { popup('登録できませんでした：' + (err || (d && d.reason) || '不明')); return; }
         // ★2026-10-17 まるちゃん「登録したらこの画面いらない。トップ画面にもどって」＝販売管理のはじめへすぐ戻す。
         //   登録できた事は、はじめの画面の上に小さく出す（次にボタンを押すと消える）。
-        $('hbMenuMsg').innerHTML = '✅ 登録しました　' + esc(custText()) + '　' + S.qty + U + (S.gift ? '（🎁' + S.gift + U + '）' : '') + '　' + esc(yen(S.amount)) + unit();
+        $('hbMenuMsg').innerHTML = '✅ 登録しました　' + esc(custText()) + '　' + S.qty + U + (S.gift ? '（🎁' + S.gift + U + '）' : '') + (S.mini ? '（ミニ' + S.mini + '本）' : '') + '　' + esc(yen(S.amount)) + unit();
         $('hbMenuMsg').style.display = '';
         hist = []; show('hbMenu', true);
         delete LCACHE[S.date.slice(0, 7)]; delete LCACHE.ALL; prefetch(thisMonth());   // 一覧の覚えを新しくしておく（全期間も読み直す）
@@ -17468,11 +17537,12 @@ function hanbaiScript_(C) {
     if (useSet()) {
       var sn = String(r[15] || '').split(','), box = +sn[0] || 0, b2 = +sn[1] || 0;
       if (!r[15]) { var so = setOf(r, LC); if (/^3本ｷﾞﾌﾄBOX×/.test(so)) box = r[3] / 3; else if (/^買2送1ｾｯﾄ×/.test(so)) b2 = r[3] / 3; }
-      S.cnt = { box: box, b2g1: b2, one: Math.max(0, r[3] - 3 * box - 3 * b2), gift: r[7] || 0 };
-      for (var ki in S.cnt) S.pick[ki] = S.cnt[ki] > 0;
+      S.cnt = { box: box, b2g1: b2, one: Math.max(0, r[3] - 3 * box - 3 * b2), gift: r[7] || 0, mini: r[16] || 0 };
+      for (var ki in S.cnt) if (ki !== 'mini') S.pick[ki] = S.cnt[ki] > 0;
+      S.mini = r[16] || 0; S.gk = { gift: S.cnt.gift > 0, mini: S.mini > 0 }; S.pick.gift = S.gk.gift || S.gk.mini;   // ★2026-12-26 ミニボトル（17番目）
       S.sets = box + ',' + b2; S.mix = mixText();
     }
-    S.orig = { date: S.date, qty: S.qty, gift: S.gift, amount: S.amount, pay: S.pay, note: S.note, seller: S.seller, place: S.place, mix: S.mix };
+    S.orig = { date: S.date, qty: S.qty, gift: S.gift, mini: S.mini, amount: S.amount, pay: S.pay, note: S.note, seller: S.seller, place: S.place, mix: S.mix };
     S.origCust = custText(); S.origKind = S.kind;
     EH = hist.concat([cur]);
     drawEdit(); show('hbEdit');
@@ -17489,7 +17559,7 @@ function hanbaiScript_(C) {
     return v || '';
   }
   function editChanged() {
-    var o = S.orig || {}, ks = ['date', 'qty', 'gift', 'amount', 'pay', 'note', 'seller', 'place', 'mix'];
+    var o = S.orig || {}, ks = ['date', 'qty', 'gift', 'mini', 'amount', 'pay', 'note', 'seller', 'place', 'mix'];
     for (var i = 0; i < ks.length; i++) if (String(S[ks[i]]) !== String(o[ks[i]])) return true;
     return custChanged();
   }
@@ -17509,12 +17579,16 @@ function hanbaiScript_(C) {
     for (var i = 0; i < rows.length; i++) {
       var k = rows[i][2], v = k === 'cust' ? custText() : k ? editVal(k, S[k]) : rows[i][1];
       var chg = k === 'cust' ? custChanged() : k && String(S[k]) !== String(o[k]);
+      var ov = chg && o[k] !== '' && o[k] != null ? editVal(k, o[k]) : '';
+      if (k === 'gift' && useSet()) {   // ★2026-12-26 プレゼントはフルボトル・ミニボトルを分けて出す
+        v = no31GiftWords_(S.gift, S.mini); chg = S.gift !== o.gift || S.mini !== o.mini; ov = chg ? no31GiftWords_(o.gift, o.mini) : '';
+      }
       if (k === 'seller' && !v) v = '－';
       var empty = k && (k === 'amount' || k === 'pay') && (S[k] === '' || S[k] == null);
       var ro = useSet() && (k === 'qty' || k === 'gift');
       h += '<div class="hbedrow' + (chg ? ' chg' : '') + (empty ? ' need' : '') + (ro ? ' ro' : '') + '"><b>' + esc(rows[i][0]) + '</b><span>' +
         (empty ? '未入力' : esc(v)) + (chg && k === 'cust' ? '<small>修正前：' + esc(S.origCust) + '</small>' :
-          chg && o[k] !== '' && o[k] != null ? '<small>修正前：' + esc(editVal(k, o[k])) + '</small>' : '') + '</span>' +
+          ov ? '<small>修正前：' + esc(ov) + '</small>' : '') + '</span>' +
         (k ? '<button type="button" data-f="' + k + '">変更</button>' : '') + '</div>';
     }
     $('hbEditRows').innerHTML = h;
@@ -17542,13 +17616,13 @@ function hanbaiScript_(C) {
   $('hbEditSave').addEventListener('click', function () {
     if (sending) return;
     if (!editChanged()) { popup('まだ何も変更していません。修正したい所の「変更」を押してください😊'); return; }
-    if (S.qty === 0 && S.gift === 0) { popup('販売もプレゼントも0です。記録を削除する時は、販売管理表の「削」を押してください😊'); return; }
+    if (S.qty === 0 && S.gift === 0 && !S.mini) { popup('販売もプレゼントも0です。記録を削除する時は、販売管理表の「削」を押してください😊'); return; }
     if (S.qty > 0 && S.amount === '') { popup('販売金額を入力してください😊'); openAmt(); return; }
     if (S.qty > 0 && S.kind !== 'shopee' && !S.pay) { popup('支払方法を選択してください😊'); openPay(); return; }
     sending = true; $('hbEditSt').textContent = '修正しています…';
     var f = { kind: 'edit', product: P.id, rid: S.editId, date: S.date, qty: S.qty, gift: S.gift, amount: S.qty ? S.amount : 0,
           pay: S.pay, note: S.note, staff: who(), seller: S.seller, place: S.country === 'JP' ? S.place : '' };
-    if (useSet()) f.sets = S.sets;   // ★2026-12-26 No.31の台湾のお店はセットの数も送る
+    if (useSet()) { f.sets = S.sets; f.mini = S.mini; }   // ★2026-12-26 No.31の台湾のお店はセットの数・ミニボトルも送る
     if (custChanged()) { f.cust_change = 1; f.cust_kind = S.kind; f.fnum = S.fnum; f.name = S.name; f.sei = S.sei; f.mei = S.mei; f.yomi = S.yomi; }
     ask(f,
       '修正しています', function (err, d) {
@@ -17629,7 +17703,7 @@ function hanbaiScript_(C) {
       (LC === 'TW' && hm) ? '<div class="hbleft">' + hmTx + '</div>' : '';
     // ★2026-12-18 まるちゃん「販売8袋」＝合計の袋数に「販売」を付けて、プレゼントと区別する
     if (!SV) h += '<div class="hbtot"><span>' + tt.count + '件</span><span>販売' + tt.total_qty + U +
-      (tt.total_gift ? '（🎁' + tt.total_gift + U + '）' : '') + '</span><span>' + yen(tt.total_amount) + u + '</span></div>';
+      (tt.total_gift ? '（🎁' + tt.total_gift + U + '）' : '') + (tt.total_mini ? '（ミニ' + tt.total_mini + '本）' : '') + '</span><span>' + yen(tt.total_amount) + u + '</span></div>';
     var shown = [];
     for (var j0 = 0; j0 < (d.rows || []).length; j0++) {
       var sp = d.rows[j0][11] === 'shopee';
@@ -17668,7 +17742,7 @@ function hanbaiScript_(C) {
           (r[1] ? ' <small class="nm">' + esc(r[1]) + '</small>' : (r[11] === 'shopee' ? ' <small class="sp nm">蝦皮</small>' : (r[11] === 'outside' ? ' <small class="ot nm">当店客以外</small>' : ''))) + (markOf(r[6]) ? ' ' + markOf(r[6]) : '') +
           (r[8] > 1 ? ' <span class="rp nm">🔁' + r[8] + '回計' + r[9] + U + '</span>' : '') +
           (r[5] ? ' <span class="nt">📝' + esc(r[5]) + '</span>' : '') + '</td>' +
-          '<td class="r">' + r[3] + (r[7] ? '<span class="gf">🎁' + r[7] + '</span>' : '') +
+          '<td class="r">' + r[3] + (r[7] ? '<span class="gf">🎁' + r[7] + '</span>' : '') + (r[16] ? '<span class="gf">ミニ' + r[16] + '</span>' : '') +
           (setOf(r, LC) ? '<div class="bx">' + esc(setOf(r, LC)).replace(/＋/g, '</div><div class="bx">＋') + '</div>' : '') + '</td><td class="r">' + yen(r[4]) +
           // ★2026-10-20 まるちゃん「支払方法を表に出す」＝金額の下に小さく（1件1行のまま）
           (r[10] ? '<div class="py">' + esc(r[10]) + '</div>' : '') + '</td>' +
@@ -17703,7 +17777,7 @@ function hanbaiScript_(C) {
     var dp = String(r[0]).split('-'), u = LC === 'JP' ? '円' : '元';
     popup((+dp[1]) + '/' + (+dp[2]) + '　' + (r[2] || '') + (r[1] ? '（' + r[1] + '）' : (r[11] === 'shopee' ? '（蝦皮）' : (r[11] === 'outside' ? '（当店客以外）' : ''))) +
       (r[8] > 1 ? '\n🔁' + r[8] + '回 計' + r[9] + U : '') +
-      '\n' + r[3] + U + (setOf(r, LC) ? '（' + setOf(r, LC) + '）' : '') + (r[7] ? '（🎁' + r[7] + U + '）' : '') + '　' + yen(r[4]) + u + (r[10] ? '（' + r[10] + '）' : '') +
+      '\n' + r[3] + U + (setOf(r, LC) ? '（' + setOf(r, LC) + '）' : '') + (r[7] ? '（🎁' + r[7] + U + '）' : '') + (r[16] ? '（ミニ' + r[16] + '本）' : '') + '　' + yen(r[4]) + u + (r[10] ? '（' + r[10] + '）' : '') +
       '\n担当：' + (r[6] || '－') + (r[5] ? '\n備考：' + r[5] : ''));
   });
   var lsg = $('hbListSeg').querySelectorAll('button');

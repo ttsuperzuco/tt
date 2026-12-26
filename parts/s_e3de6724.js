@@ -126,7 +126,7 @@ var HANBAICSS_ =
   '.hbpick small{display:block;font-size:15px;font-weight:700;color:#475569;margin-top:2px;}' +
   '.hbpick.on{background:#16a34a;color:#fff;border-color:#15803d;}.hbpick.on .ck{background:#fff;border-color:#fff;color:#16a34a;}.hbpick.on small{color:#dcfce7;}' +
   '.hbsc{background:#fff;border-radius:16px;padding:12px 14px;margin:10px 0;box-shadow:0 4px 14px rgba(0,0,0,.15);color:#0f172a;}' +
-  '.hbsc.gf{background:#fff1f2;}' +
+  '.hbsc.gf{background:#fff1f2;}' + NO31GKCSS_ +
   '.hbsc .lb{font-size:19px;font-weight:900;}.hbsc .lb small{font-size:14px;color:#475569;font-weight:700;margin-left:6px;}' +
   '.hbsc .row{display:flex;align-items:center;justify-content:space-between;margin-top:8px;}' +
   '.hbsc button{width:64px;height:54px;border:0;border-radius:14px;background:#e2e8f0;font:inherit;font-size:30px;font-weight:900;color:#0f172a;cursor:pointer;}' +
