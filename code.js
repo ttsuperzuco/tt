@@ -1115,7 +1115,8 @@ var DEFAULT_TILE_SETTINGS_ = {
   facebook:   { exec: false, staff: false },
   // ★No31 評價確認（2026-12-10 まるちゃん「ズコに付ける」）＝No.31のサイトの評價を公開・非公開。既定は開発者だけ（共通ルール16）。
   no31review: { exec: false, staff: false },
-  yform:      { exec: false, staff: false },   // ★2026-12-12 新規予約情報記入用紙＝開発者だけ（共通ルール16・人ごとの表示でONにできる）
+  // ★新規予約情報記入用紙（2026-12-12）。★2026-12-29 まるちゃん「スタッフにも出す」＝全員ON（人ごとの表示で入切できる）。
+  yform:      { exec: true, staff: true },
   telsearch:  { exec: false, staff: false },   // ★2026-12-12 電話番号検索＝開発者だけ（共通ルール16・人ごとの表示でONにできる）
   // ★お知らせ見てくれた？（2026-11-06 まるちゃん依頼）＝前日お知らせのあと、お客様が反応してくれたかの一覧。
   //   既定は開発者だけ（共通ルール16）。tile_settings.py の STAFF_ASSIGNABLE に入れてある＝確かめたら人ごとの表示でスタッフにONにする。
@@ -1184,7 +1185,7 @@ function defaultPerms_(people) {
     // ★sejutsugo(施術後の予約)＝2026-09-12 まるちゃん指示で「まるちゃんのスマホ(無印の住所)にも出す」。
     //   作りかけなのでスタッフには出さない＝kanbu(無印)だけON（新規ボタンは開発者だけ、の決まりの範囲内）。
     // ★★2026-09-17 まるちゃん決定「施術後の予約ボタンをスタッフにもだす」＝全員ON（tile_settings.py と一致）。
-    perms[list[i]] = { conflict: true, lt: false, uriage: false, unanswered: false, akijikan: false, links: true, ttapp: true, rireki: false, kanshi: false, zenjitsu: true, yoyaku: true, sejutsugo: true, sgline: true, procstock: false, hanbai: true, mita: true, shomeisho: true };   // ★mita＝2026-11-06 まるちゃん「①だす」／★shomeisho＝2026-11-11 まるちゃん「全スタッフにだして」全員ON
+    perms[list[i]] = { conflict: true, lt: false, uriage: false, unanswered: false, akijikan: false, links: true, ttapp: true, rireki: false, kanshi: false, zenjitsu: true, yoyaku: true, sejutsugo: true, sgline: true, procstock: false, hanbai: true, mita: true, shomeisho: true, yform: true };   // ★mita＝2026-11-06 まるちゃん「①だす」／★shomeisho＝2026-11-11 まるちゃん「全スタッフにだして」全員ON
   }
   return perms;
 }
@@ -2828,7 +2829,7 @@ function homeFolderBoot_(OPT) {
     // ★2026-11-14 まるちゃん「お客様系とお知らせ＆配信のフォルダを入れ替えて。これは全員」＝お客様系を先に。
     // ★2026-11-19 まるちゃん「ここに マニュアル ボタンつくって これいれて」＝📖マニュアル（manual）もお客様系に（中のボタンは開発者だけ＝共通ルール16）。
     // ★2026-12-12 まるちゃん「電話番号検索ボタンを作って」＝📞電話番号検索（telsearch・開発者だけ＝共通ルール16）もお客様系に。
-    { k: 'd6', d: true, f: 'お客様系', items: ['rireki', 'links', 'unanswered', 'telsearch'] },
+    { k: 'd6', d: true, f: 'お客様系', items: ['rireki', 'links', 'unanswered', 'telsearch', 'yform'] },   // ★2026-12-12 📝新規予約情報記入用紙（2026-12-17のグミ茶の追加で消えていたのを2026-12-29に戻した）
     // ★2026-11-21 まるちゃん「マニュアルはお客様系から削除し、スタッフ系フォルダをつくってその中にいれて。すべてのスタッフのをそうして」
     { k: 'd8', d: true, f: 'スタッフ系', items: ['manual'] },
     { k: 'd5', d: true, f: 'お知らせ\n＆配信', items: ['zenjitsu', 'mita', 'bcast'] },
@@ -2851,7 +2852,7 @@ function homeFolderBoot_(OPT) {
     { to: 'd7', id: 'browlash' },   // ★2026-11-24 👁️眉・マツエクをお知らせに出す（マニュアルフォルダ）
     { to: 'd4', id: 'no31review' },   // ★2026-12-10 No31 評價確認（在庫売上管理）
     { to: 'd4', id: 'gumicha' },   // ★2026-12-17 🍵グミ茶 販売管理（在庫売上管理）
-    { to: 'd6', id: 'telsearch' }];   // ★2026-12-12 📞電話番号検索（お客様系）
+    { to: 'd6', id: 'telsearch' }, { to: 'd6', id: 'yform' }];   // ★2026-12-12 📞電話番号検索（お客様系）
   // ★2026-11-16 OPT.start＝最初のフォルダ分けを渡した時はそれを使う（パソコン版の一番トップの画面＝最初のフォルダ無し）。その時は MOVES も当てない。
   if (OPT.start) { START = OPT.start; MOVES = []; }
   var PALETTE = ['#f97316', '#ec4899', '#22c55e', '#eab308', '#3b82f6', '#a855f7', '#14b8a6', '#ef4444', '#84cc16', '#06b6d4'];

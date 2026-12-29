@@ -864,7 +864,7 @@ var DEFAULT_TILE_SETTINGS_ = {
   insta:      { exec: false, staff: false },
   facebook:   { exec: false, staff: false },
   no31review: { exec: false, staff: false },
-  yform:      { exec: false, staff: false },   
+  yform:      { exec: true, staff: true },
   telsearch:  { exec: false, staff: false },   
   mita:       { exec: true, staff: true },
   shomeisho:  { exec: true, staff: true },
@@ -894,7 +894,7 @@ function defaultPerms_(people) {
   var list = people || PEOPLE_;
   var perms = {};
   for (var i = 0; i < list.length; i++) {
-    perms[list[i]] = { conflict: true, lt: false, uriage: false, unanswered: false, akijikan: false, links: true, ttapp: true, rireki: false, kanshi: false, zenjitsu: true, yoyaku: true, sejutsugo: true, sgline: true, procstock: false, hanbai: true, mita: true, shomeisho: true };   
+    perms[list[i]] = { conflict: true, lt: false, uriage: false, unanswered: false, akijikan: false, links: true, ttapp: true, rireki: false, kanshi: false, zenjitsu: true, yoyaku: true, sejutsugo: true, sgline: true, procstock: false, hanbai: true, mita: true, shomeisho: true, yform: true };   
   }
   return perms;
 }
@@ -2014,7 +2014,7 @@ function homeFolderBoot_(OPT) {
     { k: 'd2', d: true, f: 'SNS', items: ['insta', 'threads', 'hachimitsu', 'facebook', 'timetree'] },
     { k: 'd3', d: true, f: '予約系', items: ['yoyaku', 'akijikan', 'ttapp', 'lt', 'conflict'] },
     { k: 'd4', d: true, f: '在庫売上\n管理', items: ['gumicha', 'hanbai', 'procstock', 'no31review', 'uriage', 'uriagebook'] },   
-    { k: 'd6', d: true, f: 'お客様系', items: ['rireki', 'links', 'unanswered', 'telsearch'] },
+    { k: 'd6', d: true, f: 'お客様系', items: ['rireki', 'links', 'unanswered', 'telsearch', 'yform'] },   
     { k: 'd8', d: true, f: 'スタッフ系', items: ['manual'] },
     { k: 'd5', d: true, f: 'お知らせ\n＆配信', items: ['zenjitsu', 'mita', 'bcast'] },
     { k: 'd7', d: true, f: 'マニュアル', items: ['linereply', 'browlash', 'shomeiman', 'ubman'] }];
@@ -2027,7 +2027,7 @@ function homeFolderBoot_(OPT) {
     { to: 'd7', id: 'browlash' },   
     { to: 'd4', id: 'no31review' },   
     { to: 'd4', id: 'gumicha' },   
-    { to: 'd6', id: 'telsearch' }];   
+    { to: 'd6', id: 'telsearch' }, { to: 'd6', id: 'yform' }];   
   if (OPT.start) { START = OPT.start; MOVES = []; }
   var PALETTE = ['#f97316', '#ec4899', '#22c55e', '#eab308', '#3b82f6', '#a855f7', '#14b8a6', '#ef4444', '#84cc16', '#06b6d4'];
   var group = document.querySelector(OPT.group || '#group-jitsumu');
